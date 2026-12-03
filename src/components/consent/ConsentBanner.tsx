@@ -76,6 +76,9 @@ export function ConsentBanner() {
   }, []);
 
   const showBanner = hydrated && !consent && !settingsOpen;
+  // In the app surfaces the composer lives at the bottom of the viewport — dock the banner at the top there
+  // so it never covers the primary action (found in E2E: it intercepted the Studio "send" button).
+  const appSurface = !!pathname && (pathname.startsWith("/studio") || pathname.startsWith("/project/"));
 
   return (
     <>
@@ -84,7 +87,9 @@ export function ConsentBanner() {
           role="region"
           aria-label="הגדרות פרטיות ועוגיות"
           dir="rtl"
-          className="fixed inset-x-3 bottom-[calc(12px+var(--safe-b))] z-[60] mx-auto max-w-[760px] rounded-[var(--radius-lg)] border border-line bg-chalk p-5 text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 md:p-6"
+          className={`fixed inset-x-3 z-[60] mx-auto max-w-[760px] rounded-[var(--radius-lg)] border border-line bg-chalk text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 ${
+            appSurface ? "top-[calc(64px+env(safe-area-inset-top))] p-4 md:p-5" : "bottom-[calc(12px+var(--safe-b))] p-5 md:p-6"
+          }`}
         >
           <h2 className="text-lg font-extrabold tracking-tight">פרטיות ועוגיות</h2>
           <p className="mt-2 text-[0.95rem] leading-relaxed text-iron">

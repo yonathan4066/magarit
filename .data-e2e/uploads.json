@@ -1,0 +1,31 @@
+{
+ "PIi2C8xud-wH0Tlx1qEGj": {
+  "id": "PIi2C8xud-wH0Tlx1qEGj",
+  "kind": "design-file",
+  "type": "pdf",
+  "name": "banner-design.pdf",
+  "mime": "application/pdf",
+  "ext": "pdf",
+  "size": 193,
+  "warnings": [],
+  "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
+  "createdAt": "2026-12-03T20:54:55.593Z",
+  "projectId": "Qaf6a3w6Bie7qf84Wh_rL"
+ },
+ "XWXPDx2HnisZXfcr7rrWH": {
+  "id": "XWXPDx2HnisZXfcr7rrWH",
+  "kind": "storefront-photo",
+  "type": "jpeg",
+  "name": "storefront.jpg",
+  "mime": "image/jpeg",
+  "ext": "jpg",
+  "size": 38265,
+  "width": 1600,
+  "height": 1000,
+  "warnings": [],
+  "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
+  "createdAt": "2026-12-03T20:55:00.819Z",
+  "sanitized": true,
+  "projectId": "PkLx4EoeWozKUoZHguUTH"
+ }
+}

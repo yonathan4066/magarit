@@ -1,0 +1,1793 @@
+{
+ "1440 /": [],
+ "1440 /studio": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".top-4 > .num",
+     "html": "<span class=\"num\">— ס״מ</span>",
+     "data": {
+      "fg": "#3a3a40",
+      "bg": "#111113",
+      "ratio": 1.66,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 1.66 (foreground color: #3a3a40, background color: #111113, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(1) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "data": {
+      "fg": "#3a3a40",
+      "bg": "#111113",
+      "ratio": 1.66,
+      "size": "11.3pt (15px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 1.66 (foreground color: #3a3a40, background color: #111113, font size: 11.3pt (15px), fon"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(2) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "data": {
+      "fg": "#3a3a40",
+      "bg": "#111113",
+      "ratio": 1.66,
+      "size": "11.3pt (15px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 1.66 (foreground color: #3a3a40, background color: #111113, font size: 11.3pt (15px), fon"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(3) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "data": {
+      "fg": "#3a3a40",
+      "bg": "#111113",
+      "ratio": 1.66,
+      "size": "11.3pt (15px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 1.66 (foreground color: #3a3a40, background color: #111113, font size: 11.3pt (15px), fon"
+    }
+   ]
+  },
+  {
+   "id": "definition-list",
+   "n": 1,
+   "nodes": [
+    {
+     "target": "dl",
+     "html": "<dl class=\"divide-y divide-iron/50\">",
+     "msg": "Fix all of the following:\n  dl element has direct children that are not allowed: div > div"
+    }
+   ]
+  },
+  {
+   "id": "dlitem",
+   "n": 18,
+   "nodes": [
+    {
+     "target": ".py-0\\.5:nth-child(1) > .gap-3.min-h-11.items-center > dt",
+     "html": "<dt class=\"w-24 shrink-0 text-[0.8125rem] text-steel\">סוג השלט</dt>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(1) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(2) > .gap-3.min-h-11.items-center > dt",
+     "html": "<dt class=\"w-24 shrink-0 text-[0.8125rem] text-steel\">מידות</dt>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(2) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(3) > .gap-3.min-h-11.items-center > dt",
+     "html": "<dt class=\"w-24 shrink-0 text-[0.8125rem] text-steel\">כמות</dt>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    },
+    {
+     "target": ".py-0\\.5:nth-child(3) > .gap-3.min-h-11.items-center > dd",
+     "html": "<dd class=\"min-w-0 flex-1 text-[0.9375rem] text-iron\">טרם נקבע</dd>",
+     "msg": "Fix any of the following:\n  Description list item does not have a <dl> parent element"
+    }
+   ]
+  }
+ ],
+ "1440 /signage": [
+  {
+   "id": "color-contrast",
+   "n": 19,
+   "nodes": [
+    {
+     "target": "div:nth-child(1) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">קטגוריות</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".grid-cols-3 > div:nth-child(2) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">פריטים בקטלוג</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(3) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">מסלולי הזמנה</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מידה, חומר, תאורה, התקנה — הכול מפורט בכל פריט</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "fieldset:nth-child(1) > legend",
+     "html": "<legend class=\"eyebrow mb-2 text-steel\">סביבה</legend>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "fieldset:nth-child(2) > legend",
+     "html": "<legend class=\"eyebrow mb-2 text-steel\">תאורה</legend>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /signage/illuminated-lightboxes": [
+  {
+   "id": "color-contrast",
+   "n": 8,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">15 פריטים בקטלוג</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#intro-h",
+     "html": "<h2 id=\"intro-h\" class=\"eyebrow text-steel md:col-span-3\">על הקטגוריה</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(5) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Ultra-Slim Illuminated Snap-Frame Lightbox</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(6) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Backlit Silicone Edge Graphic (SEG) Lightbox</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(7) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Custom-Shaped Contour Lightbox</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(8) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Static Illuminated Menu Board</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /signage/p/standard-parking-sign": [
+  {
+   "id": "color-contrast",
+   "n": 16,
+   "nodes": [
+    {
+     "target": "span[lang=\"en\"]",
+     "html": "<span lang=\"en\" dir=\"ltr\" class=\"inline-block text-steel\">Standard Parking Sign</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "16.7pt (22.24px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 16.7pt (22.24px), "
+    },
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">חוץ<!-- --> · <!-- -->לא מואר</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#about-h",
+     "html": "<h2 id=\"about-h\" class=\"eyebrow mb-5 text-steel\">על הפריט</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(1) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(2) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(3) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">03</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    }
+   ]
+  }
+ ],
+ "1440 /projects": [
+  {
+   "id": "color-contrast",
+   "n": 11,
+   "nodes": [
+    {
+     "target": ".md\\:mt-14 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מדן ועד אילת</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#clients-h",
+     "html": "<h2 id=\"clients-h\" class=\"eyebrow mb-8 text-steel\">ארבע רשתות, פריסה ארצית</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(1) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">רשת סניפים ומרכזי שירות</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(2) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">תקשורת</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(3) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">סלולר</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(4) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">קמעונאות מוצרי חשמל</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    }
+   ]
+  }
+ ],
+ "1440 /about": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".md\\:mt-14 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">תכנון · ייצור · התקנה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#gadi-h",
+     "html": "<h2 id=\"gadi-h\" class=\"eyebrow text-steel md:col-span-3\">מי מוביל</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "#contact-h",
+     "html": "<h2 id=\"contact-h\" class=\"eyebrow text-steel md:col-span-3\">פרטי החברה</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".mb-12 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מאגרית מימד עבודות שילוט בע״מ</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /contact": [
+  {
+   "id": "color-contrast",
+   "n": 5,
+   "nodes": [
+    {
+     "target": "label[for=\"_R_rlfiv9fdb_-email\"] > .font-normal.text-steel",
+     "html": "<span class=\"font-normal text-steel\">(רשות)</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": "label[for=\"_R_rlfiv9fdb_-company\"] > .font-normal.text-steel",
+     "html": "<span class=\"font-normal text-steel\">(רשות)</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".text-xs",
+     "html": "<p class=\"mt-3 text-xs leading-relaxed text-steel\">הפרטים ישמשו לטיפול בפנייה שלכם בלבד, בהתאם ל<a class=\"underline underline-offset-2\" href",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".underline-offset-2",
+     "html": "<a class=\"underline underline-offset-2\" href=\"/privacy\">מדיניות הפרטיות</a>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".flex-wrap > .text-steel.text-sm",
+     "html": "<p class=\"text-sm text-steel\">אין התחייבות. נציג אנושי עובר על כל בקשה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    }
+   ]
+  }
+ ],
+ "1440 /guides": [
+  {
+   "id": "color-contrast",
+   "n": 15,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">7<!-- --> מדריכים</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(1) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "31.2pt (41.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 31.2pt (41.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(1) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .col-start-2.md\\:col-start-auto > .mt-3.text-\\[0\\.85rem\\].gap-3 > span:nth-child(1)",
+     "html": "<span><span class=\"num\">6</span> דקות קריאה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.2pt (13.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.2pt (13.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(2) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "31.2pt (41.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 31.2pt (41.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(2) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .col-start-2.md\\:col-start-auto > .mt-3.text-\\[0\\.85rem\\].gap-3 > span:nth-child(1)",
+     "html": "<span><span class=\"num\">7</span> דקות קריאה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.2pt (13.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.2pt (13.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(3) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">03</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "31.2pt (41.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 31.2pt (41.6px), f"
+    }
+   ]
+  }
+ ],
+ "1440 /guides/which-sign-for-a-store": [
+  {
+   "id": "color-contrast",
+   "n": 7,
+   "nodes": [
+    {
+     "target": ".text-\\[0\\.95rem\\].text-steel.block",
+     "html": "<span class=\"block text-[0.95rem] text-steel\">נכתב על ידי צוות <!-- -->מאגרית מימד<!-- --> · עודכן <time datetime=\"2026-12-03\">3 בדצמבר 2026",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": "time",
+     "html": "<time datetime=\"2026-12-03\">3 בדצמבר 2026</time>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">6<!-- --> פרקים</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#toc-h",
+     "html": "<h2 id=\"toc-h\" class=\"eyebrow mb-3 text-steel\">בעמוד זה</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(2) > .mb-3.eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow mb-3 text-steel\">פריטים רלוונטיים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(3) > .mb-3.eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow mb-3 text-steel\">קטגוריות</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /faq": [
+  {
+   "id": "color-contrast",
+   "n": 1,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">18<!-- --> שאלות</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /visualizer": [
+  {
+   "id": "aria-valid-attr-value",
+   "n": 1,
+   "nodes": [
+    {
+     "target": ".hover\\:ring-white\\/25",
+     "html": "<button type=\"button\" aria-pressed=\"false\" aria-controls=\"R35fiv9fdb-variants\" class=\"inline-flex h-8 items-center gap-1.5 rounded-full px-2",
+     "msg": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"R35fiv9fdb-variants\""
+    }
+   ]
+  },
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": "section:nth-child(1) > .items-baseline.text-\\[0\\.9375rem\\] > .num.text-\\[0\\.75rem\\].text-steel",
+     "html": "<span class=\"num text-[0.75rem] text-steel\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".leading-relaxed[aria-live=\"polite\"]",
+     "html": "<p class=\"text-[0.75rem] leading-relaxed text-steel\" aria-live=\"polite\">צלמו את החזית ישר ככל האפשר, באור יום. בלי תמונה — נציג חזית מאוירת ",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "label[for=\"vz-name\"] > .num.text-\\[0\\.75rem\\].text-steel",
+     "html": "<span class=\"num text-[0.75rem] text-steel\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".pt-5 > .leading-relaxed",
+     "html": "<p class=\"text-[0.75rem] leading-relaxed text-steel\">בסטודיו נשלים מידות, חומר, התקנה ותאורה — וההדמיה תתעדכן תוך כדי השיחה. כל מפרט נבדק על",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /accessibility": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">שם רכז/ת הנגישות בחברה יפורסם כאן לאחר מינוי. עד אז הפניות מטופלות דרך פרטי הקשר שלמעלה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  }
+ ],
+ "1440 /privacy": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">רשימת העוגיות והכלים בפועל תפורסם עם חיבורם. נכון לעכשיו חלק מהמדידה פועל במצב הדגמה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  }
+ ],
+ "1440 /terms": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">אופן האישור וגדרו כחתימה אלקטרונית בהתאם לחוק — לבדיקת עורך דין.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  }
+ ],
+ "1440 /ai-transparency": [
+  {
+   "id": "color-contrast",
+   "n": 3,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "1440 /admin/login": [],
+ "390 /": [],
+ "390 /studio": [],
+ "390 /signage": [
+  {
+   "id": "color-contrast",
+   "n": 19,
+   "nodes": [
+    {
+     "target": "div:nth-child(1) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">קטגוריות</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".grid-cols-3 > div:nth-child(2) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">פריטים בקטלוג</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(3) > .text-\\[0\\.8125rem\\]",
+     "html": "<dt class=\"text-[0.8125rem] text-steel\">מסלולי הזמנה</dt>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מידה, חומר, תאורה, התקנה — הכול מפורט בכל פריט</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "fieldset:nth-child(1) > legend",
+     "html": "<legend class=\"eyebrow mb-2 text-steel\">סביבה</legend>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "fieldset:nth-child(2) > legend",
+     "html": "<legend class=\"eyebrow mb-2 text-steel\">תאורה</legend>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "390 /signage/illuminated-lightboxes": [
+  {
+   "id": "color-contrast",
+   "n": 6,
+   "nodes": [
+    {
+     "target": "li:nth-child(5) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Ultra-Slim Illuminated Snap-Frame Lightbox</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(8) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Static Illuminated Menu Board</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(10) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Lockable Illuminated Display Case</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "li:nth-child(13) > article > .p-5.flex-1.gap-3 > div > .text-start.text-\\[0\\.8125rem\\][dir=\"ltr\"]",
+     "html": "<p dir=\"ltr\" class=\"mt-1 text-start text-[0.8125rem] text-steel\">Ceiling-Suspended Double-Sided Lightbox</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "#guides-h",
+     "html": "<h2 id=\"guides-h\" class=\"eyebrow mb-6 text-steel\">מדריכים קשורים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#fbfaf8",
+      "ratio": 3.14,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 3.14 (foreground color: #8b8e95, background color: #fbfaf8, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "a[href$=\"3d-letters-cnc\"] > .text-steel",
+     "html": "<span class=\"text-steel\">הבאה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    }
+   ]
+  }
+ ],
+ "390 /signage/p/standard-parking-sign": [
+  {
+   "id": "color-contrast",
+   "n": 15,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">חוץ<!-- --> · <!-- -->לא מואר</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#about-h",
+     "html": "<h2 id=\"about-h\" class=\"eyebrow mb-5 text-steel\">על הפריט</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(1) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(2) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(3) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">03</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".leading-snug.gap-3.items-baseline:nth-child(4) > .font-serif.text-\\[0\\.95rem\\].num",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[0.95rem] text-steel\">04</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    }
+   ]
+  }
+ ],
+ "390 /projects": [
+  {
+   "id": "color-contrast",
+   "n": 9,
+   "nodes": [
+    {
+     "target": ".md\\:mt-14 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מדן ועד אילת</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#clients-h",
+     "html": "<h2 id=\"clients-h\" class=\"eyebrow mb-8 text-steel\">ארבע רשתות, פריסה ארצית</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(1) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">רשת סניפים ומרכזי שירות</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(2) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">תקשורת</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(3) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">סלולר</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    },
+    {
+     "target": ".py-8.md\\:grid-cols-\\[minmax\\(0\\,1fr\\)_minmax\\(0\\,1\\.2fr\\)\\].md\\:items-baseline:nth-child(4) > div > .mt-2.text-\\[0\\.9rem\\].text-steel",
+     "html": "<p class=\"mt-2 text-[0.9rem] text-steel\">קמעונאות מוצרי חשמל</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.8pt (14.4px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.8pt (14.4px), f"
+    }
+   ]
+  }
+ ],
+ "390 /about": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".md\\:mt-14 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">תכנון · ייצור · התקנה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#gadi-h",
+     "html": "<h2 id=\"gadi-h\" class=\"eyebrow text-steel md:col-span-3\">מי מוביל</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "#contact-h",
+     "html": "<h2 id=\"contact-h\" class=\"eyebrow text-steel md:col-span-3\">פרטי החברה</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".mb-12 > .whitespace-nowrap.text-xs.tracking-wide",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">מאגרית מימד עבודות שילוט בע״מ</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "390 /contact": [
+  {
+   "id": "color-contrast",
+   "n": 5,
+   "nodes": [
+    {
+     "target": "label[for=\"_R_rlfiv9fdb_-email\"] > .font-normal.text-steel",
+     "html": "<span class=\"font-normal text-steel\">(רשות)</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": "label[for=\"_R_rlfiv9fdb_-company\"] > .font-normal.text-steel",
+     "html": "<span class=\"font-normal text-steel\">(רשות)</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".text-xs",
+     "html": "<p class=\"mt-3 text-xs leading-relaxed text-steel\">הפרטים ישמשו לטיפול בפנייה שלכם בלבד, בהתאם ל<a class=\"underline underline-offset-2\" href",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".underline-offset-2",
+     "html": "<a class=\"underline underline-offset-2\" href=\"/privacy\">מדיניות הפרטיות</a>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".flex-wrap > .text-steel.text-sm",
+     "html": "<p class=\"text-sm text-steel\">אין התחייבות. נציג אנושי עובר על כל בקשה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    }
+   ]
+  }
+ ],
+ "390 /guides": [
+  {
+   "id": "color-contrast",
+   "n": 15,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">7<!-- --> מדריכים</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(1) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "24.0pt (32px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 24.0pt (32px), fon"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(1) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .col-start-2.md\\:col-start-auto > .mt-3.text-\\[0\\.85rem\\].gap-3 > span:nth-child(1)",
+     "html": "<span><span class=\"num\">6</span> דקות קריאה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.2pt (13.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.2pt (13.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(2) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "24.0pt (32px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 24.0pt (32px), fon"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(2) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .col-start-2.md\\:col-start-auto > .mt-3.text-\\[0\\.85rem\\].gap-3 > span:nth-child(1)",
+     "html": "<span><span class=\"num\">7</span> דקות קריאה</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.2pt (13.6px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.2pt (13.6px), f"
+    },
+    {
+     "target": ".group.border-ink\\/15.border-b:nth-child(3) > .grid-cols-\\[3rem_minmax\\(0\\,1fr\\)\\].gap-x-5.gap-y-3 > .font-serif.text-\\[2rem\\].md\\:text-\\[2\\.6rem\\]",
+     "html": "<span aria-hidden=\"true\" class=\"num font-serif text-[2rem] font-medium leading-none text-steel md:text-[2.6rem]\">03</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "24.0pt (32px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 24.0pt (32px), fon"
+    }
+   ]
+  }
+ ],
+ "390 /guides/which-sign-for-a-store": [
+  {
+   "id": "color-contrast",
+   "n": 7,
+   "nodes": [
+    {
+     "target": ".text-\\[0\\.95rem\\].text-steel.block",
+     "html": "<span class=\"block text-[0.95rem] text-steel\">נכתב על ידי צוות <!-- -->מאגרית מימד<!-- --> · עודכן <time datetime=\"2026-12-03\">3 בדצמבר 2026",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": "time",
+     "html": "<time datetime=\"2026-12-03\">3 בדצמבר 2026</time>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "11.4pt (15.2px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 11.4pt (15.2px), f"
+    },
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">6<!-- --> פרקים</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "#toc-h",
+     "html": "<h2 id=\"toc-h\" class=\"eyebrow mb-3 text-steel\">בעמוד זה</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(2) > .mb-3.eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow mb-3 text-steel\">פריטים רלוונטיים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": "div:nth-child(3) > .mb-3.eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow mb-3 text-steel\">קטגוריות</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "390 /faq": [
+  {
+   "id": "color-contrast",
+   "n": 1,
+   "nodes": [
+    {
+     "target": ".whitespace-nowrap",
+     "html": "<span class=\"whitespace-nowrap text-xs tracking-wide\">18<!-- --> שאלות</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "390 /visualizer": [
+  {
+   "id": "aria-valid-attr-value",
+   "n": 1,
+   "nodes": [
+    {
+     "target": ".hover\\:ring-white\\/25",
+     "html": "<button type=\"button\" aria-pressed=\"false\" aria-controls=\"R35fiv9fdb-variants\" class=\"inline-flex h-8 items-center gap-1.5 rounded-full px-2",
+     "msg": "Fix all of the following:\n  Invalid ARIA attribute value: aria-controls=\"R35fiv9fdb-variants\""
+    }
+   ]
+  },
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": "section:nth-child(1) > .items-baseline.text-\\[0\\.9375rem\\] > .num.text-\\[0\\.75rem\\].text-steel",
+     "html": "<span class=\"num text-[0.75rem] text-steel\">01</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".leading-relaxed[aria-live=\"polite\"]",
+     "html": "<p class=\"text-[0.75rem] leading-relaxed text-steel\" aria-live=\"polite\">צלמו את החזית ישר ככל האפשר, באור יום. בלי תמונה — נציג חזית מאוירת ",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": "label[for=\"vz-name\"] > .num.text-\\[0\\.75rem\\].text-steel",
+     "html": "<span class=\"num text-[0.75rem] text-steel\">02</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    },
+    {
+     "target": ".pt-5 > .leading-relaxed",
+     "html": "<p class=\"text-[0.75rem] leading-relaxed text-steel\">בסטודיו נשלים מידות, חומר, התקנה ותאורה — וההדמיה תתעדכן תוך כדי השיחה. כל מפרט נבדק על",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.0pt (12px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.0pt (12px), font"
+    }
+   ]
+  }
+ ],
+ "390 /accessibility": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">שם רכז/ת הנגישות בחברה יפורסם כאן לאחר מינוי. עד אז הפניות מטופלות דרך פרטי הקשר שלמעלה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  }
+ ],
+ "390 /privacy": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">רשימת העוגיות והכלים בפועל תפורסם עם חיבורם. נכון לעכשיו חלק מהמדידה פועל במצב הדגמה.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  },
+  {
+   "id": "scrollable-region-focusable",
+   "n": 1,
+   "nodes": [
+    {
+     "target": ".overflow-x-auto",
+     "html": "<div class=\"overflow-x-auto\">",
+     "msg": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+    }
+   ]
+  }
+ ],
+ "390 /terms": [
+  {
+   "id": "color-contrast",
+   "n": 4,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    },
+    {
+     "target": ".space-y-4.text-\\[1\\.0625rem\\].leading-\\[1\\.75\\] > .text-steel",
+     "html": "<p class=\"text-steel\">אופן האישור וגדרו כחתימה אלקטרונית בהתאם לחוק — לבדיקת עורך דין.</p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "12.8pt (17px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 12.8pt (17px), fon"
+    }
+   ]
+  }
+ ],
+ "390 /ai-transparency": [
+  {
+   "id": "color-contrast",
+   "n": 3,
+   "nodes": [
+    {
+     "target": ".mt-6",
+     "html": "<p class=\"mt-6 text-sm text-steel\">עדכון אחרון: <span class=\"num\">03.12.2026</span></p>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".mt-6 > .num",
+     "html": "<span class=\"num\">03.12.2026</span>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "10.5pt (14px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 10.5pt (14px), fon"
+    },
+    {
+     "target": ".eyebrow.text-steel",
+     "html": "<h2 class=\"eyebrow text-steel\">תוכן העניינים</h2>",
+     "data": {
+      "fg": "#8b8e95",
+      "bg": "#f4f2ee",
+      "ratio": 2.93,
+      "size": "9.8pt (13px)"
+     },
+     "msg": "Fix any of the following:\n  Element has insufficient color contrast of 2.93 (foreground color: #8b8e95, background color: #f4f2ee, font size: 9.8pt (13px), font"
+    }
+   ]
+  }
+ ],
+ "390 /admin/login": []
+}

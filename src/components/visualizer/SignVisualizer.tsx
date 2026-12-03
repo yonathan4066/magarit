@@ -410,7 +410,7 @@ export function SignVisualizer({
           pressed={variantsOpen}
           onClick={openVariants}
           label="חלופות"
-          controls={`${uid}-variants`}
+          controls={variantsOpen ? `${uid}-variants` : undefined}
           hideLabelOnMobile={compact}
         >
           <Shuffle aria-hidden className="size-3.5" />
@@ -420,7 +420,7 @@ export function SignVisualizer({
             pressed={editsOpen}
             onClick={() => setEditsOpen((v) => !v)}
             label="עריכה"
-            controls={`${uid}-edits`}
+            controls={editsOpen ? `${uid}-edits` : undefined}
             hideLabelOnMobile
           >
             <SlidersHorizontal aria-hidden className="size-3.5" />

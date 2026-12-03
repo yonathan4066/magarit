@@ -68,7 +68,8 @@ export function LegalPage({
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
+    // keyboard-scrollable on narrow screens (axe scrollable-region-focusable)
+    <div className="overflow-x-auto focus-visible:outline-2" tabIndex={0} role="region" aria-label={`טבלה: ${head.join(", ")}`}>
       <table className="w-full min-w-[34rem] border-collapse text-start text-[0.95rem]">
         <thead>
           <tr className="border-b border-ink text-start">

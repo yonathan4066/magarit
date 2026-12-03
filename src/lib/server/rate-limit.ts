@@ -7,6 +7,9 @@ import "server-only";
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
 export function rateLimit(key: string, opts: { limit: number; windowMs: number }): { ok: boolean; remaining: number; retryAfterSec: number } {
+  // RATE_LIMIT_SCALE (default 1 = production behaviour) multiplies every limit — raised ONLY for local E2E runs from one IP.
+  const scale = Math.max(1, Number(process.env.RATE_LIMIT_SCALE) || 1);
+  opts = { ...opts, limit: opts.limit * scale };
   const now = Date.now();
   const b = buckets.get(key);
   if (!b || b.resetAt <= now) {

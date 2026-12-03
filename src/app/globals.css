@@ -76,7 +76,7 @@
   /* Light — the brand accent. LED 3000K amber. Use sparingly: only what is "lit". */
   --color-amber: #ffb547;
   --color-amber-soft: #ffd59a;
-  --color-amber-deep: #8a4b00; /* AA on paper (7.1:1) */
+  --color-amber-deep: #8a4b00; /* AA on paper (≈6.1:1) */
   --color-amber-ink: #a35a00; /* AA on white for large text / icons */
   /* 6500K cool white — only for lighting comparisons */
   --color-cool: #dcecff;
@@ -132,6 +132,15 @@
     html {
       scroll-behavior: smooth;
     }
+  }
+  /* Secondary text: the light "day" canvas needs a darker steel for WCAG AA (5.4:1 on paper);
+     night surfaces restore the original steel (5.9:1 on ink). */
+  body {
+    --color-steel: #5f6269;
+  }
+  [data-theme="night"],
+  .dark {
+    --color-steel: #8b8e95;
   }
   body {
     font-family: var(--font-sans);

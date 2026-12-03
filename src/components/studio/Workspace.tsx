@@ -67,7 +67,7 @@ export function VisualPanel({
     return (
       <div className={cn("relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-md border border-iron/50 bg-night", className)}>
         <div className="absolute inset-8 border border-dashed border-iron/50" aria-hidden />
-        <span aria-hidden className="absolute top-4 inset-x-8 dim-line text-iron">
+        <span aria-hidden className="absolute top-4 inset-x-8 dim-line text-steel">
           <span className="num">— ס״מ</span>
         </span>
         <div className="relative max-w-xs px-6 text-center">

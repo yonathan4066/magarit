@@ -46,9 +46,18 @@ async function choose(page: Page, blockId: string, label: string | RegExp) {
   }
 }
 
+async function dismissConsent(page: Page) {
+  const banner = page.getByRole("region", { name: "הגדרות פרטיות ועוגיות" });
+  if (await banner.isVisible().catch(() => false)) {
+    await banner.getByRole("button", { name: "דחייה" }).click();
+    await expect(banner).toBeHidden();
+  }
+}
+
 async function openStudio(page: Page) {
   await page.goto("/studio");
   await expect(page.getByTestId("studio-input")).toBeVisible();
+  await dismissConsent(page);
 }
 
 async function say(page: Page, text: string) {
@@ -260,15 +269,36 @@ test.describe("Journeys", () => {
   });
 });
 
+test.describe("Consent", () => {
+  test("banner never blocks the Studio composer; rejecting persists across reloads", async ({ page }) => {
+    await page.goto("/studio");
+    const banner = page.getByRole("region", { name: "הגדרות פרטיות ועוגיות" });
+    await expect(banner).toBeVisible();
+    await page.getByTestId("studio-input").fill("בדיקה");
+    // actionability check (hit-target): throws if the banner intercepts the click
+    await page.getByTestId("studio-send").click({ trial: true });
+    await banner.getByRole("button", { name: "דחייה" }).click();
+    await expect(banner).toBeHidden();
+    await page.reload();
+    await expect(page.getByTestId("studio-input")).toBeVisible();
+    await expect(banner).toBeHidden();
+  });
+});
+
 test.describe("Lead capture & admin", () => {
   test("contact form: validation, then truthful demo-mode confirmation", async ({ page }) => {
     await page.goto("/contact");
+    await dismissConsent(page);
     const form = page.locator("form").filter({ has: page.getByLabel(/שם מלא/) }).first();
     await form.getByRole("button", { name: /שליחת|שליחה|לשלוח/ }).last().click();
     // Client-side validation blocks an empty submit — no confirmation shown
     await expect(page.getByRole("status").filter({ hasText: /מצב הדגמה|נשלח/ })).toHaveCount(0);
     await form.getByLabel(/שם מלא/).fill("בדיקת E2E פנייה");
     await form.getByLabel(/טלפון/).fill("050-1112233");
+    // the message is required: still no confirmation
+    await form.getByRole("button", { name: /שליחת|שליחה|לשלוח/ }).last().click();
+    await expect(page.getByRole("status").filter({ hasText: /מצב הדגמה|נשלח/ })).toHaveCount(0);
+    await form.getByLabel(/במה נוכל לעזור/).fill("בדיקה אוטומטית: שלט מואר לחזית");
     await page.waitForTimeout(3_000); // anti-bot minimum fill time
     await form.getByRole("button", { name: /שליחת|שליחה|לשלוח/ }).last().click();
     const status = page.getByRole("status").filter({ hasText: /מצב הדגמה|נשלח/ }).last();
