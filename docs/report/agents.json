@@ -133,6 +133,13 @@
   "integrated": true
  },
  {
+  "name": "W8 — תיקוני Studio UI סבב 2",
+  "model": "Opus 5.5",
+  "scope": "M1 (עמוד פרויקט במצב הדגמה), M3 (לוגו בלי טקסט), M4 (פוקוס צ׳יפ הצעת מחיר), M5 (רוחב×גובה), m1/m3/m4/m5, N4–N7, N9, A6 (באנר עוגיות), A8 (עורך חץ)",
+  "output": "src/components/studio/**, forms/LeadForm, visualizer/**, consent/ConsentBanner, project/[id] · axe 0 serious/critical · בדיקות דפדפן 1440/390 · נמצא ותוקן באג חיתוך בעורך המפרט",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
