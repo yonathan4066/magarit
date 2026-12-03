@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { business, nav } from "@/lib/site";
 import { Wordmark } from "./Wordmark";
+import { ConsentSettingsLink } from "@/components/consent/ConsentSettingsLink";
 
 const legal = [
   { href: "/faq", label: "שאלות נפוצות" },
@@ -48,6 +49,9 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <ConsentSettingsLink className="inline-flex min-h-9 cursor-pointer items-center text-start transition-colors hover:text-chalk" />
+            </li>
           </ul>
         </nav>
 

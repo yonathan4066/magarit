@@ -33,5 +33,12 @@
   "scope": "HeroComposer, סטודיו דו-אזורי (דסקטופ) / טאבים (מובייל), Generative UI לכל סוגי הבלוקים, קול, העלאות, סיכום פרויקט /project/[id], אישור עיצוב",
   "output": "src/components/studio/**, src/components/composer/**, src/app/studio, src/app/project · 130 פעולות · ~27 דק׳",
   "integrated": true
+ },
+ {
+  "name": "F — פלטפורמה, אבטחה ו-Admin",
+  "model": "Opus 5.5 · effort high",
+  "scope": "העלאות מאובטחות (sniff, EXIF strip), פרויקטים + טוקן שיתוף, אישור עיצוב (SHA-256), לידים (אמת: sent/mocked/failed), אנליטיקס + Consent, brand-scan (SSRF guard), תשלום MOCK, Admin מלא, צור קשר",
+  "output": "src/lib/server/**, src/lib/integrations/**, src/lib/analytics/**, src/components/{forms,consent}/**, src/app/api/**, src/app/admin/** · 100 בדיקות יחידה · 93 פעולות · ~25 דק׳",
+  "integrated": true
  }
 ]

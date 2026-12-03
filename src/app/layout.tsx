@@ -3,6 +3,7 @@ import "./globals.css";
 import { SITE_URL, business } from "@/lib/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd } from "@/lib/seo/jsonld";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -46,7 +47,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preload" href="/fonts/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <JsonLd data={organizationJsonLd()} />
       </head>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <ConsentBanner />
+      </body>
     </html>
   );
 }

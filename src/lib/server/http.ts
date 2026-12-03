@@ -3,9 +3,17 @@ import { NextResponse } from "next/server";
 import type { ZodType } from "zod";
 
 /** Best-effort client IP (behind proxies). Used only for rate limiting — never stored raw. */
+/**
+ * Rate-limit key. The LEFTMOST X-Forwarded-For entry is client-controlled (spoofable), so we take the entry
+ * appended by our own proxy: TRUSTED_PROXY_HOPS from the right (default 1 = one reverse proxy / platform edge).
+ * Set TRUSTED_PROXY_HOPS=0 when the app is exposed directly (then XFF is ignored entirely).
+ */
 export function clientKey(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return fwd || req.headers.get("x-real-ip") || "local";
+  const hops = Math.max(0, Number(process.env.TRUSTED_PROXY_HOPS ?? 1) || 0);
+  const chain = (req.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const fromChain = hops > 0 && chain.length ? chain[Math.max(0, chain.length - hops)] : undefined;
+  const realIp = hops > 0 ? req.headers.get("x-real-ip")?.trim() : undefined;
+  return fromChain || realIp || "local";
 }
 
 export function jsonError(status: number, error: string, extra?: Record<string, unknown>) {
