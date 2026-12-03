@@ -31,12 +31,12 @@ export function Daybreak() {
             חברות וגופים ציבוריים שעובדים איתנו. עם ארבעה מהם ביצענו החלפת מיתוג ושילוט בפריסה ארצית.
           </p>
         </div>
-        <ul className={`${s.block} grid sm:grid-cols-2 lg:grid-cols-4`}>
+        <ul className={`${s.block} grid grid-cols-2 lg:grid-cols-4`}>
           {clients.map((c) => (
-            <li key={c} className={`${s.cell} flex min-h-28 flex-col justify-between gap-6 px-1 py-5 sm:px-5 md:min-h-36`}>
-              <span className="text-[1.75rem] leading-none font-[750] tracking-[-0.02em] md:text-[1.85rem]">{c}</span>
+            <li key={c} className={`${s.cell} flex min-h-28 flex-col justify-between gap-5 py-5 ps-1 pe-3 max-sm:even:ps-4 sm:px-5 md:min-h-36`}>
+              <span className="text-[1.4rem] leading-tight font-[750] tracking-[-0.02em] sm:text-[1.75rem] lg:text-[1.85rem]">{c}</span>
               {national.has(c) ? (
-                <span className="flex items-center gap-2 text-sm text-amber-deep">
+                <span className="flex items-center gap-2 text-[0.8rem] text-amber-deep sm:text-sm">
                   <span aria-hidden className="size-1.5 rounded-full bg-amber-deep" />
                   החלפת מיתוג ארצית
                 </span>

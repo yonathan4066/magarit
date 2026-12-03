@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Arrow } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
-import { ARROW_GLYPH, ARROW_LABEL } from "../labels";
+import { ARROW_GLYPH, ARROW_LABEL, isoLtr } from "../labels";
 import type { BlockCtx, BlockOf } from "./types";
 import { PrimaryButton } from "./ui";
 
@@ -38,7 +38,7 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
   const submit = () => {
     setTouched(true);
     if (problem) return;
-    ctx.act({ blockId: block.id, type: "submit", patch: { widthCm: wn, heightCm: hn }, label: `${wn} × ${hn} ס״מ` });
+    ctx.act({ blockId: block.id, type: "submit", patch: { widthCm: wn, heightCm: hn }, label: `${isoLtr(`${wn} × ${hn}`)} ס״מ` });
   };
 
   // proportion drawing (fits a 220×120 box)
@@ -138,7 +138,7 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
       </div>
 
       <div className="flex justify-end">
-        <PrimaryButton disabled={ctx.busy} onClick={submit}>
+        <PrimaryButton data-testid="dims-submit" disabled={ctx.busy} onClick={submit}>
           אישור מידות
         </PrimaryButton>
       </div>
@@ -191,6 +191,7 @@ export function QuantityBlock({ block, ctx }: { block: BlockOf<"quantity">; ctx:
       ) : null}
       <div className="flex justify-end">
         <PrimaryButton
+          data-testid="qty-submit"
           disabled={ctx.busy}
           onClick={() => ctx.act({ blockId: block.id, type: "submit", patch: { quantity: n }, label: n === 1 ? "יחידה אחת" : `${n} יחידות` })}
         >
@@ -268,7 +269,7 @@ export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content"
         </div>
       )}
       <div className="flex justify-end">
-        <PrimaryButton disabled={!ok || ctx.busy} onClick={submit}>
+        <PrimaryButton data-testid="text-submit" disabled={!ok || ctx.busy} onClick={submit}>
           אישור טקסט
         </PrimaryButton>
       </div>

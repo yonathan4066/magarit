@@ -12,7 +12,7 @@ import { FilterBar } from "@/components/content/FilterBar";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { categoryContent } from "@/components/content/category-content";
 import { categorySignStyle } from "@/components/content/sign-style";
-import { countLabel, filterProducts, hasFilters, parseFilters } from "@/components/content/catalog-helpers";
+import { countLabel, filterProducts, hasFilters, parseFilters, catName } from "@/components/content/catalog-helpers";
 import { wrap } from "@/components/content/ui";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -51,7 +51,7 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
             path: PATH,
             name: "פתרונות שילוט — מאגרית מימד",
             description: DESC,
-            items: categories.map((c) => ({ name: c.name, href: categoryHref(c) })),
+            items: categories.map((c) => ({ name: catName(c), href: categoryHref(c) })),
           }),
         )}
       />
@@ -139,7 +139,7 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
                     <div>
                       <h3 className="text-h3 font-bold leading-[1.15] tracking-[-0.02em] text-balance">
                         <Link href={categoryHref(c)} className="after:absolute after:inset-0 after:content-['']">
-                          {c.name}
+                          {catName(c)}
                         </Link>
                       </h3>
                       <p className="mt-2 max-w-[56ch] text-[0.97rem] leading-relaxed text-graphite/85">{content.short}</p>

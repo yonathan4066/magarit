@@ -91,7 +91,7 @@ export function pricingInputsMissing(project: ProjectSpec, product?: Product): s
   if (!product && !project.style) missing.push("סוג השלט");
   const needsSize = !m || /מ״ר|מידה|מטר|יחידה|גובה אות|סוג שלט/.test(m);
   if (needsSize && !(project.widthCm && project.heightCm)) missing.push("מידות");
-  if (!project.quantity) missing.push("כמות");
+  if (!project.quantity && project.journey !== "store-sign") missing.push("כמות");
   if (/אותיות|גובה אות/.test(m) && !project.text) missing.push("הכיתוב / הלוגו (מספר וגובה האותיות)");
   if (/התקנה/.test(m) || product?.orderRoute === "measure" || product?.orderRoute === "hybrid") {
     if (project.installation?.needed === undefined) missing.push("התקנה או משלוח");
@@ -116,9 +116,8 @@ export class ReviewRequiredPricing implements PricingProvider {
     const explanation =
       `המחיר נקבע ${pricingMethod.startsWith("לפי") ? pricingMethod : `לפי ${pricingMethod}`}. ` +
       (missingInputs.length
-        ? `כדי לתמחר צריך עוד: ${missingInputs.join(", ")}. `
-        : "") +
-      "הצעת המחיר מוכנה ונבדקת ע״י צוות מאגרית — לא מוצג כאן מחיר אוטומטי.";
+        ? `כדי לתמחר צריך עוד: ${missingInputs.join(", ")}. הצעת המחיר תוכן ע״י צוות מאגרית לאחר השלמת המפרט ובדיקתו — לא מוצג כאן מחיר אוטומטי.`
+        : "המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.");
     return { status: "requires-review", pricingMethod, missingInputs, explanation, isBinding: false };
   }
 }

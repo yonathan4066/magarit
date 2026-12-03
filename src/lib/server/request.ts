@@ -15,7 +15,9 @@ export function ipHash(req: Request): string {
  */
 export function guard(req: Request, bucket: string, limit: number, windowMs: number, opts: { sameOrigin?: boolean } = {}): Response | null {
   if (opts.sameOrigin !== false && !isSameOrigin(req)) return jsonError(403, "בקשה ממקור לא מורשה");
-  const rl = rateLimit(`${bucket}:${clientKey(req)}`, { limit, windowMs });
+  // RATE_LIMIT_SCALE (default 1 = production behaviour) — raised ONLY for local E2E runs from one IP.
+  const scale = Math.max(1, Number(process.env.RATE_LIMIT_SCALE) || 1);
+  const rl = rateLimit(`${bucket}:${clientKey(req)}`, { limit: limit * scale, windowMs });
   if (!rl.ok) {
     const res = jsonError(429, "יותר מדי בקשות בזמן קצר. נסו שוב בעוד רגע.", { retryAfterSec: rl.retryAfterSec });
     res.headers.set("Retry-After", String(rl.retryAfterSec));

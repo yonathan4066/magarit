@@ -1,25 +1,37 @@
 "use client";
 
-import type { ProjectSpec } from "@/lib/agent/types";
-import { business } from "@/lib/site";
+import type { ChatMessage, ProjectSpec } from "@/lib/agent/types";
+import { QuoteForm } from "@/components/forms/QuoteForm";
+import type { LeadDelivery } from "@/components/forms/LeadForm";
 
 export interface QuoteSubmitted {
   leadId: string;
-  delivery: "sent" | "mocked" | "failed";
+  delivery: LeadDelivery;
+  projectId?: string;
 }
 
-/**
- * Integration point for Agent F's QuoteForm (src/components/forms/QuoteForm.tsx).
- * TEMP fallback until it lands: direct contact details (no fake "sent" confirmation — E3).
- */
-export function QuoteSlot({ compact }: { project?: ProjectSpec; onSubmitted?: (r: QuoteSubmitted) => void; compact?: boolean }) {
-  return (
-    <div className={compact ? "text-sm" : "text-[0.9375rem]"}>
-      <p className="text-ink">טופס בקשת הצעת המחיר ייטען כאן.</p>
-      <p className="mt-1 text-iron">
-        בינתיים אפשר לפנות ישירות: <a className="num underline" href={`tel:${business.phone.e164}`}>{business.phone.display}</a> ·{" "}
-        <a className="underline" href={`mailto:${business.leadsEmail}`}>{business.leadsEmail}</a>
-      </p>
-    </div>
-  );
+/** Single integration point for Agent F's QuoteForm (success state only after the server confirms — E3). */
+export function QuoteSlot({
+  project,
+  transcript,
+  onSubmitted,
+  compact,
+  tone = "night",
+  title,
+  intro,
+}: {
+  project?: ProjectSpec;
+  transcript?: ChatMessage[];
+  onSubmitted?: (r: QuoteSubmitted) => void;
+  compact?: boolean;
+  tone?: "night" | "day";
+  title?: string;
+  intro?: string;
+}) {
+  return <QuoteForm project={project} transcript={transcript} onSubmitted={onSubmitted} compact={compact} tone={tone} title={title} intro={intro} />;
+}
+
+/** Truthful confirmation copy for a submitted quote request. */
+export function deliveryMessage(d: LeadDelivery): string {
+  return d === "sent" ? "בקשת הצעת המחיר נשלחה לצוות מאגרית" : "הבקשה נשמרה במערכת (מצב הדגמה — שליחת מייל אמיתית לא מחוברת עדיין)";
 }

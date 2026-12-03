@@ -1,8 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
-import { Download, Minus, Moon, Plus, Ruler, Shuffle, SlidersHorizontal, Sun, Columns2, Check, Loader2 } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
+import {
+  Download,
+  Minus,
+  Moon,
+  Plus,
+  Ruler,
+  Shuffle,
+  SlidersHorizontal,
+  Sun,
+  Columns2,
+  Check,
+  Loader2,
+} from "lucide-react";
 import type { LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import {
@@ -34,8 +56,14 @@ export interface SignVisualizerProps {
   productionStage?: 0 | 1 | 2 | 3;
 }
 
-export const HONEST_LABEL = "הדמיה רעיונית · אינה התחייבות לתוצאה סופית · המידות בקירוב";
-const STATES = ["הדמיה רעיונית", "טיוטת עיצוב", "גרסה לאישור", "קובץ לייצור"] as const;
+export const HONEST_LABEL =
+  "הדמיה רעיונית · אינה התחייבות לתוצאה סופית · המידות בקירוב";
+const STATES = [
+  "הדמיה רעיונית",
+  "טיוטת עיצוב",
+  "גרסה לאישור",
+  "קובץ לייצור",
+] as const;
 
 const BOX_SWATCHES = [
   { name: "לבן על שחור", fg: "#ffffff", bg: "#111113" },
@@ -58,7 +86,14 @@ const TEMPS = [3000, 4000, 6500] as const;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel", className, productionStage = 0 }: SignVisualizerProps) {
+export function SignVisualizer({
+  project,
+  onPatch,
+  onSnapshot,
+  variant = "panel",
+  className,
+  productionStage = 0,
+}: SignVisualizerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const compact = variant === "compact";
   const full = variant === "full";
@@ -70,21 +105,32 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     setPrevProject(project);
     setLocal({});
   }
-  const merged = useMemo<ProjectSpec>(() => ({ ...project, ...local }), [project, local]);
+  const merged = useMemo<ProjectSpec>(
+    () => ({ ...project, ...local }),
+    [project, local],
+  );
 
   const [night, setNight] = useState(false);
   const [showDims, setShowDims] = useState(true);
   const [editsOpen, setEditsOpen] = useState(full);
   const [variantsOpen, setVariantsOpen] = useState(false);
   const [variantBase, setVariantBase] = useState<ProjectSpec | null>(null);
-  const [exporting, setExporting] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [exporting, setExporting] = useState<
+    "idle" | "busy" | "done" | "error"
+  >("idle");
   const [announce, setAnnounce] = useState("");
 
   /* ── photo: natural size, placement, before/after ── */
   const photo = photoAttachment(merged);
   const photoUrl = photo?.url;
-  const [photoSize, setPhotoSize] = useState<{ url: string; width: number; height: number } | null>(null);
-  const [placement, setPlacement] = useState<SignPlacement | undefined>(undefined);
+  const [photoSize, setPhotoSize] = useState<{
+    url: string;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [placement, setPlacement] = useState<SignPlacement | undefined>(
+    undefined,
+  );
   const [placementFor, setPlacementFor] = useState(photoUrl);
   if (placementFor !== photoUrl) {
     setPlacementFor(photoUrl);
@@ -97,7 +143,13 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     if (!photoUrl) return;
     let alive = true;
     const img = new Image();
-    img.onload = () => alive && setPhotoSize({ url: photoUrl, width: img.naturalWidth, height: img.naturalHeight });
+    img.onload = () =>
+      alive &&
+      setPhotoSize({
+        url: photoUrl,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+      });
     img.src = photoUrl;
     return () => {
       alive = false;
@@ -107,7 +159,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
   const scene = useMemo(
     () =>
       projectToScene(merged, {
-        photoSize: photoSize && photoSize.url === photoUrl ? { width: photoSize.width, height: photoSize.height } : undefined,
+        photoSize:
+          photoSize && photoSize.url === photoUrl
+            ? { width: photoSize.width, height: photoSize.height }
+            : undefined,
         placement,
       }),
     [merged, photoSize, photoUrl, placement],
@@ -127,7 +182,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     },
     [onPatch],
   );
-  useEffect(() => () => void (textTimer.current && clearTimeout(textTimer.current)), []);
+  useEffect(
+    () => () => void (textTimer.current && clearTimeout(textTimer.current)),
+    [],
+  );
 
   const toggleNight = (v: boolean) => {
     setNight(v);
@@ -142,7 +200,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     if (!svg) return;
     setExporting("busy");
     try {
-      const url = await exportSvgToPng(svg, { width: 1600, stamp: `${HONEST_LABEL} · מאגרית מימד` });
+      const url = await exportSvgToPng(svg, {
+        width: 1600,
+        stamp: `${HONEST_LABEL} · מאגרית מימד`,
+      });
       downloadDataUrl(url, `magarit-hadmaya-${night ? "night" : "day"}.png`);
       onSnapshot?.(url);
       setExporting("done");
@@ -156,12 +217,26 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
   /* ── drag / pinch / keyboard placement on a photo ── */
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const dragStart = useRef<{ px: number; py: number; cx: number; cy: number; w: number; dist: number } | null>(null);
+  const dragStart = useRef<{
+    px: number;
+    py: number;
+    cx: number;
+    cy: number;
+    w: number;
+    dist: number;
+  } | null>(null);
   const currentPlacement = (): SignPlacement => {
     const c = scene.camera;
-    return { cx: scene.signX / c.width, cy: scene.signY / c.height, w: (sign.widthCm * scene.pxPerCm * (c.width / 1600)) / c.width };
+    return {
+      cx: scene.signX / c.width,
+      cy: scene.signY / c.height,
+      w: (sign.widthCm * scene.pxPerCm * (c.width / 1600)) / c.width,
+    };
   };
-  const toSvg = (e: { clientX: number; clientY: number }, el: SVGGraphicsElement) => {
+  const toSvg = (
+    e: { clientX: number; clientY: number },
+    el: SVGGraphicsElement,
+  ) => {
     const svg = el.ownerSVGElement;
     const m = svg?.getScreenCTM();
     if (!svg || !m) return { x: 0, y: 0 };
@@ -175,11 +250,20 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     pointers.current.set(e.pointerId, p);
     const pl = currentPlacement();
     const pts = [...pointers.current.values()];
-    const dist = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
-    dragStart.current = { px: p.x, py: p.y, cx: pl.cx, cy: pl.cy, w: pl.w, dist };
+    const dist =
+      pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+    dragStart.current = {
+      px: p.x,
+      py: p.y,
+      cx: pl.cx,
+      cy: pl.cy,
+      w: pl.w,
+      dist,
+    };
   };
   const onSignPointerMove = (e: ReactPointerEvent<SVGGElement>) => {
-    if (!isPhoto || !dragStart.current || !pointers.current.has(e.pointerId)) return;
+    if (!isPhoto || !dragStart.current || !pointers.current.has(e.pointerId))
+      return;
     const p = toSvg(e, e.currentTarget);
     pointers.current.set(e.pointerId, p);
     const c = scene.camera;
@@ -187,9 +271,17 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     const pts = [...pointers.current.values()];
     if (pts.length > 1 && s.dist > 0) {
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      setPlacement({ cx: s.cx, cy: s.cy, w: clamp(s.w * (d / s.dist), 0.05, 1.2) });
+      setPlacement({
+        cx: s.cx,
+        cy: s.cy,
+        w: clamp(s.w * (d / s.dist), 0.05, 1.2),
+      });
     } else {
-      setPlacement({ cx: clamp(s.cx + (p.x - s.px) / c.width, 0, 1), cy: clamp(s.cy + (p.y - s.py) / c.height, 0, 1), w: s.w });
+      setPlacement({
+        cx: clamp(s.cx + (p.x - s.px) / c.width, 0, 1),
+        cy: clamp(s.cy + (p.y - s.py) / c.height, 0, 1),
+        w: s.w,
+      });
     }
   };
   const onSignPointerUp = (e: ReactPointerEvent<SVGGElement>) => {
@@ -202,11 +294,16 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
     const step = e.shiftKey ? 0.05 : 0.01;
     let next: SignPlacement | null = null;
     if (e.key === "ArrowLeft") next = { ...pl, cx: clamp(pl.cx - step, 0, 1) };
-    else if (e.key === "ArrowRight") next = { ...pl, cx: clamp(pl.cx + step, 0, 1) };
-    else if (e.key === "ArrowUp") next = { ...pl, cy: clamp(pl.cy - step, 0, 1) };
-    else if (e.key === "ArrowDown") next = { ...pl, cy: clamp(pl.cy + step, 0, 1) };
-    else if (e.key === "+" || e.key === "=") next = { ...pl, w: clamp(pl.w * 1.05, 0.05, 1.2) };
-    else if (e.key === "-" || e.key === "_") next = { ...pl, w: clamp(pl.w / 1.05, 0.05, 1.2) };
+    else if (e.key === "ArrowRight")
+      next = { ...pl, cx: clamp(pl.cx + step, 0, 1) };
+    else if (e.key === "ArrowUp")
+      next = { ...pl, cy: clamp(pl.cy - step, 0, 1) };
+    else if (e.key === "ArrowDown")
+      next = { ...pl, cy: clamp(pl.cy + step, 0, 1) };
+    else if (e.key === "+" || e.key === "=")
+      next = { ...pl, w: clamp(pl.w * 1.05, 0.05, 1.2) };
+    else if (e.key === "-" || e.key === "_")
+      next = { ...pl, w: clamp(pl.w / 1.05, 0.05, 1.2) };
     if (next) {
       e.preventDefault();
       setPlacement(next);
@@ -215,6 +312,15 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
   /* ── before / after divider ── */
   const stageRef = useRef<HTMLDivElement>(null);
+  const [stageW, setStageW] = useState(1000);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setStageW(Math.round(e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const labelScale = clamp(700 / Math.max(stageW, 1), 1, 1.6);
   const splitDrag = useRef(false);
   const setSplitFromClient = (clientX: number) => {
     const r = stageRef.current?.getBoundingClientRect();
@@ -223,7 +329,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
   };
 
   /* ── variants ── */
-  const variants = useMemo<DesignVariant[]>(() => (variantBase ? generateVariants(variantBase) : []), [variantBase]);
+  const variants = useMemo<DesignVariant[]>(
+    () => (variantBase ? generateVariants(variantBase) : []),
+    [variantBase],
+  );
   const openVariants = () => {
     if (!variantsOpen) setVariantBase(merged);
     setVariantsOpen((v) => !v);
@@ -235,7 +344,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
   const lightingOptions = allowedLighting(sign.style);
   const swatches = isLetterStyle(sign.style) ? LETTER_SWATCHES : BOX_SWATCHES;
-  const nightNote = night && sign.lighting === "none" ? "השלט ללא תאורה — בלילה הוא נראה רק באור הסביבה" : null;
+  const nightNote =
+    night && sign.lighting === "none"
+      ? "השלט ללא תאורה — בלילה הוא נראה רק באור הסביבה"
+      : null;
   const stageMaxH = compact ? "46vh" : full ? "72vh" : "60vh";
   const sceneTitle = `הדמיה: ${STYLE_LABELS[sign.style]} "${sign.text}" ${sign.widthCm}×${sign.heightCm} ס״מ, ${night ? "לילה" : "יום"}`;
 
@@ -244,33 +356,73 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
       data-theme="night"
       data-visualizer={variant}
       aria-label="הדמיית שלט"
-      className={cn("vz relative overflow-hidden rounded-[var(--radius-lg)] bg-graphite text-mist", "ring-1 ring-white/10", className)}
+      className={cn(
+        "vz @container relative overflow-hidden rounded-[var(--radius-lg)] bg-graphite text-mist",
+        "ring-1 ring-white/10",
+        className,
+      )}
     >
       {/* ── toolbar ── */}
-      <div role="toolbar" aria-label="כלי הדמיה" className="flex flex-wrap items-center gap-1.5 border-b border-white/10 px-2.5 py-2 sm:px-3">
-        <div className="flex rounded-full bg-ink/70 p-0.5 ring-1 ring-white/10" role="group" aria-label="תאורת סביבה">
-          <SegBtn pressed={!night} onClick={() => toggleNight(false)} label="יום">
+      <div
+        role="toolbar"
+        aria-label="כלי הדמיה"
+        className="flex flex-wrap items-center gap-1.5 border-b border-white/10 px-2.5 py-2 sm:px-3"
+      >
+        <div
+          className="flex rounded-full bg-ink/70 p-0.5 ring-1 ring-white/10"
+          role="group"
+          aria-label="תאורת סביבה"
+        >
+          <SegBtn
+            pressed={!night}
+            onClick={() => toggleNight(false)}
+            label="יום"
+          >
             <Sun aria-hidden className="size-3.5" />
           </SegBtn>
-          <SegBtn pressed={night} onClick={() => toggleNight(true)} label="לילה" lit>
+          <SegBtn
+            pressed={night}
+            onClick={() => toggleNight(true)}
+            label="לילה"
+            lit
+          >
             <Moon aria-hidden className="size-3.5" />
           </SegBtn>
         </div>
         {isPhoto ? (
-          <ToolBtn pressed={compare} onClick={() => setCompare((v) => !v)} label="לפני / אחרי">
+          <ToolBtn
+            pressed={compare}
+            onClick={() => setCompare((v) => !v)}
+            label="לפני / אחרי"
+          >
             <Columns2 aria-hidden className="size-3.5" />
           </ToolBtn>
         ) : null}
-        <ToolBtn pressed={showDims} onClick={() => setShowDims((v) => !v)} label="מידות" hideLabelOnMobile>
+        <ToolBtn
+          pressed={showDims}
+          onClick={() => setShowDims((v) => !v)}
+          label="מידות"
+          hideLabelOnMobile
+        >
           <Ruler aria-hidden className="size-3.5" />
         </ToolBtn>
-        {!compact || editsOpen ? (
-          <ToolBtn pressed={variantsOpen} onClick={openVariants} label="חלופות" controls={`${uid}-variants`}>
-            <Shuffle aria-hidden className="size-3.5" />
-          </ToolBtn>
-        ) : null}
+        <ToolBtn
+          pressed={variantsOpen}
+          onClick={openVariants}
+          label="חלופות"
+          controls={`${uid}-variants`}
+          hideLabelOnMobile={compact}
+        >
+          <Shuffle aria-hidden className="size-3.5" />
+        </ToolBtn>
         {!full ? (
-          <ToolBtn pressed={editsOpen} onClick={() => setEditsOpen((v) => !v)} label="עריכה" controls={`${uid}-edits`}>
+          <ToolBtn
+            pressed={editsOpen}
+            onClick={() => setEditsOpen((v) => !v)}
+            label="עריכה"
+            controls={`${uid}-edits`}
+            hideLabelOnMobile
+          >
             <SlidersHorizontal aria-hidden className="size-3.5" />
           </ToolBtn>
         ) : null}
@@ -280,8 +432,14 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
           disabled={exporting === "busy"}
           className="ms-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-mist px-3 text-[0.8125rem] font-medium text-ink transition hover:bg-white disabled:opacity-60"
         >
-          {exporting === "busy" ? <Loader2 aria-hidden className="size-3.5 animate-spin" /> : exporting === "done" ? <Check aria-hidden className="size-3.5" /> : <Download aria-hidden className="size-3.5" />}
-          <span>{exporting === "error" ? "נסו שוב" : "הורדת תמונה"}</span>
+          {exporting === "busy" ? (
+            <Loader2 aria-hidden className="size-3.5 animate-spin" />
+          ) : exporting === "done" ? (
+            <Check aria-hidden className="size-3.5" />
+          ) : (
+            <Download aria-hidden className="size-3.5" />
+          )}
+          <span className="@max-md:sr-only">{exporting === "error" ? "נסו שוב" : "הורדת תמונה"}</span>
         </button>
       </div>
 
@@ -290,8 +448,13 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
         <div
           ref={stageRef}
           className="relative mx-auto select-none overflow-hidden"
-          style={{ aspectRatio: `${scene.camera.width} / ${scene.camera.height}`, width: `min(100%, calc(${stageMaxH} * ${(scene.camera.width / scene.camera.height).toFixed(4)}))` }}
-          onPointerMove={(e) => splitDrag.current && setSplitFromClient(e.clientX)}
+          style={{
+            aspectRatio: `${scene.camera.width} / ${scene.camera.height}`,
+            width: `min(100%, calc(${stageMaxH} * ${(scene.camera.width / scene.camera.height).toFixed(4)}))`,
+          }}
+          onPointerMove={(e) =>
+            splitDrag.current && setSplitFromClient(e.clientX)
+          }
           onPointerUp={() => (splitDrag.current = false)}
           onPointerCancel={() => (splitDrag.current = false)}
         >
@@ -301,7 +464,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
               <div
                 key={mode}
                 className="absolute inset-0 transition-opacity duration-700 ease-[var(--ease-in-out)]"
-                style={{ opacity: active ? 1 : 0, pointerEvents: active ? "auto" : "none" }}
+                style={{
+                  opacity: active ? 1 : 0,
+                  pointerEvents: active ? "auto" : "none",
+                }}
                 aria-hidden={!active}
               >
                 <SceneSvg
@@ -309,6 +475,7 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                   night={mode === "night"}
                   idPrefix={`${uid}${mode}`}
                   showDims={showDims}
+                  labelScale={labelScale}
                   className="h-full w-full"
                   title={active ? sceneTitle : undefined}
                   svgRef={mode === "night" ? nightSvg : daySvg}
@@ -318,13 +485,18 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                           tabIndex: 0,
                           role: "group",
                           "aria-roledescription": "שלט ניתן להזזה",
-                          "aria-label": "מיקום השלט על התמונה: חיצים להזזה, פלוס ומינוס לשינוי גודל",
+                          "aria-label":
+                            "מיקום השלט על התמונה: חיצים להזזה, פלוס ומינוס לשינוי גודל",
                           onPointerDown: onSignPointerDown,
                           onPointerMove: onSignPointerMove,
                           onPointerUp: onSignPointerUp,
                           onPointerCancel: onSignPointerUp,
                           onKeyDown: onSignKeyDown,
-                          style: { cursor: "move", touchAction: "none", outline: "none" },
+                          style: {
+                            cursor: "move",
+                            touchAction: "none",
+                            outline: "none",
+                          },
                           className: "vz-sign",
                         }
                       : undefined
@@ -337,10 +509,24 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
           {/* before / after */}
           {isPhoto && compare ? (
             <>
-              <div className="pointer-events-none absolute inset-0" style={{ clipPath: `inset(0 0 0 ${split * 100}%)` }} aria-hidden>
-                <SceneSvg scene={scene} night={night} idPrefix={`${uid}before`} hideSign showDims={false} className="h-full w-full" />
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{ clipPath: `inset(0 0 0 ${split * 100}%)` }}
+                aria-hidden
+              >
+                <SceneSvg
+                  scene={scene}
+                  night={night}
+                  idPrefix={`${uid}before`}
+                  hideSign
+                  showDims={false}
+                  className="h-full w-full"
+                />
               </div>
-              <div className="pointer-events-none absolute inset-y-0 w-px bg-white/80 shadow-[0_0_0_1px_rgba(0,0,0,0.25)]" style={{ left: `${split * 100}%` }} />
+              <div
+                className="pointer-events-none absolute inset-y-0 w-px bg-white/80 shadow-[0_0_0_1px_rgba(0,0,0,0.25)]"
+                style={{ left: `${split * 100}%` }}
+              />
               <div
                 role="slider"
                 tabIndex={0}
@@ -355,12 +541,16 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                   splitDrag.current = true;
                   (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
                 }}
-                onPointerMove={(e) => splitDrag.current && setSplitFromClient(e.clientX)}
+                onPointerMove={(e) =>
+                  splitDrag.current && setSplitFromClient(e.clientX)
+                }
                 onPointerUp={() => (splitDrag.current = false)}
                 onKeyDown={(e) => {
                   const step = e.shiftKey ? 0.1 : 0.02;
-                  if (e.key === "ArrowLeft" || e.key === "ArrowDown") setSplit((s) => clamp(s - step, 0, 1));
-                  else if (e.key === "ArrowRight" || e.key === "ArrowUp") setSplit((s) => clamp(s + step, 0, 1));
+                  if (e.key === "ArrowLeft" || e.key === "ArrowDown")
+                    setSplit((s) => clamp(s - step, 0, 1));
+                  else if (e.key === "ArrowRight" || e.key === "ArrowUp")
+                    setSplit((s) => clamp(s + step, 0, 1));
                   else if (e.key === "Home") setSplit(0);
                   else if (e.key === "End") setSplit(1);
                   else return;
@@ -368,11 +558,22 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                 }}
               >
                 <svg viewBox="0 0 20 20" className="size-4" aria-hidden>
-                  <path d="M7 5L2 10l5 5M13 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M7 5L2 10l5 5M13 5l5 5-5 5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </div>
-              <span className="pointer-events-none absolute end-auto start-3 top-3 rounded-sm bg-ink/75 px-2 py-0.5 text-[0.6875rem] font-medium text-mist">לפני</span>
-              <span className="pointer-events-none absolute end-3 top-3 rounded-sm bg-ink/75 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-soft">אחרי</span>
+              <span className="pointer-events-none absolute end-auto start-3 top-3 rounded-sm bg-ink/75 px-2 py-0.5 text-[0.6875rem] font-medium text-mist">
+                לפני
+              </span>
+              <span className="pointer-events-none absolute end-3 top-3 rounded-sm bg-ink/75 px-2 py-0.5 text-[0.6875rem] font-medium text-amber-soft">
+                אחרי
+              </span>
             </>
           ) : null}
 
@@ -385,7 +586,9 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
       {/* ── spec line ── */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 px-3 py-2 text-[0.75rem] text-steel">
-        <span className="font-medium text-mist">{STYLE_LABELS[sign.style]}</span>
+        <span className="font-medium text-mist">
+          {STYLE_LABELS[sign.style]}
+        </span>
         <span className="num text-mist">
           {sign.widthCm} × {sign.heightCm}
         </span>
@@ -395,13 +598,19 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
         <span aria-hidden>·</span>
         <span>
           {LIGHTING_LABELS[sign.lighting]}
-          {sign.lighting !== "none" ? <span className="num ms-1">{sign.temperatureK}K</span> : null}
+          {sign.lighting !== "none" ? (
+            <>{" "}<span className="num">{sign.temperatureK}K</span></>
+          ) : null}
         </span>
         {isLetterStyle(sign.style) ? (
           <>
             <span aria-hidden>·</span>
             <span>
-              גובה אות ~<span className="num">{Math.round(sign.font.letterHeightCm)}</span> ס״מ
+              גובה אות ~
+              <span className="num">
+                {Math.round(sign.font.letterHeightCm)}
+              </span>{" "}
+              ס״מ
             </span>
           </>
         ) : null}
@@ -411,7 +620,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
         <ul className="space-y-0.5 px-3 pb-2 text-[0.75rem] text-steel">
           {[...scene.notes, ...(nightNote ? [nightNote] : [])].map((n) => (
             <li key={n} className="flex gap-1.5">
-              <span aria-hidden className="mt-[0.45em] inline-block size-1 shrink-0 rounded-full bg-steel" />
+              <span
+                aria-hidden
+                className="mt-[0.45em] inline-block size-1 shrink-0 rounded-full bg-steel"
+              />
               {n}
             </li>
           ))}
@@ -420,12 +632,22 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
       {/* ── variants ── */}
       {variantsOpen ? (
-        <div id={`${uid}-variants`} className="border-t border-white/10 px-3 py-3">
-          <p className="mb-2 text-[0.8125rem] font-medium text-mist">3 חלופות להשוואה — בחרו אחת</p>
+        <div
+          id={`${uid}-variants`}
+          className="border-t border-white/10 px-3 py-3"
+        >
+          <p className="mb-2 text-[0.8125rem] font-medium text-mist">
+            3 חלופות להשוואה — בחרו אחת
+          </p>
           <div className="grid grid-cols-3 gap-2">
             {variants.map((v, i) => {
               const vp = applyVariant(variantBase ?? merged, v);
-              const vs = projectToScene(vp, { photoSize: photoSize ? { width: photoSize.width, height: photoSize.height } : undefined, placement });
+              const vs = projectToScene(vp, {
+                photoSize: photoSize
+                  ? { width: photoSize.width, height: photoSize.height }
+                  : undefined,
+                placement,
+              });
               const selected = (merged.variant ?? 0) === i;
               return (
                 <button
@@ -435,12 +657,25 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                   onClick={() => chooseVariant(v)}
                   className={cn(
                     "group overflow-hidden rounded-[var(--radius-md)] bg-ink text-start ring-1 transition",
-                    selected ? "ring-2 ring-amber" : "ring-white/10 hover:ring-white/30",
+                    selected
+                      ? "ring-2 ring-amber"
+                      : "ring-white/10 hover:ring-white/30",
                   )}
                 >
-                  <SceneSvg scene={vs} night={night} idPrefix={`${uid}v${i}${night ? "n" : "d"}`} quality="thumb" showDims={false} className="aspect-[16/10] h-auto w-full" />
-                  <span className="block px-2 pt-1.5 text-[0.75rem] font-medium text-mist">{v.label}</span>
-                  <span className="block px-2 pb-2 text-[0.6875rem] leading-snug text-steel max-sm:hidden">{v.description}</span>
+                  <SceneSvg
+                    scene={vs}
+                    night={night}
+                    idPrefix={`${uid}v${i}${night ? "n" : "d"}`}
+                    quality="thumb"
+                    showDims={false}
+                    className="aspect-[16/10] h-auto w-full"
+                  />
+                  <span className="block px-2 pt-1.5 text-[0.75rem] font-medium text-mist">
+                    {v.label}
+                  </span>
+                  <span className="block px-2 pb-2 text-[0.6875rem] leading-snug text-steel max-sm:hidden">
+                    {v.description}
+                  </span>
                 </button>
               );
             })}
@@ -450,7 +685,10 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
 
       {/* ── quick edits ── */}
       {editsOpen ? (
-        <div id={`${uid}-edits`} className="grid gap-3 border-t border-white/10 px-3 py-3 sm:grid-cols-2">
+        <div
+          id={`${uid}-edits`}
+          className="grid gap-3 border-t border-white/10 px-3 py-3 sm:grid-cols-2"
+        >
           <label className="grid gap-1 text-[0.75rem] text-steel">
             טקסט על השלט
             <input
@@ -482,10 +720,14 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
           </label>
 
           <fieldset className="grid gap-1">
-            <legend className="mb-1 text-[0.75rem] text-steel">{isLetterStyle(sign.style) ? "צבע אותיות" : "צבעים"}</legend>
+            <legend className="mb-1 text-[0.75rem] text-steel">
+              {isLetterStyle(sign.style) ? "צבע אותיות" : "צבעים"}
+            </legend>
             <div className="flex flex-wrap gap-1.5">
               {swatches.map((sw) => {
-                const active = sign.fg === sw.fg && (isLetterStyle(sign.style) || sign.bg === sw.bg);
+                const active =
+                  sign.fg === sw.fg &&
+                  (isLetterStyle(sign.style) || sign.bg === sw.bg);
                 return (
                   <button
                     key={sw.name}
@@ -493,11 +735,25 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                     aria-pressed={active}
                     aria-label={sw.name}
                     title={sw.name}
-                    onClick={() => patch({ colors: { foreground: sw.fg, background: sw.bg } })}
-                    className={cn("relative grid size-8 place-items-center rounded-full ring-1 transition", active ? "ring-2 ring-amber" : "ring-white/20 hover:ring-white/50")}
-                    style={{ background: isLetterStyle(sign.style) ? "#3a3a40" : sw.bg }}
+                    onClick={() =>
+                      patch({
+                        colors: { foreground: sw.fg, background: sw.bg },
+                      })
+                    }
+                    className={cn(
+                      "relative grid size-8 place-items-center rounded-full ring-1 transition",
+                      active
+                        ? "ring-2 ring-amber"
+                        : "ring-white/20 hover:ring-white/50",
+                    )}
+                    style={{
+                      background: isLetterStyle(sign.style) ? "#3a3a40" : sw.bg,
+                    }}
                   >
-                    <span className="block size-3.5 rounded-full ring-1 ring-black/20" style={{ background: sw.fg }} />
+                    <span
+                      className="block size-3.5 rounded-full ring-1 ring-black/20"
+                      style={{ background: sw.fg }}
+                    />
                   </button>
                 );
               })}
@@ -510,18 +766,25 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
               <button
                 type="button"
                 aria-label="הקטנת השלט ב-10%"
-                onClick={() => patch(scaleDims(sign.widthCm, sign.heightCm, 0.9))}
+                onClick={() =>
+                  patch(scaleDims(sign.widthCm, sign.heightCm, 0.9))
+                }
                 className="grid size-8 place-items-center rounded-full bg-ink ring-1 ring-white/15 hover:ring-white/40"
               >
                 <Minus aria-hidden className="size-3.5" />
               </button>
-              <span className="num min-w-[7.5rem] text-center text-[0.875rem] text-chalk" aria-live="polite">
+              <span
+                className="num min-w-[7.5rem] text-center text-[0.875rem] text-chalk"
+                aria-live="polite"
+              >
                 {sign.widthCm} × {sign.heightCm} ס״מ
               </span>
               <button
                 type="button"
                 aria-label="הגדלת השלט ב-10%"
-                onClick={() => patch(scaleDims(sign.widthCm, sign.heightCm, 1.1))}
+                onClick={() =>
+                  patch(scaleDims(sign.widthCm, sign.heightCm, 1.1))
+                }
                 className="grid size-8 place-items-center rounded-full bg-ink ring-1 ring-white/15 hover:ring-white/40"
               >
                 <Plus aria-hidden className="size-3.5" />
@@ -545,10 +808,29 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                 </Chip>
               ))}
               {sign.lighting !== "none" ? (
-                <span className="ms-1 flex items-center gap-1.5 border-s border-white/10 ps-2.5" role="group" aria-label="גוון אור">
+                <span
+                  className="ms-1 flex items-center gap-1.5 border-s border-white/10 ps-2.5"
+                  role="group"
+                  aria-label="גוון אור"
+                >
                   {TEMPS.map((t) => (
-                    <Chip key={t} pressed={sign.temperatureK === t} onClick={() => patch({ colorTemperatureK: t })}>
-                      <span aria-hidden className="me-1 inline-block size-2 rounded-full" style={{ background: t === 3000 ? "#ffc56e" : t === 4000 ? "#ffe6c2" : "#e3efff" }} />
+                    <Chip
+                      key={t}
+                      pressed={sign.temperatureK === t}
+                      onClick={() => patch({ colorTemperatureK: t })}
+                    >
+                      <span
+                        aria-hidden
+                        className="me-1 inline-block size-2 rounded-full"
+                        style={{
+                          background:
+                            t === 3000
+                              ? "#ffc56e"
+                              : t === 4000
+                                ? "#ffe6c2"
+                                : "#e3efff",
+                        }}
+                      />
                       <span className="num">{t}K</span>
                     </Chip>
                   ))}
@@ -565,7 +847,12 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
                 min={5}
                 max={100}
                 value={Math.round(currentPlacement().w * 100)}
-                onChange={(e) => setPlacement({ ...currentPlacement(), w: +e.target.value / 100 })}
+                onChange={(e) =>
+                  setPlacement({
+                    ...currentPlacement(),
+                    w: +e.target.value / 100,
+                  })
+                }
                 className="accent-amber"
               />
             </label>
@@ -574,17 +861,37 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
       ) : null}
 
       {/* ── production-state legend (DfM) ── */}
-      <ol aria-label="שלבי התוצר" className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-white/10 px-3 py-2 text-[0.6875rem]">
+      <ol
+        aria-label="שלבי התוצר"
+        className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-white/10 px-3 py-2 text-[0.6875rem]"
+      >
         {STATES.map((s, i) => (
-          <li key={s} className="flex items-center gap-1" aria-current={i === productionStage ? "step" : undefined}>
-            {i > 0 ? <span aria-hidden className="mx-0.5 h-px w-3 bg-white/20" /> : null}
+          <li
+            key={s}
+            className="flex items-center gap-1"
+            aria-current={i === productionStage ? "step" : undefined}
+          >
+            {i > 0 ? (
+              <span aria-hidden className="mx-0.5 h-px w-3 bg-white/20" />
+            ) : null}
             <span
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2 py-0.5",
-                i === productionStage ? "bg-amber/15 text-amber-soft ring-1 ring-amber/40" : i < productionStage ? "text-mist" : "text-steel",
+                i === productionStage
+                  ? "bg-amber/15 text-amber-soft ring-1 ring-amber/40"
+                  : i < productionStage
+                    ? "text-mist"
+                    : "text-steel",
               )}
             >
-              {i <= productionStage ? <Check aria-hidden className="size-3" /> : <span aria-hidden className="inline-block size-1.5 rounded-full bg-current opacity-60" />}
+              {i <= productionStage ? (
+                <Check aria-hidden className="size-3" />
+              ) : (
+                <span
+                  aria-hidden
+                  className="inline-block size-1.5 rounded-full bg-current opacity-60"
+                />
+              )}
               {s}
             </span>
           </li>
@@ -598,7 +905,19 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
   );
 }
 
-function SegBtn({ pressed, onClick, label, children, lit }: { pressed: boolean; onClick: () => void; label: string; children: React.ReactNode; lit?: boolean }) {
+function SegBtn({
+  pressed,
+  onClick,
+  label,
+  children,
+  lit,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  label: string;
+  children: React.ReactNode;
+  lit?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -606,7 +925,11 @@ function SegBtn({ pressed, onClick, label, children, lit }: { pressed: boolean; 
       onClick={onClick}
       className={cn(
         "inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-medium transition",
-        pressed ? (lit ? "bg-carbon text-amber-soft shadow-[0_0_14px_rgba(255,181,71,0.25)]" : "bg-mist text-ink") : "text-steel hover:text-mist",
+        pressed
+          ? lit
+            ? "bg-carbon text-amber-soft shadow-[0_0_14px_rgba(255,181,71,0.25)]"
+            : "bg-mist text-ink"
+          : "text-steel hover:text-mist",
       )}
     >
       {children}
@@ -615,7 +938,21 @@ function SegBtn({ pressed, onClick, label, children, lit }: { pressed: boolean; 
   );
 }
 
-function ToolBtn({ pressed, onClick, label, children, controls, hideLabelOnMobile }: { pressed: boolean; onClick: () => void; label: string; children: React.ReactNode; controls?: string; hideLabelOnMobile?: boolean }) {
+function ToolBtn({
+  pressed,
+  onClick,
+  label,
+  children,
+  controls,
+  hideLabelOnMobile,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  label: string;
+  children: React.ReactNode;
+  controls?: string;
+  hideLabelOnMobile?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -625,16 +962,26 @@ function ToolBtn({ pressed, onClick, label, children, controls, hideLabelOnMobil
       onClick={onClick}
       className={cn(
         "inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] ring-1 transition",
-        pressed ? "bg-white/10 text-chalk ring-white/25" : "text-steel ring-white/10 hover:text-mist hover:ring-white/25",
+        pressed
+          ? "bg-white/10 text-chalk ring-white/25"
+          : "text-steel ring-white/10 hover:text-mist hover:ring-white/25",
       )}
     >
       {children}
-      <span className={cn(hideLabelOnMobile && "max-sm:sr-only")}>{label}</span>
+      <span className={cn(hideLabelOnMobile && "@max-lg:sr-only")}>{label}</span>
     </button>
   );
 }
 
-function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({
+  pressed,
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -642,7 +989,9 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
       onClick={onClick}
       className={cn(
         "inline-flex h-7 items-center rounded-full px-2.5 text-[0.75rem] ring-1 transition",
-        pressed ? "bg-mist text-ink ring-mist" : "text-mist ring-white/15 hover:ring-white/40",
+        pressed
+          ? "bg-mist text-ink ring-mist"
+          : "text-mist ring-white/15 hover:ring-white/40",
       )}
     >
       {children}

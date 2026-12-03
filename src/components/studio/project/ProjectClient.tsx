@@ -7,7 +7,8 @@ import type { ProjectSpec } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { approveProjectClient, deleteProjectClient, getProjectToken } from "@/components/forms/project-client";
-import { QuoteSlot } from "../QuoteSlot";
+import { QuoteSlot, deliveryMessage } from "../QuoteSlot";
+import type { LeadDelivery } from "@/components/forms/LeadForm";
 
 function useOwner(id: string) {
   const [owner, setOwner] = useState<boolean | null>(null);
@@ -110,6 +111,7 @@ export function ApprovalPanel({
   disclaimer: string;
 }) {
   const owner = useOwner(projectId);
+  const router = useRouter();
   const [list, setList] = useState(approvals);
   const [name, setName] = useState("");
   const [agree, setAgree] = useState(false);
@@ -129,6 +131,7 @@ export function ApprovalPanel({
     setBusy(false);
     if (!r.ok) return setErr(r.error);
     track("design_approved", { version_count: list.length + 1 });
+    router.refresh();
     setList((l) => [...l, { id: r.approvalId, signerName: name.trim(), version, signedAt: r.signedAt, hash: r.hash, specHash }]);
   };
 
@@ -210,21 +213,25 @@ export function ApprovalPanel({
 /* ───────── quote request / email me the summary ───────── */
 
 export function ProjectQuote({ project }: { project: ProjectSpec }) {
-  const [done, setDone] = useState<null | "sent" | "mocked">(null);
+  const [done, setDone] = useState<LeadDelivery | null>(null);
   useEffect(() => {
     track("quote_form_viewed", { where: "project-page" });
   }, []);
   if (done)
     return (
-      <p role="status" className="rounded-sm border border-line bg-chalk p-4 text-sm text-ink">
-        {done === "sent" ? "הבקשה נשלחה לצוות מאגרית. עותק נשלח אליכם למייל." : "הבקשה נשמרה (מצב הדגמה — שליחת מייל לא מחוברת עדיין)."}
+      <p role="status" className="rounded-sm border border-line bg-paper p-4 text-sm text-ink">
+        {deliveryMessage(done)}
       </p>
     );
   return (
     <QuoteSlot
       project={project}
+      tone="day"
+      title="בקשת הצעת מחיר · שליחת הסיכום למייל"
+      intro="השאירו פרטים — הסיכום יישלח לצוות מאגרית. ללא התחייבות; המחיר נקבע רק אחרי בדיקה של איש מקצוע."
       onSubmitted={(r) => {
-        if (r.delivery !== "failed") setDone(r.delivery);
+        setDone(r.delivery);
+        track("quote_requested", { delivery: r.delivery, where: "project-page" });
       }}
     />
   );

@@ -12,22 +12,22 @@ const NAMED: Record<string, string> = {
   orange: "#f28c28",
   gold: "#c9a227",
   silver: "#b9bcc2",
-  "לבן": "#ffffff",
-  "שחור": "#0a0a0b",
-  "אדום": "#c8102e",
-  "כחול": "#0b4ea2",
-  "ירוק": "#00843d",
-  "צהוב": "#ffd100",
-  "כתום": "#f28c28",
-  "זהב": "#c9a227",
-  "כסף": "#b9bcc2",
-  "אפור": "#6b6e75",
-  "חום": "#6b4423",
-  "ורוד": "#e0457b",
-  "סגול": "#5b2a86",
-  "טורקיז": "#00a3a1",
+  לבן: "#ffffff",
+  שחור: "#0a0a0b",
+  אדום: "#c8102e",
+  כחול: "#0b4ea2",
+  ירוק: "#00843d",
+  צהוב: "#ffd100",
+  כתום: "#f28c28",
+  זהב: "#c9a227",
+  כסף: "#b9bcc2",
+  אפור: "#6b6e75",
+  חום: "#6b4423",
+  ורוד: "#e0457b",
+  סגול: "#5b2a86",
+  טורקיז: "#00a3a1",
   "בז׳": "#d8c7a6",
-  "תכלת": "#5bb4e5",
+  תכלת: "#5bb4e5",
 };
 
 /** Normalise any user colour ("#fff", "fff", "אדום", "rgb(…)") to #rrggbb, or undefined. */
@@ -37,7 +37,13 @@ export function normalizeColor(input?: string): string | undefined {
   if (NAMED[s]) return NAMED[s];
   const m = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (m) {
-    const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+    const h =
+      m[1].length === 3
+        ? m[1]
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : m[1];
     return `#${h}`;
   }
   const r = s.match(/^rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/);
@@ -47,11 +53,18 @@ export function normalizeColor(input?: string): string | undefined {
 
 export function hexToRgb(hex: string): RGB {
   const h = (normalizeColor(hex) ?? "#000000").slice(1);
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  return [
+    parseInt(h.slice(0, 2), 16),
+    parseInt(h.slice(2, 4), 16),
+    parseInt(h.slice(4, 6), 16),
+  ];
 }
 
 export function toHex([r, g, b]: RGB): string {
-  const c = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+  const c = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, "0");
   return `#${c(r)}${c(g)}${c(b)}`;
 }
 
@@ -59,7 +72,11 @@ export function toHex([r, g, b]: RGB): string {
 export function mix(a: string, b: string, t: number): string {
   const A = hexToRgb(a);
   const B = hexToRgb(b);
-  return toHex([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t]);
+  return toHex([
+    A[0] + (B[0] - A[0]) * t,
+    A[1] + (B[1] - A[1]) * t,
+    A[2] + (B[2] - A[2]) * t,
+  ]);
 }
 
 export const shade = (c: string, t: number) => mix(c, "#000000", t);

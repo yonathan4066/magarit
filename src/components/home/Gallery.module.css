@@ -47,7 +47,7 @@
   display: grid;
   place-items: center;
   min-height: 15rem;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 2.6rem clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
 }
 .art svg {
   width: 100%;
@@ -58,9 +58,9 @@
   position: absolute;
   inset-block-start: 0.9rem;
   inset-inline-end: 1rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.02em;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .text {
   position: relative;
@@ -167,9 +167,14 @@
   gap: clamp(10px, 2vw, 24px);
   width: 100%;
 }
-.figure {
+.scaleArt > svg:first-child {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.art .figure {
   flex: none;
-  width: clamp(18px, 2.4vw, 30px);
+  width: clamp(16px, 2.2vw, 28px);
   height: auto;
   color: var(--color-iron);
 }
@@ -194,8 +199,8 @@
 /* G — parking: concrete */
 .concrete {
   background:
-    radial-gradient(60% 50% at 30% 10%, rgb(255 255 255 / 0.25), transparent 70%),
-    linear-gradient(180deg, #a9a7a2, #8f8d88);
+    radial-gradient(60% 50% at 30% 10%, rgb(255 255 255 / 0.3), transparent 70%),
+    linear-gradient(180deg, #bdbbb6, #a9a7a2);
   color: var(--color-ink);
 }
 

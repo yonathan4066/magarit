@@ -13,7 +13,7 @@
   --px: 0; /* pointer x, -1..1 (set by HeroLight) */
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) and (min-aspect-ratio: 1/1) {
   .hero {
     min-height: calc(100svh - var(--header-h));
   }
@@ -78,7 +78,7 @@
 
 /* ── headline ─────────────────────────────────────────────────────── */
 .title {
-  font-size: max(3.6rem, var(--text-display));
+  font-size: max(3.6rem, var(--text-display), min(11vw, 7.5rem));
   line-height: 1.02;
   letter-spacing: -0.035em;
   margin: 0;

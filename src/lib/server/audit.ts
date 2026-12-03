@@ -17,6 +17,7 @@ export interface AuditEntry {
     | "approval.signed"
     | "lead.created"
     | "lead.delivery_failed"
+    | "lead.status_changed"
     | "upload.created"
     | "upload.deleted";
   actor: "customer" | "admin" | "system";

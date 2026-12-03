@@ -23,9 +23,24 @@ export interface SignBodyProps {
 }
 
 const ARROW_PATH = "M0 0.37H0.52V0.1L1 0.5L0.52 0.9V0.63H0Z";
-const ARROW_ROT: Record<Exclude<Arrow, "none">, number> = { right: 0, left: 180, up: -90, down: 90, "up-right": -45, "up-left": -135 };
+const ARROW_ROT: Record<Exclude<Arrow, "none">, number> = {
+  right: 0,
+  left: 180,
+  up: -90,
+  down: 90,
+  "up-right": -45,
+  "up-left": -135,
+};
 
-function ArrowGlyph({ box, fill, extra }: { box: Box & { dir: Arrow }; fill?: string; extra?: React.SVGProps<SVGPathElement> }) {
+function ArrowGlyph({
+  box,
+  fill,
+  extra,
+}: {
+  box: Box & { dir: Arrow };
+  fill?: string;
+  extra?: React.SVGProps<SVGPathElement>;
+}) {
   if (box.dir === "none") return null;
   const rot = ARROW_ROT[box.dir];
   const diag = rot % 90 !== 0;
@@ -45,7 +60,13 @@ function ArrowGlyph({ box, fill, extra }: { box: Box & { dir: Arrow }; fill?: st
 /** oblique projection offset for a given physical depth (cm) — viewer slightly below-left */
 const oblique = (depth: number) => ({ dx: depth * 0.28, dy: depth * 0.5 });
 
-export function SignBody({ sign, night, id, quality = "full", spill = true }: SignBodyProps) {
+export function SignBody({
+  sign,
+  night,
+  id,
+  quality = "full",
+  spill = true,
+}: SignBodyProps) {
   const L = layoutSign(sign);
   const { widthCm: w, heightCm: h } = sign;
   const lit = night && sign.lighting !== "none";
@@ -65,24 +86,47 @@ export function SignBody({ sign, night, id, quality = "full", spill = true }: Si
       />
     ) : null;
 
-  const spillOpacity = sign.style === "glass-spacers" ? 0.22 : sign.lighting === "halo" ? 0.5 : sign.style === "neon-flex" ? 0.55 : sign.lighting === "internal" ? 0.42 : 0.34;
+  const spillOpacity =
+    sign.style === "glass-spacers"
+      ? 0.22
+      : sign.lighting === "halo"
+        ? 0.5
+        : sign.style === "neon-flex"
+          ? 0.55
+          : sign.lighting === "internal"
+            ? 0.42
+            : 0.34;
 
   return (
     <g data-sign-style={sign.style}>
       <defs>
         <radialGradient id={`${id}-spill`}>
           <stop offset="0" stopColor={sign.glow} stopOpacity={spillOpacity} />
-          <stop offset="0.45" stopColor={sign.glow} stopOpacity={spillOpacity * 0.35} />
+          <stop
+            offset="0.45"
+            stopColor={sign.glow}
+            stopOpacity={spillOpacity * 0.35}
+          />
           <stop offset="1" stopColor={sign.glow} stopOpacity={0} />
         </radialGradient>
         <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation={Math.max(0.4, k * 0.025)} />
         </filter>
         <filter id={`${id}-glow1`} x="-40%" y="-80%" width="180%" height="260%">
-          <feGaussianBlur stdDeviation={Math.max(0.6, (letters ? L.textSize : k) * 0.05)} />
+          <feGaussianBlur
+            stdDeviation={Math.max(0.6, (letters ? L.textSize : k) * 0.05)}
+          />
         </filter>
-        <filter id={`${id}-glow2`} x="-60%" y="-120%" width="220%" height="340%">
-          <feGaussianBlur stdDeviation={Math.max(1.5, (letters ? L.textSize : k) * 0.2)} />
+        <filter
+          id={`${id}-glow2`}
+          x="-60%"
+          y="-120%"
+          width="220%"
+          height="340%"
+        >
+          <feGaussianBlur
+            stdDeviation={Math.max(1.5, (letters ? L.textSize : k) * 0.2)}
+          />
         </filter>
         <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={tint(sign.fg, 0.45)} />
@@ -98,11 +142,25 @@ export function SignBody({ sign, night, id, quality = "full", spill = true }: Si
       </defs>
       {spillLayer}
       {letters ? (
-        <Letters sign={sign} L={L} night={night} lit={lit} id={id} thumb={thumb} />
+        <Letters
+          sign={sign}
+          L={L}
+          night={night}
+          lit={lit}
+          id={id}
+          thumb={thumb}
+        />
       ) : sign.style === "glass-spacers" ? (
         <Glass sign={sign} L={L} night={night} lit={lit} id={id} />
       ) : sign.style === "banner" ? (
-        <Banner sign={sign} L={L} night={night} lit={lit} id={id} thumb={thumb} />
+        <Banner
+          sign={sign}
+          L={L}
+          night={night}
+          lit={lit}
+          id={id}
+          thumb={thumb}
+        />
       ) : (
         <Plate sign={sign} L={L} night={night} lit={lit} id={id} />
       )}
@@ -121,7 +179,19 @@ interface PartProps {
   thumb?: boolean;
 }
 
-function TextContent({ sign, L, fill, weight, extra }: { sign: SignRender; L: PartProps["L"]; fill?: string; weight?: number; extra?: React.SVGProps<SVGTextElement> }) {
+function TextContent({
+  sign,
+  L,
+  fill,
+  weight,
+  extra,
+}: {
+  sign: SignRender;
+  L: PartProps["L"];
+  fill?: string;
+  weight?: number;
+  extra?: React.SVGProps<SVGTextElement>;
+}) {
   return (
     <>
       <text
@@ -139,7 +209,17 @@ function TextContent({ sign, L, fill, weight, extra }: { sign: SignRender; L: Pa
         {sign.text}
       </text>
       {L.sub && sign.subtext ? (
-        <text x={L.sub.x} y={L.sub.y} fontSize={L.sub.size} fontFamily={SIGN_FONT} fontWeight={500} textAnchor="middle" direction="rtl" fill={fill} {...extra}>
+        <text
+          x={L.sub.x}
+          y={L.sub.y}
+          fontSize={L.sub.size}
+          fontFamily={SIGN_FONT}
+          fontWeight={500}
+          textAnchor="middle"
+          direction="rtl"
+          fill={fill}
+          {...extra}
+        >
           {sign.subtext}
         </text>
       ) : null}
@@ -147,7 +227,17 @@ function TextContent({ sign, L, fill, weight, extra }: { sign: SignRender; L: Pa
   );
 }
 
-function Logo({ sign, box, night, lit }: { sign: SignRender; box?: Box; night: boolean; lit: boolean }) {
+function Logo({
+  sign,
+  box,
+  night,
+  lit,
+}: {
+  sign: SignRender;
+  box?: Box;
+  night: boolean;
+  lit: boolean;
+}) {
   if (!box || !sign.logoUrl) return null;
   return (
     <image
@@ -163,7 +253,19 @@ function Logo({ sign, box, night, lit }: { sign: SignRender; box?: Box; night: b
 }
 
 /** Gooseneck / linear wall-wash lamps above a non-illuminated sign ("תאורה חזיתית") */
-function WashLamps({ w, h, glow, id, on }: { w: number; h: number; glow: string; id: string; on: boolean }) {
+function WashLamps({
+  w,
+  h,
+  glow,
+  id,
+  on,
+}: {
+  w: number;
+  h: number;
+  glow: string;
+  id: string;
+  on: boolean;
+}) {
   const n = w > 260 ? 3 : 2;
   const k = Math.min(w, h);
   const arm = Math.max(14, k * 0.35);
@@ -178,15 +280,47 @@ function WashLamps({ w, h, glow, id, on }: { w: number; h: number; glow: string;
       </defs>
       {on
         ? xs.map((x) => (
-            <path key={`c${x}`} d={`M${x - 2} ${-h / 2 - arm * 0.55}L${x - w / n / 1.6} ${h / 2 + 4}H${x + w / n / 1.6}L${x + 2} ${-h / 2 - arm * 0.55}Z`} fill={`url(#${id}-cone)`} opacity={0.55} style={{ mixBlendMode: "screen" }} />
+            <path
+              key={`c${x}`}
+              d={`M${x - 2} ${-h / 2 - arm * 0.55}L${x - w / n / 1.6} ${h / 2 + 4}H${x + w / n / 1.6}L${x + 2} ${-h / 2 - arm * 0.55}Z`}
+              fill={`url(#${id}-cone)`}
+              opacity={0.55}
+              style={{ mixBlendMode: "screen" }}
+            />
           ))
         : null}
       {xs.map((x) => (
         <g key={x}>
-          <path d={`M${x} ${-h / 2 - 1}V${-h / 2 - arm}H${x + 0.01}`} stroke="#2a2a2f" strokeWidth={Math.max(0.8, k * 0.012)} fill="none" />
-          <path d={`M${x} ${-h / 2 - arm}q${arm * 0.15} ${-arm * 0.12} ${arm * 0.2} ${arm * 0.25}`} stroke="#2a2a2f" strokeWidth={Math.max(0.8, k * 0.012)} fill="none" />
-          <rect x={x + arm * 0.12} y={-h / 2 - arm * 0.72} width={arm * 0.2} height={arm * 0.12} rx={arm * 0.03} fill="#1b1b1e" transform={`rotate(20 ${x + arm * 0.2} ${-h / 2 - arm * 0.66})`} />
-          {on ? <ellipse cx={x + arm * 0.2} cy={-h / 2 - arm * 0.56} rx={arm * 0.12} ry={arm * 0.05} fill={tint(glow, 0.6)} /> : null}
+          <path
+            d={`M${x} ${-h / 2 - 1}V${-h / 2 - arm}H${x + 0.01}`}
+            stroke="#2a2a2f"
+            strokeWidth={Math.max(0.8, k * 0.012)}
+            fill="none"
+          />
+          <path
+            d={`M${x} ${-h / 2 - arm}q${arm * 0.15} ${-arm * 0.12} ${arm * 0.2} ${arm * 0.25}`}
+            stroke="#2a2a2f"
+            strokeWidth={Math.max(0.8, k * 0.012)}
+            fill="none"
+          />
+          <rect
+            x={x + arm * 0.12}
+            y={-h / 2 - arm * 0.72}
+            width={arm * 0.2}
+            height={arm * 0.12}
+            rx={arm * 0.03}
+            fill="#1b1b1e"
+            transform={`rotate(20 ${x + arm * 0.2} ${-h / 2 - arm * 0.66})`}
+          />
+          {on ? (
+            <ellipse
+              cx={x + arm * 0.2}
+              cy={-h / 2 - arm * 0.56}
+              rx={arm * 0.12}
+              ry={arm * 0.05}
+              fill={tint(glow, 0.6)}
+            />
+          ) : null}
         </g>
       ))}
     </g>
@@ -210,7 +344,8 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
   const faceDay = isMetal ? `url(#${id}-metal)` : `url(#${id}-face)`;
   const ret = sign.returnColor;
   const standoff = sign.standoffCm;
-  const frontWash = !neon && sign.lighting === "front" && sign.style === "flat-letters";
+  const frontWash =
+    !neon && sign.lighting === "front" && sign.style === "flat-letters";
 
   const glyphs = (
     <g id={glyphId}>
@@ -220,7 +355,9 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
   );
 
   if (neon) {
-    const tube = lit ? mix(sign.fg, "#ffffff", 0.55) : mix(sign.fg, "#f4f2ee", night ? 0.2 : 0.55);
+    const tube = lit
+      ? mix(sign.fg, "#ffffff", 0.55)
+      : mix(sign.fg, "#f4f2ee", night ? 0.2 : 0.55);
     const pad = size * 0.28;
     const bw = Math.min(sign.widthCm, L.textWidth * 0.94 + pad * 2);
     const bh = Math.min(sign.heightCm, size * 0.95 + pad * 1.2);
@@ -229,20 +366,111 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
       <g>
         <defs>{glyphs}</defs>
         {/* clear acrylic backer on standoffs */}
-        <rect x={-bw / 2 + 1.2} y={by + 1.8} width={bw} height={bh} rx={size * 0.08} fill="#000" opacity={night ? 0.25 : 0.12} filter={`url(#${id}-soft)`} />
-        <rect x={-bw / 2} y={by} width={bw} height={bh} rx={size * 0.08} fill="#ffffff" fillOpacity={night ? 0.04 : 0.1} stroke="#ffffff" strokeOpacity={night ? 0.18 : 0.55} strokeWidth={0.5} />
-        {[-1, 1].flatMap((sx) => [-1, 1].map((sy) => <circle key={`${sx}${sy}`} cx={sx * (bw / 2 - size * 0.12)} cy={by + bh / 2 + sy * (bh / 2 - size * 0.12)} r={Math.max(0.8, size * 0.035)} fill={`url(#${id}-chrome)`} />))}
-        {!lit ? <use href={`#${glyphId}`} fill="none" stroke="#000" strokeWidth={neonW * 1.3} strokeLinejoin="round" opacity={0.28} transform={`translate(${standoff * 0.5} ${standoff * 0.8})`} filter={`url(#${id}-soft)`} /> : null}
+        <rect
+          x={-bw / 2 + 1.2}
+          y={by + 1.8}
+          width={bw}
+          height={bh}
+          rx={size * 0.08}
+          fill="#000"
+          opacity={night ? 0.25 : 0.12}
+          filter={`url(#${id}-soft)`}
+        />
+        <rect
+          x={-bw / 2}
+          y={by}
+          width={bw}
+          height={bh}
+          rx={size * 0.08}
+          fill="#ffffff"
+          fillOpacity={night ? 0.04 : 0.1}
+          stroke="#ffffff"
+          strokeOpacity={night ? 0.18 : 0.55}
+          strokeWidth={0.5}
+        />
+        {[-1, 1].flatMap((sx) =>
+          [-1, 1].map((sy) => (
+            <circle
+              key={`${sx}${sy}`}
+              cx={sx * (bw / 2 - size * 0.12)}
+              cy={by + bh / 2 + sy * (bh / 2 - size * 0.12)}
+              r={Math.max(0.8, size * 0.035)}
+              fill={`url(#${id}-chrome)`}
+            />
+          )),
+        )}
+        {!lit ? (
+          <use
+            href={`#${glyphId}`}
+            fill="none"
+            stroke="#000"
+            strokeWidth={neonW * 1.3}
+            strokeLinejoin="round"
+            opacity={0.28}
+            transform={`translate(${standoff * 0.5} ${standoff * 0.8})`}
+            filter={`url(#${id}-soft)`}
+          />
+        ) : null}
         {lit ? (
           <>
-            <use href={`#${glyphId}`} fill="none" stroke={sign.glow} strokeWidth={neonW * 5} strokeLinejoin="round" filter={`url(#${id}-glow2)`} opacity={0.8} />
-            <use href={`#${glyphId}`} fill="none" stroke={sign.glow} strokeWidth={neonW * 2.4} strokeLinejoin="round" filter={`url(#${id}-glow1)`} opacity={0.95} />
+            <use
+              href={`#${glyphId}`}
+              fill="none"
+              stroke={sign.glow}
+              strokeWidth={neonW * 5}
+              strokeLinejoin="round"
+              filter={`url(#${id}-glow2)`}
+              opacity={0.8}
+            />
+            <use
+              href={`#${glyphId}`}
+              fill="none"
+              stroke={sign.glow}
+              strokeWidth={neonW * 2.4}
+              strokeLinejoin="round"
+              filter={`url(#${id}-glow1)`}
+              opacity={0.95}
+            />
           </>
         ) : null}
-        <use href={`#${glyphId}`} fill="none" stroke={tube} strokeWidth={neonW} strokeLinejoin="round" strokeLinecap="round" />
-        {!lit ? <use href={`#${glyphId}`} fill="none" stroke="#ffffff" strokeOpacity={night ? 0.05 : 0.5} strokeWidth={neonW * 0.3} strokeLinejoin="round" transform={`translate(${-neonW * 0.15} ${-neonW * 0.2})`} /> : null}
-        {lit ? <use href={`#${glyphId}`} fill="none" stroke="#ffffff" strokeWidth={neonW * 0.4} strokeOpacity={0.9} strokeLinejoin="round" /> : null}
-        {!lit && night ? <use href={`#${glyphId}`} fill="none" stroke="#05060a" strokeWidth={neonW} opacity={0.55} /> : null}
+        <use
+          href={`#${glyphId}`}
+          fill="none"
+          stroke={tube}
+          strokeWidth={neonW}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {!lit ? (
+          <use
+            href={`#${glyphId}`}
+            fill="none"
+            stroke="#ffffff"
+            strokeOpacity={night ? 0.05 : 0.5}
+            strokeWidth={neonW * 0.3}
+            strokeLinejoin="round"
+            transform={`translate(${-neonW * 0.15} ${-neonW * 0.2})`}
+          />
+        ) : null}
+        {lit ? (
+          <use
+            href={`#${glyphId}`}
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth={neonW * 0.4}
+            strokeOpacity={0.9}
+            strokeLinejoin="round"
+          />
+        ) : null}
+        {!lit && night ? (
+          <use
+            href={`#${glyphId}`}
+            fill="none"
+            stroke="#05060a"
+            strokeWidth={neonW}
+            opacity={0.55}
+          />
+        ) : null}
       </g>
     );
   }
@@ -258,7 +486,10 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
         {glyphs}
         <linearGradient id={`${id}-face`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={tint(sign.fg, 0.1)} />
-          <stop offset="1" stopColor={shade(sign.fg, isLight(sign.fg) ? 0.08 : 0.15)} />
+          <stop
+            offset="1"
+            stopColor={shade(sign.fg, isLight(sign.fg) ? 0.08 : 0.15)}
+          />
         </linearGradient>
         <linearGradient id={`${id}-facelit`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={mix(faceLit, "#ffffff", 0.35)} />
@@ -268,41 +499,121 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
 
       {/* wall shadow (day) */}
       {!night ? (
-        <use href={`#${glyphId}`} fill="#000" opacity={0.26} transform={`translate(${dx * 1.4 + standoff * 0.5} ${dy * 1.5 + standoff * 0.9})`} filter={`url(#${id}-soft)`} />
+        <use
+          href={`#${glyphId}`}
+          fill="#000"
+          opacity={0.26}
+          transform={`translate(${dx * 1.4 + standoff * 0.5} ${dy * 1.5 + standoff * 0.9})`}
+          filter={`url(#${id}-soft)`}
+        />
       ) : null}
 
       {/* halo on the wall */}
       {lit && haloMode ? (
         <>
-          <use href={`#${glyphId}`} fill={sign.glow} stroke={sign.glow} strokeWidth={size * 0.07} strokeLinejoin="round" filter={`url(#${id}-glow2)`} opacity={0.85} />
-          <use href={`#${glyphId}`} fill={sign.glow} stroke={sign.glow} strokeWidth={size * 0.04} strokeLinejoin="round" filter={`url(#${id}-glow1)`} opacity={1} />
+          <use
+            href={`#${glyphId}`}
+            fill={sign.glow}
+            stroke={sign.glow}
+            strokeWidth={size * 0.07}
+            strokeLinejoin="round"
+            filter={`url(#${id}-glow2)`}
+            opacity={0.85}
+          />
+          <use
+            href={`#${glyphId}`}
+            fill={sign.glow}
+            stroke={sign.glow}
+            strokeWidth={size * 0.04}
+            strokeLinejoin="round"
+            filter={`url(#${id}-glow1)`}
+            opacity={1}
+          />
         </>
       ) : null}
       {/* front-lit glow around faces */}
-      {showFaceLit ? <use href={`#${glyphId}`} fill={sign.glow} filter={`url(#${id}-glow2)`} opacity={0.7} /> : null}
+      {showFaceLit ? (
+        <use
+          href={`#${glyphId}`}
+          fill={sign.glow}
+          filter={`url(#${id}-glow2)`}
+          opacity={0.7}
+        />
+      ) : null}
 
-      {frontWash && night ? <WashLamps w={sign.widthCm} h={sign.heightCm} glow={sign.glow} id={id} on={lit} /> : null}
+      {frontWash && night ? (
+        <WashLamps
+          w={sign.widthCm}
+          h={sign.heightCm}
+          glow={sign.glow}
+          id={id}
+          on={lit}
+        />
+      ) : null}
 
       {/* returns (side walls) */}
       {Array.from({ length: steps }, (_, i) => {
         const t = (steps - i) / steps;
-        const c = unlitNight ? shade(ret, 0.75) : mix(ret, "#000000", 0.05 + t * 0.3);
-        return <use key={i} href={`#${glyphId}`} fill={lit && !haloMode && sign.style === "channel-letters" && luminance(ret) > 0.3 ? mix(c, sign.glow, 0.25) : c} transform={`translate(${dx * t} ${dy * t})`} />;
+        const c = unlitNight
+          ? shade(ret, 0.75)
+          : mix(ret, "#000000", 0.05 + t * 0.3);
+        return (
+          <use
+            key={i}
+            href={`#${glyphId}`}
+            fill={
+              lit &&
+              !haloMode &&
+              sign.style === "channel-letters" &&
+              luminance(ret) > 0.3
+                ? mix(c, sign.glow, 0.25)
+                : c
+            }
+            transform={`translate(${dx * t} ${dy * t})`}
+          />
+        );
       })}
 
       {/* face */}
       <use
         href={`#${glyphId}`}
-        fill={showFaceLit ? `url(#${id}-facelit)` : lit && haloMode ? shade(sign.fg, 0.8) : faceDay}
+        fill={
+          showFaceLit
+            ? `url(#${id}-facelit)`
+            : lit && haloMode
+              ? shade(sign.fg, 0.8)
+              : faceDay
+        }
         stroke={showFaceLit ? sign.glow : shade(sign.fg, isMetal ? 0.35 : 0.2)}
         strokeWidth={size * (sign.style === "channel-letters" ? 0.014 : 0.006)}
         strokeLinejoin="round"
       />
       {/* halo rim light */}
-      {lit && haloMode ? <use href={`#${glyphId}`} fill="none" stroke={sign.glow} strokeOpacity={0.45} strokeWidth={size * 0.008} /> : null}
+      {lit && haloMode ? (
+        <use
+          href={`#${glyphId}`}
+          fill="none"
+          stroke={sign.glow}
+          strokeOpacity={0.45}
+          strokeWidth={size * 0.008}
+        />
+      ) : null}
       {/* front-lit inner hot core */}
-      {showFaceLit && !thumb ? <use href={`#${glyphId}`} fill="#ffffff" opacity={0.25} filter={`url(#${id}-glow1)`} /> : null}
-      {unlitNight ? <use href={`#${glyphId}`} fill="#05060a" opacity={frontWash ? 0.25 : 0.62} /> : null}
+      {showFaceLit && !thumb ? (
+        <use
+          href={`#${glyphId}`}
+          fill="#ffffff"
+          opacity={0.25}
+          filter={`url(#${id}-glow1)`}
+        />
+      ) : null}
+      {unlitNight ? (
+        <use
+          href={`#${glyphId}`}
+          fill="#05060a"
+          opacity={frontWash ? 0.25 : 0.62}
+        />
+      ) : null}
       <Logo sign={sign} box={L.logo} night={night} lit={lit} />
     </g>
   );
@@ -321,8 +632,13 @@ function Plate({ sign, L, night, lit, id }: PartProps) {
   const internal = sign.lighting === "internal" && lit;
   const front = sign.lighting === "front";
   const bgLighter = luminance(sign.bg) >= luminance(sign.fg);
-  const faceFill = internal ? (bgLighter ? `url(#${id}-litface)` : shade(sign.bg, 0.35)) : `url(#${id}-plate)`;
-  const textFill = internal && !bgLighter ? mix(sign.glow, "#ffffff", 0.45) : sign.fg;
+  const faceFill = internal
+    ? bgLighter
+      ? `url(#${id}-litface)`
+      : shade(sign.bg, 0.35)
+    : `url(#${id}-plate)`;
+  const textFill =
+    internal && !bgLighter ? mix(sign.glow, "#ffffff", 0.45) : sign.fg;
   const unlitNight = night && !lit;
   const frameC = isBox ? sign.accent : shade(sign.bg, 0.3);
 
@@ -339,7 +655,11 @@ function Plate({ sign, L, night, lit, id }: PartProps) {
         </radialGradient>
         <linearGradient id={`${id}-sheen`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0.3" stopColor="#ffffff" stopOpacity={0} />
-          <stop offset="0.42" stopColor="#ffffff" stopOpacity={isParking ? 0.16 : 0.1} />
+          <stop
+            offset="0.42"
+            stopColor="#ffffff"
+            stopOpacity={isParking ? 0.16 : 0.1}
+          />
           <stop offset="0.55" stopColor="#ffffff" stopOpacity={0} />
         </linearGradient>
         <linearGradient id={`${id}-wash`} x1="0" y1="0" x2="0" y2="1">
@@ -351,35 +671,147 @@ function Plate({ sign, L, night, lit, id }: PartProps) {
         </clipPath>
       </defs>
 
-      {!night ? <rect x={-w / 2 + dx * 1.3 + 1} y={-h / 2 + dy * 1.3 + 1.5} width={w} height={h} rx={r} fill="#000" opacity={0.28} filter={`url(#${id}-soft)`} /> : null}
-      {internal ? <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} fill={sign.glow} filter={`url(#${id}-glow2)`} opacity={0.55} /> : null}
+      {!night ? (
+        <rect
+          x={-w / 2 + dx * 1.3 + 1}
+          y={-h / 2 + dy * 1.3 + 1.5}
+          width={w}
+          height={h}
+          rx={r}
+          fill="#000"
+          opacity={0.28}
+          filter={`url(#${id}-soft)`}
+        />
+      ) : null}
+      {internal ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          rx={r}
+          fill={sign.glow}
+          filter={`url(#${id}-glow2)`}
+          opacity={0.55}
+        />
+      ) : null}
 
       {/* oblique return: right + bottom sides */}
-      <path d={`M${w / 2} ${-h / 2 + r}L${w / 2 + dx} ${-h / 2 + r + dy}V${h / 2 + dy}L${w / 2} ${h / 2}Z`} fill={shade(frameC, unlitNight ? 0.8 : 0.35)} />
-      <path d={`M${-w / 2 + r} ${h / 2}H${w / 2}L${w / 2 + dx} ${h / 2 + dy}H${-w / 2 + r + dx}Z`} fill={shade(frameC, unlitNight ? 0.85 : 0.55)} />
+      <path
+        d={`M${w / 2} ${-h / 2 + r}L${w / 2 + dx} ${-h / 2 + r + dy}V${h / 2 + dy}L${w / 2} ${h / 2}Z`}
+        fill={shade(frameC, unlitNight ? 0.8 : 0.35)}
+      />
+      <path
+        d={`M${-w / 2 + r} ${h / 2}H${w / 2}L${w / 2 + dx} ${h / 2 + dy}H${-w / 2 + r + dx}Z`}
+        fill={shade(frameC, unlitNight ? 0.85 : 0.55)}
+      />
 
       {/* frame + face */}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} fill={isBox ? frameC : faceFill} />
-      {isBox ? <rect x={L.face.x} y={L.face.y} width={L.face.w} height={L.face.h} rx={r * 0.5} fill={faceFill} /> : null}
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={r}
+        fill={isBox ? frameC : faceFill}
+      />
+      {isBox ? (
+        <rect
+          x={L.face.x}
+          y={L.face.y}
+          width={L.face.w}
+          height={L.face.h}
+          rx={r * 0.5}
+          fill={faceFill}
+        />
+      ) : null}
 
       <g clipPath={`url(#${id}-clip)`}>
         {isParking ? (
-          <rect x={-w / 2 + k * 0.035} y={-h / 2 + k * 0.035} width={w - k * 0.07} height={h - k * 0.07} rx={r * 0.7} fill="none" stroke={textFill} strokeWidth={k * 0.018} />
+          <rect
+            x={-w / 2 + k * 0.035}
+            y={-h / 2 + k * 0.035}
+            width={w - k * 0.07}
+            height={h - k * 0.07}
+            rx={r * 0.7}
+            fill="none"
+            stroke={textFill}
+            strokeWidth={k * 0.018}
+          />
         ) : null}
         <TextContent sign={sign} L={L} fill={textFill} />
         {L.arrow ? <ArrowGlyph box={L.arrow} fill={textFill} /> : null}
         <Logo sign={sign} box={L.logo} night={night} lit={lit} />
-        {!internal ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id}-sheen)`} /> : null}
+        {!internal ? (
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            fill={`url(#${id}-sheen)`}
+          />
+        ) : null}
         {/* panel fixings */}
         {sign.style === "panel"
-          ? [-1, 1].flatMap((sx) => [-1, 1].map((sy) => <circle key={`${sx}${sy}`} cx={sx * (w / 2 - k * 0.06)} cy={sy * (h / 2 - k * 0.06)} r={Math.max(0.5, k * 0.012)} fill={`url(#${id}-chrome)`} />))
+          ? [-1, 1].flatMap((sx) =>
+              [-1, 1].map((sy) => (
+                <circle
+                  key={`${sx}${sy}`}
+                  cx={sx * (w / 2 - k * 0.06)}
+                  cy={sy * (h / 2 - k * 0.06)}
+                  r={Math.max(0.5, k * 0.012)}
+                  fill={`url(#${id}-chrome)`}
+                />
+              )),
+            )
           : null}
-        {night && front && lit ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id}-wash)`} style={{ mixBlendMode: "screen" }} /> : null}
-        {unlitNight ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#05060a" opacity={sign.reflective ? 0.5 : 0.66} /> : null}
-        {night && front && lit ? <rect x={-w / 2} y={0} width={w} height={h / 2} fill="#05060a" opacity={0.18} /> : null}
+        {night && front && lit ? (
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            fill={`url(#${id}-wash)`}
+            style={{ mixBlendMode: "screen" }}
+          />
+        ) : null}
+        {unlitNight ? (
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            fill="#05060a"
+            opacity={sign.reflective ? 0.5 : 0.66}
+          />
+        ) : null}
+        {night && front && lit ? (
+          <rect
+            x={-w / 2}
+            y={0}
+            width={w}
+            height={h / 2}
+            fill="#05060a"
+            opacity={0.18}
+          />
+        ) : null}
       </g>
-      {isBox && !internal ? <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} fill="none" stroke={tint(frameC, 0.25)} strokeWidth={0.4} opacity={0.6} /> : null}
-      {night && front ? <WashLamps w={w} h={h} glow={sign.glow} id={id} on={lit} /> : null}
+      {isBox && !internal ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          rx={r}
+          fill="none"
+          stroke={tint(frameC, 0.25)}
+          strokeWidth={0.4}
+          opacity={0.6}
+        />
+      ) : null}
+      {night && front ? (
+        <WashLamps w={w} h={h} glow={sign.glow} id={id} on={lit} />
+      ) : null}
     </g>
   );
 }
@@ -407,12 +839,27 @@ function Banner({ sign, L, night, lit, id, thumb }: PartProps) {
   return (
     <g>
       <defs>
-        <pattern id={`${id}-weave`} width={1.2} height={1.2} patternUnits="userSpaceOnUse">
-          <path d="M0 0.6H1.2M0.6 0V1.2" stroke={isLight(sign.bg) ? "#000" : "#fff"} strokeWidth={0.12} opacity={0.07} />
+        <pattern
+          id={`${id}-weave`}
+          width={1.2}
+          height={1.2}
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M0 0.6H1.2M0.6 0V1.2"
+            stroke={isLight(sign.bg) ? "#000" : "#fff"}
+            strokeWidth={0.12}
+            opacity={0.07}
+          />
         </pattern>
         <linearGradient id={`${id}-tension`} x1="0" y1="0" x2="1" y2="0">
           {Array.from({ length: 7 }, (_, i) => (
-            <stop key={i} offset={i / 6} stopColor={i % 2 ? "#000" : "#fff"} stopOpacity={i % 2 ? 0.07 : 0.06} />
+            <stop
+              key={i}
+              offset={i / 6}
+              stopColor={i % 2 ? "#000" : "#fff"}
+              stopOpacity={i % 2 ? 0.07 : 0.06}
+            />
           ))}
         </linearGradient>
         <linearGradient id={`${id}-wash`} x1="0" y1="0" x2="0" y2="1">
@@ -420,28 +867,99 @@ function Banner({ sign, L, night, lit, id, thumb }: PartProps) {
           <stop offset="1" stopColor={sign.glow} stopOpacity={0} />
         </linearGradient>
       </defs>
-      {!night ? <rect x={-w / 2 + 0.8} y={-h / 2 + 1.4} width={w} height={h} fill="#000" opacity={0.22} filter={`url(#${id}-soft)`} /> : null}
+      {!night ? (
+        <rect
+          x={-w / 2 + 0.8}
+          y={-h / 2 + 1.4}
+          width={w}
+          height={h}
+          fill="#000"
+          opacity={0.22}
+          filter={`url(#${id}-soft)`}
+        />
+      ) : null}
       <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={sign.bg} />
       <TextContent sign={sign} L={L} fill={sign.fg} />
       {L.arrow ? <ArrowGlyph box={L.arrow} fill={sign.fg} /> : null}
       <Logo sign={sign} box={L.logo} night={night} lit={lit} />
-      {!thumb ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id}-weave)`} /> : null}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id}-tension)`} />
+      {!thumb ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          fill={`url(#${id}-weave)`}
+        />
+      ) : null}
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        fill={`url(#${id}-tension)`}
+      />
       {/* welded hem */}
-      <rect x={-w / 2 + inset * 0.45} y={-h / 2 + inset * 0.45} width={w - inset * 0.9} height={h - inset * 0.9} fill="none" stroke={isLight(sign.bg) ? "#000" : "#fff"} strokeOpacity={0.12} strokeWidth={0.35} strokeDasharray="1.4 0.9" />
+      <rect
+        x={-w / 2 + inset * 0.45}
+        y={-h / 2 + inset * 0.45}
+        width={w - inset * 0.9}
+        height={h - inset * 0.9}
+        fill="none"
+        stroke={isLight(sign.bg) ? "#000" : "#fff"}
+        strokeOpacity={0.12}
+        strokeWidth={0.35}
+        strokeDasharray="1.4 0.9"
+      />
       {sign.grommets
         ? pts.map(([x, y], i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r={gr} fill={`url(#${id}-chrome)`} stroke="#6b6e75" strokeWidth={gr * 0.12} />
-              <circle cx={x} cy={y} r={gr * 0.5} fill={night ? "#0b0b0d" : "#3a3a40"} />
+              <circle
+                cx={x}
+                cy={y}
+                r={gr}
+                fill={`url(#${id}-chrome)`}
+                stroke="#6b6e75"
+                strokeWidth={gr * 0.12}
+              />
+              <circle
+                cx={x}
+                cy={y}
+                r={gr * 0.5}
+                fill={night ? "#0b0b0d" : "#3a3a40"}
+              />
               {/* cable tie to the fence */}
-              <path d={`M${x} ${y}l${x < 0 ? -gr * 1.6 : gr * 1.6} ${y < 0 ? -gr * 1.4 : gr * 1.4}`} stroke="#111113" strokeWidth={gr * 0.35} strokeLinecap="round" />
+              <path
+                d={`M${x} ${y}l${x < 0 ? -gr * 1.6 : gr * 1.6} ${y < 0 ? -gr * 1.4 : gr * 1.4}`}
+                stroke="#111113"
+                strokeWidth={gr * 0.35}
+                strokeLinecap="round"
+              />
             </g>
           ))
         : null}
-      {night && sign.lighting === "front" && lit ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={`url(#${id}-wash)`} style={{ mixBlendMode: "screen" }} /> : null}
-      {unlitNight ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#05060a" opacity={0.64} /> : null}
-      {night && sign.lighting === "front" ? <WashLamps w={w} h={h} glow={sign.glow} id={id} on={lit} /> : null}
+      {night && sign.lighting === "front" && lit ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          fill={`url(#${id}-wash)`}
+          style={{ mixBlendMode: "screen" }}
+        />
+      ) : null}
+      {unlitNight ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          fill="#05060a"
+          opacity={0.64}
+        />
+      ) : null}
+      {night && sign.lighting === "front" ? (
+        <WashLamps w={w} h={h} glow={sign.glow} id={id} on={lit} />
+      ) : null}
     </g>
   );
 }
@@ -463,13 +981,29 @@ function Glass({ sign, L, night, lit, id }: PartProps) {
     <g>
       <defs>
         <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity={night ? 0.06 : 0.22} />
-          <stop offset="0.5" stopColor="#dff0ea" stopOpacity={night ? 0.03 : 0.08} />
-          <stop offset="1" stopColor="#ffffff" stopOpacity={night ? 0.05 : 0.16} />
+          <stop
+            offset="0"
+            stopColor="#ffffff"
+            stopOpacity={night ? 0.06 : 0.22}
+          />
+          <stop
+            offset="0.5"
+            stopColor="#dff0ea"
+            stopOpacity={night ? 0.03 : 0.08}
+          />
+          <stop
+            offset="1"
+            stopColor="#ffffff"
+            stopOpacity={night ? 0.05 : 0.16}
+          />
         </linearGradient>
         <linearGradient id={`${id}-streak`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity={0} />
-          <stop offset="0.5" stopColor="#fff" stopOpacity={night ? 0.08 : 0.38} />
+          <stop
+            offset="0.5"
+            stopColor="#fff"
+            stopOpacity={night ? 0.08 : 0.38}
+          />
           <stop offset="1" stopColor="#fff" stopOpacity={0} />
         </linearGradient>
         <clipPath id={`${id}-gclip`}>
@@ -479,23 +1013,84 @@ function Glass({ sign, L, night, lit, id }: PartProps) {
       {/* shadows cast THROUGH the glass onto the wall — the signature of standoff mounting */}
       {!night ? (
         <g transform={`translate(${sx} ${sy})`} filter={`url(#${id}-soft)`}>
-          <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#000" opacity={0.08} />
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            fill="#000"
+            opacity={0.08}
+          />
           <TextContent sign={sign} L={L} fill="#000" extra={{ opacity: 0.3 }} />
-          <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="none" stroke="#3c6e5f" strokeOpacity={0.25} strokeWidth={0.6} />
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            fill="none"
+            stroke="#3c6e5f"
+            strokeOpacity={0.25}
+            strokeWidth={0.6}
+          />
         </g>
       ) : null}
-      {lit ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="none" stroke={sign.glow} strokeWidth={k * 0.05} filter={`url(#${id}-glow2)`} opacity={0.9} /> : null}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={0.4} fill={`url(#${id}-glass)`} />
+      {lit ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          fill="none"
+          stroke={sign.glow}
+          strokeWidth={k * 0.05}
+          filter={`url(#${id}-glow2)`}
+          opacity={0.9}
+        />
+      ) : null}
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={0.4}
+        fill={`url(#${id}-glass)`}
+      />
       <g clipPath={`url(#${id}-gclip)`}>
-        <path d={`M${-w * 0.2} ${-h / 2}h${w * 0.16}l${-h * 0.55} ${h}h${-w * 0.16}z`} fill={`url(#${id}-streak)`} />
-        <path d={`M${w * 0.12} ${-h / 2}h${w * 0.05}l${-h * 0.55} ${h}h${-w * 0.05}z`} fill={`url(#${id}-streak)`} opacity={0.6} />
+        <path
+          d={`M${-w * 0.2} ${-h / 2}h${w * 0.16}l${-h * 0.55} ${h}h${-w * 0.16}z`}
+          fill={`url(#${id}-streak)`}
+        />
+        <path
+          d={`M${w * 0.12} ${-h / 2}h${w * 0.05}l${-h * 0.55} ${h}h${-w * 0.05}z`}
+          fill={`url(#${id}-streak)`}
+          opacity={0.6}
+        />
       </g>
       <TextContent sign={sign} L={L} fill={textFill} />
       {L.arrow ? <ArrowGlyph box={L.arrow} fill={textFill} /> : null}
       <Logo sign={sign} box={L.logo} night={night} lit={lit} />
       {/* polished edge */}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={0.4} fill="none" stroke={edge} strokeWidth={Math.max(0.35, k * 0.008)} opacity={night ? 0.4 : 0.95} />
-      <rect x={-w / 2 + 0.6} y={-h / 2 + 0.6} width={w - 1.2} height={h - 1.2} fill="none" stroke="#fff" strokeOpacity={night ? 0.06 : 0.5} strokeWidth={0.2} />
+      <rect
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        rx={0.4}
+        fill="none"
+        stroke={edge}
+        strokeWidth={Math.max(0.35, k * 0.008)}
+        opacity={night ? 0.4 : 0.95}
+      />
+      <rect
+        x={-w / 2 + 0.6}
+        y={-h / 2 + 0.6}
+        width={w - 1.2}
+        height={h - 1.2}
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={night ? 0.06 : 0.5}
+        strokeWidth={0.2}
+      />
       {/* standoffs (ספייסרים) */}
       {[-1, 1].flatMap((ix) =>
         [-1, 1].map((iy) => {
@@ -503,14 +1098,45 @@ function Glass({ sign, L, night, lit, id }: PartProps) {
           const cy = iy * (h / 2 - spIn);
           return (
             <g key={`${ix}${iy}`}>
-              {!night ? <circle cx={cx + sx * 0.6} cy={cy + sy * 0.6} r={spR} fill="#000" opacity={0.25} filter={`url(#${id}-soft)`} /> : null}
-              <circle cx={cx} cy={cy} r={spR} fill={`url(#${id}-chrome)`} stroke="#5b5e65" strokeWidth={spR * 0.08} />
-              <circle cx={cx - spR * 0.25} cy={cy - spR * 0.25} r={spR * 0.35} fill="#fff" opacity={night ? 0.15 : 0.7} />
+              {!night ? (
+                <circle
+                  cx={cx + sx * 0.6}
+                  cy={cy + sy * 0.6}
+                  r={spR}
+                  fill="#000"
+                  opacity={0.25}
+                  filter={`url(#${id}-soft)`}
+                />
+              ) : null}
+              <circle
+                cx={cx}
+                cy={cy}
+                r={spR}
+                fill={`url(#${id}-chrome)`}
+                stroke="#5b5e65"
+                strokeWidth={spR * 0.08}
+              />
+              <circle
+                cx={cx - spR * 0.25}
+                cy={cy - spR * 0.25}
+                r={spR * 0.35}
+                fill="#fff"
+                opacity={night ? 0.15 : 0.7}
+              />
             </g>
           );
         }),
       )}
-      {unlitNight ? <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#05060a" opacity={0.35} /> : null}
+      {unlitNight ? (
+        <rect
+          x={-w / 2}
+          y={-h / 2}
+          width={w}
+          height={h}
+          fill="#05060a"
+          opacity={0.35}
+        />
+      ) : null}
     </g>
   );
 }

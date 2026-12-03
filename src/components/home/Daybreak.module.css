@@ -132,10 +132,8 @@
 .cell {
   border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
 }
-@media (min-width: 640px) {
-  .cell:nth-child(odd) {
-    border-inline-end: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
-  }
+.cell:nth-child(odd) {
+  border-inline-end: 1px solid color-mix(in oklab, var(--color-ink) 16%, transparent);
 }
 @media (min-width: 1024px) {
   .cell:nth-child(odd) {

@@ -11,8 +11,12 @@ interface PageMetaInput {
   publishedTime?: string;
   modifiedTime?: string;
   keywords?: string[];
-  /** אם לא סופק — נעשה שימוש ב-opengraph-image הקרוב ביותר בעץ הנתיבים */
-  image?: string;
+  /**
+   * ברירת מחדל: תמונת המותג מ-/opengraph-image. `null` = לא להגדיר images כאן, כדי ש-opengraph-image
+   * שבתוך אותו segment (למשל עמוד מוצר) ייכנס אוטומטית. חייבים להגדיר זאת במפורש: openGraph של עמוד
+   * מחליף את ה-openGraph של ה-layout, וגם את תמונת הקובץ הראשי.
+   */
+  image?: string | null;
   noindex?: boolean;
 }
 
@@ -21,6 +25,8 @@ interface PageMetaInput {
  * חשוב: openGraph בעמוד מחליף (shallow) את זה של ה-layout, לכן כל השדות המשותפים נקבעים כאן מחדש.
  */
 export function pageMetadata(m: PageMetaInput): Metadata {
+  const ogImage = m.image === null ? undefined : (m.image ?? "/opengraph-image");
+  const twImage = m.image === null ? undefined : (m.image ?? "/twitter-image");
   return {
     title: m.title,
     description: m.description,
@@ -35,8 +41,8 @@ export function pageMetadata(m: PageMetaInput): Metadata {
       title: m.title,
       description: m.description,
       ...(m.type === "article" ? { publishedTime: m.publishedTime, modifiedTime: m.modifiedTime ?? m.publishedTime, authors: [business.legalName] } : {}),
-      ...(m.image ? { images: [{ url: m.image }] } : {}),
+      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
     },
-    twitter: { card: "summary_large_image", title: m.title, description: m.description, ...(m.image ? { images: [m.image] } : {}) },
+    twitter: { card: "summary_large_image", title: m.title, description: m.description, ...(twImage ? { images: [twImage] } : {}) },
   };
 }

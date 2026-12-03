@@ -56,7 +56,7 @@ export function NationalRollout() {
             <ol className="mt-10 space-y-0">
               {steps.map((st, i) => (
                 <li key={st.t} className="grid grid-cols-[3rem_1fr] gap-x-4 border-t border-ink/15 py-7 md:grid-cols-[4.5rem_1fr]">
-                  <span className="num font-serif text-[2rem] leading-none text-steel md:text-[2.6rem]" aria-hidden>
+                  <span className="num font-serif text-[2rem] leading-none text-[#6b6e75] md:text-[2.6rem]" aria-hidden>
                     {i + 1}
                   </span>
                   <div>
@@ -77,7 +77,7 @@ export function NationalRollout() {
             </Link>
           </div>
 
-          <figure className="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:self-start">
+          <figure className="max-lg:order-first lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:self-start">
             <div className={s.field} aria-hidden>
               {order.map((d, i) => (
                 <div key={i} className={`${s.tile} ${i >= 20 ? "max-sm:hidden" : ""}`}>
@@ -92,7 +92,7 @@ export function NationalRollout() {
               <span className="flex items-center gap-2">
                 <span aria-hidden className={s.legendNew} /> מיתוג חדש
               </span>
-              <span className="ms-auto text-steel">המחשה, ללא קנה מידה וללא מספר סניפים אמיתי</span>
+              <span className="ms-auto text-[#6b6e75]">המחשה, ללא קנה מידה וללא מספר סניפים אמיתי</span>
             </figcaption>
           </figure>
         </div>

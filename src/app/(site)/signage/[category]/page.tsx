@@ -13,7 +13,7 @@ import { FaqList } from "@/components/content/FaqList";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { getCategoryContent } from "@/components/content/category-content";
 import { categorySignStyle } from "@/components/content/sign-style";
-import { countLabel } from "@/components/content/catalog-helpers";
+import { countLabel, catName } from "@/components/content/catalog-helpers";
 import { plainText } from "@/components/content/rich";
 import { btnGhost, btnPrimary, wrap } from "@/components/content/ui";
 import { getGuide, guideHref } from "@/data/guides";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!c) return {};
   const content = getCategoryContent(c.slug);
   return pageMetadata({
-    title: c.name,
+    title: catName(c),
     description: content.short.length > 100 ? content.short : `${content.short} ${content.intro.split(". ")[0]}.`,
     path: categoryHref(c),
   });
@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const crumbs = [
     { name: "בית", href: "/" },
     { name: "פתרונות שילוט", href: "/signage" },
-    { name: c.name, href: path },
+    { name: catName(c), href: path },
   ];
   const guidesHere = content.guides.map((g) => getGuide(g)).filter((g): g is NonNullable<typeof g> => Boolean(g));
   const faq = content.choose.map((q) => ({ q: q.q, a: plainText(q.a) }));
@@ -67,7 +67,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
           breadcrumbJsonLd(crumbs, path),
           collectionPageJsonLd({
             path,
-            name: c.name,
+            name: catName(c),
             description: content.short,
             items: items.map((p) => ({ name: p.nameHe, href: productHref(p) })),
           }),
@@ -82,7 +82,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
             קטגוריה <span className="num">{String(c.id).padStart(2, "0")}</span>
           </>
         }
-        title={c.name}
+        title={catName(c)}
         titleClassName="text-h1 font-[850] tracking-[-0.03em] text-balance max-w-[18ch]"
         lead={content.short}
         aside={<ProductArt style={categorySignStyle(c)} lit={anyLit} />}
@@ -201,7 +201,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
             {prev ? (
               <Link href={categoryHref(prev)} className="group block">
                 <span className="text-steel">הקודמת</span>
-                <span className="mt-1 block font-semibold group-hover:text-amber-deep group-hover:underline">{prev.name}</span>
+                <span className="mt-1 block font-semibold group-hover:text-amber-deep group-hover:underline">{catName(prev)}</span>
               </Link>
             ) : null}
           </div>
@@ -209,7 +209,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
             {next ? (
               <Link href={categoryHref(next)} className="group block">
                 <span className="text-steel">הבאה</span>
-                <span className="mt-1 block font-semibold group-hover:text-amber-deep group-hover:underline">{next.name}</span>
+                <span className="mt-1 block font-semibold group-hover:text-amber-deep group-hover:underline">{catName(next)}</span>
               </Link>
             ) : null}
           </div>

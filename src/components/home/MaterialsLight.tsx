@@ -185,8 +185,8 @@ export function MaterialsLight() {
               </div>
             </fieldset>
             <p className="mt-6 text-sm leading-relaxed text-steel">
-              במפרט לדוגמה של החברה: לדים לחוץ ב־<span className="num">4000K</span> או <span className="num">6500K</span>, ותאורה אחורית
-              (Halo) ב־<span className="num">3000K</span> או <span className="num">4000K</span>.
+              במפרט לדוגמה של החברה: לדים לחוץ, <span className="num">4000K</span> או <span className="num">6500K</span>. תאורה אחורית
+              (Halo), <span className="num">3000K</span> או <span className="num">4000K</span>.
             </p>
           </div>
           <div className="lg:pt-4">
@@ -216,7 +216,7 @@ export function MaterialsLight() {
         </div>
 
         <p className="mt-14 max-w-[48rem] text-xs leading-relaxed text-steel">
-          הנתונים בסקשן זה מתוך מפרט הצעת מחיר לדוגמה של החברה. {business.statedTerms.sourceNote}
+          המפרט והתנאים בסקשן זה {business.statedTerms.sourceNote}
         </p>
       </div>
     </section>

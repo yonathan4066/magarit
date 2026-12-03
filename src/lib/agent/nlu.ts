@@ -115,6 +115,7 @@ export interface Extraction {
   mountingHoles?: boolean;
   doubleSided?: boolean;
   windExposed?: boolean;
+  usageNote?: string;
   darkWall?: boolean;
   segmentHints: { procurement?: boolean; designer?: boolean };
 }
@@ -249,7 +250,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   for (const w of PARKING_STRONG) if (has(t, w)) sc.parking += 4;
   for (const w of PARKING_WEAK) if (has(t, w)) sc.parking += 1;
   for (const w of STORE_WORDS) if (has(t, w)) sc["store-sign"] += w === "קפה" ? 1 : 3;
-  if (/אותיות|ארגז\s*(?:אור|מואר)|לייטבוקס|שלט\s*מואר|ספייסרים/.test(t)) sc["store-sign"] += 2;
+  if (/אותיות|ארגז\s*(?:אור|מואר)|לייטבוקס|שלט\s*מואר/.test(t)) sc["store-sign"] += 2;
   const best = (Object.entries(sc) as [Exclude<Journey, "general">, number][]).sort((a, b) => b[1] - a[1])[0];
   if (best && best[1] >= 2) ex.journey = best[0];
   if (PRIVATE_PARKING.some((w) => has(t, w)) && (sc.parking > 0 || ctx.journey === "parking")) ex.privateParking = true;
@@ -273,6 +274,11 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   /* installation height in metres: "בגובה 4 מטר" / "קומה שנייה" */
   const hm = /(?:בגובה|גובה\s*התקנה|גובה\s*של)\s*(?:של\s*)?(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')/.exec(t);
   if (hm && installCtx) ex.installHeightM = parseFloat(hm[1].replace(",", "."));
+  if (asked.has("installDetails") && ex.installHeightM === undefined) {
+    const ah = /(?:עד|מעל|בערך|כ-?)?\s*(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')/.exec(t);
+    if (ah) ex.installHeightM = /מעל/.test(t) ? Math.max(parseFloat(ah[1].replace(",", ".")) + 0.5, 3) : parseFloat(ah[1].replace(",", "."));
+    else if (/נמוך|קומת\s*קרקע/.test(t)) ex.installHeightM = 2.5;
+  }
   if (/קומה\s*(?:שנייה|שניה|2|שלישית|3|גבוהה)|על\s*הגג|גג\s*המבנה|מנוף|פיגום/.test(t)) ex.installHeightM = Math.max(ex.installHeightM ?? 0, 4);
 
   /* quantity */
@@ -291,7 +297,12 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   }
 
   /* sign text */
-  ex.text = parseSignText(text, asked);
+  const i = ex.intents;
+  const bareAllowed =
+    !ex.dims.length && !ex.widthCm && !ex.heightCm && !ex.quantity && (!ex.journey || ex.journey === ctx.journey) &&
+    !(i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
+    !/(אני|צריך|צריכה|רוצה|אפשר|יש\s*לי|תודה|\?)/.test(text);
+  ex.text = parseSignText(text, bareAllowed ? asked : new Set());
 
   /* material: first non-negated mention in text order (last one when the user is correcting) */
   const mentions: { pos: number; key: string; label: string }[] = [];
@@ -345,8 +356,10 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   else if (asked.has("lighting") && /^קר/.test(text)) ex.colorTemperatureK = 6500;
 
   /* environment */
-  if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![֐-׿])|ברחוב|בחזית|על\s*הגדר|בשמש|גשם)/.test(t)) ex.environment = "outdoor";
-  else if (/(בפנים|פנימי|פנימית|לפנים|פנים\s*(?:המשרד|החנות|המבנה)|במשרד|בלובי|בקניון|באולם)/.test(t)) ex.environment = "indoor";
+  if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![\u0590-\u05FF])|ברחוב|בחזית|על\s*ה?גדר|לגדר|בגדר|על\s*ה?חזית|על\s*פיגום|בשמש|גשם|שטח\s*פתוח)/.test(t)) ex.environment = "outdoor";
+  else if (/(בפנים|פנימי|פנימית|לפנים|פנים\s*(?:המשרד|החנות|המבנה)|במשרד|בלובי|בקניון|באולם|באירוע|בכנס)/.test(t)) ex.environment = "indoor";
+  if (/(גדר|שטח\s*פתוח)/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על גדר / שטח פתוח";
+  else if (/על\s*ה?חזית/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על חזית";
 
   /* installation */
   if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(t))

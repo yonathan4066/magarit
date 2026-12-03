@@ -84,8 +84,8 @@ export async function runTurn(req: ChatRequest, deps: EngineDeps = {}): Promise<
       llm.assist({ req, project: local.understood, product: local.product, candidates: local.candidates, next: { slots: local.asked, prompt: local.askPrompt } }, ctrl.signal),
       new Promise<never>((_, rej) => {
         timer = setTimeout(() => {
+          rej(new Error("timeout")); // settle the race first, then cancel the HTTP request
           ctrl.abort();
-          rej(new Error("timeout"));
         }, timeoutMs);
       }),
     ]);
@@ -188,6 +188,7 @@ interface Ctx {
   p: ProjectSpec;
   shown: Set<string>;
   deferred: Set<string>;
+  lead: string[]; // first lines (journey switch etc.)
   lines: string[]; // explanatory lines before the question
   pre: UIBlock[]; // blocks before questions (notices, recommendations, viz)
   post: UIBlock[]; // blocks after questions (handoff, quote form)
@@ -206,6 +207,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     p,
     shown: new Set(es.shown ?? []),
     deferred: new Set(es.deferred ?? []),
+    lead: [],
     lines: [],
     pre: [],
     post: [],
@@ -214,7 +216,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     corrected: false,
   };
   const lastAsked = es.lastAsked ?? [];
-  const firstTurn = !req.history.some((m) => m.role === "assistant");
+  const firstTurn = !req.history.some((m) => m.role === "assistant") && !es.turns; // resumed project (history lost) → no re-greeting
   const action = req.action;
   let showComparison = false;
   let explicitHandoff = false;
@@ -283,15 +285,17 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   // journey (with mid-flow change of mind)
   if (ex.journey && ex.journey !== p.journey) {
-    const strong = ex.journeyScores[ex.journey] >= 4 || ex.intents.correction || p.journey === "general";
+    const strong = ex.journeyScores[ex.journey as Exclude<Journey, "general">] >= 4 || ex.intents.correction || p.journey === "general";
     if (strong) {
       if (p.journey !== "general") {
-        ctx.lines.push(`עוברים ל${JOURNEY_LABEL[ex.journey]}. שמרתי את מה שרלוונטי (פרטי העסק והקבצים).`);
+        const kept = p.attachments.length || p.businessType ? " שמרתי את הקבצים ואת פרטי העסק." : "";
+        ctx.lead.push(`בסדר גמור — עוברים ל${JOURNEY_LABEL[ex.journey]}.${kept}`);
         p = resetForJourney(p, ex.journey);
       } else p.journey = ex.journey;
     }
   }
 
+  ctx.p = p;
   applyExtraction(ctx, ex, lastAsked, text);
   p = ctx.p;
 
@@ -329,13 +333,18 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   let product = resolveProduct(ctx, ex, before);
   p = ctx.p;
   let candidates: Product[] = [];
+  let hits: ReturnType<typeof searchCatalog> = [];
   if (p.journey === "general" && !product) {
-    const hits = text ? searchCatalog(text, 4) : [];
+    hits = text ? searchCatalog(text, 4) : [];
     candidates = hits.map((h) => h.product);
     const top = hits[0];
     const chainish = ex.chainHint || (ex.branches ?? 0) > 1;
+    const styleProduct = ex.style ? STYLE_PRODUCT[ex.style] : undefined;
     if (chainish) {
       product = getProduct(CHAIN_PRODUCTS[0]);
+    } else if (styleProduct && ex.style !== "channel-letters" && ex.style !== "lightbox") {
+      product = getProduct(styleProduct);
+      if (ex.style) p.style = ex.style;
     } else if (top && top.score >= 3 && !ex.intents.unknownNeed) {
       product = top.product;
     }
@@ -359,7 +368,8 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
             : text && !ex.intents.greeting && !firstTurn
               ? "לא בטוח שהבנתי עד הסוף. במה מדובר?"
               : undefined;
-    return discovery(req, p, ctx, opts, now, lead, ex.intents.unknownNeed || showComparison || !!ex.businessType, candidates, ex);
+    const showCandidates = !ex.intents.quote && !ex.intents.visualization && !ex.intents.greeting && (hits[0]?.score ?? 0) >= 2;
+    return discovery(req, p, ctx, opts, now, lead, ex.intents.unknownNeed || showComparison || !!ex.businessType, showCandidates ? candidates : [], ex);
   }
 
   /* ── 5. segment ── */
@@ -400,7 +410,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     ctx.post.push(handoffBlock(p.humanReason));
   } else if (p.needsHuman && (!wasHuman || !ctx.shown.has("handoff-auto"))) {
     ctx.shown.add("handoff-auto");
-    ctx.lines.push(`שימו לב: ${reasons[0]} — לכן מומחה מאגרית יעבור על הפרויקט באופן אישי. נמשיך לאסוף את הפרטים כדי שיגיע מוכן.`);
+    ctx.lines.push(`${reasons[0]}, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.`);
     ctx.post.push(handoffBlock(p.humanReason));
   }
 
@@ -413,7 +423,11 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     ctx.pre.push({ type: "recommendation", id: rec.id, title: rec.title, body: rec.body, accept: rec.accept, decline: rec.decline });
   }
 
-  if (showComparison && p.journey === "store-sign") ctx.pre.push(storefrontComparison());
+  if (p.journey === "store-sign" && !p.style && (lastAsked.includes("goal") || ex.intents.unknownNeed)) showComparison = true;
+  if (showComparison && p.journey === "store-sign") {
+    ctx.pre.push(storefrontComparison());
+    ctx.lines.push("שלוש אפשרויות נפוצות לחזית — בקצרה בטבלה. בחרו כיוון, ואפשר להחליף בהמשך.");
+  }
 
   /* ── 8. visualization ── */
   const canViz = !!p.style && !!(p.text || p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file"));
@@ -438,6 +452,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const defs = slotsFor(p, product, segment);
   if (ex.intents.finish) for (const d of defs) if (!d.filled(p)) ctx.deferred.add(d.key);
   let pending = defs.filter((d) => !d.filled(p) && !ctx.deferred.has(d.key));
+  if (showComparison) pending = [...pending.filter((d) => d.key === "style"), ...pending.filter((d) => d.key !== "style")];
   if (ex.intents.visualization && !canViz) {
     const prio = pending.filter((d) => d.key === "style" || d.key === "text");
     pending = [...prio, ...pending.filter((d) => !prio.includes(d))];
@@ -466,6 +481,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const ackLine = ackFacts(before, p, ctx);
   const textParts: string[] = [];
   if (firstTurn) textParts.push(TRANSPARENCY);
+  textParts.push(...ctx.lead);
   if (ackLine) textParts.push(ackLine);
   if (intro) textParts.push(intro);
   textParts.push(...ctx.lines);
@@ -486,7 +502,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     textParts.push(
       missing.length
         ? `סיכמתי את מה שיש. חסר עדיין: ${missing.join(", ")} — אפשר להשלים כאן, או שהצוות ישלים איתכם.`
-        : `סיימנו לאפיין — הנה סיכום ${product ? `ה${product.nameHe.split(" (")[0]}` : "הפרויקט"}.`,
+        : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${product.nameHe.split(" (")[0]}` : ""}.`,
     );
     if (pricing.status === "requires-review") textParts.push(pricing.explanation);
     else textParts.push(pricing.explanation);
@@ -511,7 +527,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       type: "quote-form",
       id: "quote-form",
       title: "בקשת הצעת מחיר",
-      note: `ההצעה מוכנה ונבדקת ע״י צוות מאגרית (${pricing.pricingMethod}). אין התחייבות ואין חיוב בשלב זה.`,
+      note: `הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (${pricing.pricingMethod}). אין התחייבות ואין חיוב בשלב זה.`,
     });
     ctx.suggestions = ["לשלוח בקשה להצעת מחיר", "לשנות פרט", ...(p.needsHuman ? [] : ["לדבר עם נציג"])];
   } else {
@@ -527,7 +543,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     askPrompt = asks.map((a) => a.text).join(" ");
     const total = requiredDefs.length;
     const done = total - missing.length;
-    if (total > 2 && done > 0) textParts.push(`(התקדמות: ${done} מתוך ${total} פרטים)`);
+    if (total > 2 && done > 0 && missing.length) textParts.push(`(התקדמות: ${done} מתוך ${total} פרטים)`);
     blocks.push(...ctx.post);
     if (!p.needsHuman) ctx.suggestions.push("לדבר עם נציג");
   }
@@ -624,6 +640,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
     if (!p.lighting && !patch.lighting && p.journey === "store-sign") patch.lighting = "front";
   }
   if (ex.environment) patch.environment = ex.environment;
+  if (ex.usageNote && p.journey === "banner") patch.notes = ex.usageNote;
 
   const inst: NonNullable<ProjectSpec["installation"]> = {};
   if (ex.installNeeded !== undefined) inst.needed = ex.installNeeded;
@@ -856,7 +873,16 @@ function allRecommendations(p: ProjectSpec, product: Product | undefined, ex: Ex
   }
   // generic catalog upsell, offered once at summary time (skip products whose upsell is handled above)
   if (![108, 64, 2, 17, 47].includes(product.id) && product.upsell) {
-    const body = product.upsell.replace(/^המלצה חכמה לצ'אט:\s*/, "");
+    const body = product.upsell
+      .replace(/^המלצה חכמה לצ'אט:\s*/, "")
+      .replace(/,?\s*מוצר\s*\d+/g, "")
+      .replace(/\(\s*\)/g, "")
+      .replace(/(^|[\s–-])הצעת\s/g, "$1אפשר להוסיף ")
+      .replace(/(^|[\s–-])הצע\s/g, "$1אפשר לשקול ")
+      .replace(/(^|[\s–-])הפנה\s+ל/g, "$1מומלץ לשקול ")
+      .replace(/(^|[\s–-])המלץ\s+על\s/g, "$1מומלץ ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
     out.push({
       id: `rec-upsell-${product.id}`,
       title: "רעיון לשדרוג",
@@ -1006,7 +1032,7 @@ function quoteRequested(req: ChatRequest, p: ProjectSpec, ctx: Ctx, opts: PlanOp
     "תודה! הבקשה נקלטה.",
     "מה קורה עכשיו:",
     "1. מומחה מאגרית עובר על המפרט, הקבצים וההדמיה.",
-    `2. הצעת המחיר מוכנה לפי ${pricing.pricingMethod.replace(/^לפי\s*/, "")}${p.orderRoute === "measure" ? ", ובפרויקט כזה — בתיאום מדידה בשטח" : ""}.`,
+    `2. הצעת המחיר תוכן לפי ${pricing.pricingMethod.replace(/^לפי\s*/, "")}${p.orderRoute === "measure" ? ", ובפרויקט כזה — בתיאום מדידה בשטח" : ""}.`,
     `3. ${business.statedTerms.approvalFlow}.`,
     "שום דבר לא יוצא לייצור ואין חיוב בלי אישור שלכם. אפשר להמשיך לעדכן כאן פרטים בינתיים.",
   ];
@@ -1020,7 +1046,7 @@ function quoteRequested(req: ChatRequest, p: ProjectSpec, ctx: Ctx, opts: PlanOp
 
 function journeyIntro(p: ProjectSpec, product: Product | undefined, shown: Set<string>): string | undefined {
   if (!product) return undefined;
-  const key = `intro-${product.id}`;
+  const key = p.journey === "general" ? `intro-${product.id}` : `intro-${p.journey}`;
   if (shown.has(key)) return undefined;
   shown.add(key);
   const route = product.orderRoute ? routeLabels[product.orderRoute].short : "";
@@ -1032,7 +1058,8 @@ function journeyIntro(p: ProjectSpec, product: Product | undefined, shown: Set<s
 
 function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undefined {
   const f: string[] = [...ctx.facts];
-  if (p.quantity && p.quantity !== before.quantity) f.push(p.quantity === 1 ? "שלט אחד" : `${p.quantity} יחידות`);
+  const noun = p.journey === "banner" ? ["שמשונית אחת", "שמשוניות"] : p.journey === "parking" || p.journey === "store-sign" ? ["שלט אחד", "שלטים"] : ["יחידה אחת", "יחידות"];
+  if (p.quantity && p.quantity !== before.quantity) f.push(p.quantity === 1 ? noun[0] : `${p.quantity} ${noun[1]}`);
   if (p.widthCm && p.heightCm && (p.widthCm !== before.widthCm || p.heightCm !== before.heightCm)) f.push(fmtDims(p.widthCm, p.heightCm));
   if (p.text && p.text !== before.text) f.push(`כיתוב "${p.text}"${p.arrow && p.arrow !== "none" ? ` עם ${ARROW_LABEL[p.arrow]}` : ""}`);
   else if (p.arrow && p.arrow !== before.arrow) f.push(ARROW_LABEL[p.arrow]);
@@ -1040,12 +1067,24 @@ function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undef
   if (p.style && p.style !== before.style && p.journey === "store-sign") f.push(STYLE_LABEL[p.style]);
   if (p.colorTemperatureK && p.colorTemperatureK !== before.colorTemperatureK) f.push(`${p.colorTemperatureK}K`);
   if (p.installation?.needed !== undefined && p.installation.needed !== before.installation?.needed) f.push(p.installation.needed ? "כולל התקנה" : "בלי התקנה");
+  if (p.installation?.heightM !== undefined && p.installation.heightM !== before.installation?.heightM) f.push(`גובה התקנה ~${p.installation.heightM} מ׳`);
+  if (p.installation?.electricityPoint !== undefined && p.installation.electricityPoint !== before.installation?.electricityPoint) f.push(p.installation.electricityPoint ? "יש נקודת חשמל" : "אין נקודת חשמל");
   if (p.installation?.city && p.installation.city !== before.installation?.city) f.push(p.installation.city);
   if (p.businessType && p.businessType !== before.businessType) f.push(p.businessType);
   if (p.branches && p.branches !== before.branches && p.branches > 1) f.push(`${p.branches} סניפים`);
   if (p.design?.websiteUrl && p.design.websiteUrl !== before.design?.websiteUrl) f.push("כתובת האתר");
+  if (p.journey === "banner" && p.environment && p.environment !== before.environment) f.push(p.environment === "indoor" ? "תלייה בפנים" : /גדר/.test(p.notes ?? "") ? "תלייה על גדר" : "תלייה בחוץ");
+  if (p.finishing?.grommets !== undefined && p.finishing.grommets !== before.finishing?.grommets) f.push(p.finishing.grommets ? "עם טבעות" : "בלי טבעות");
+  if (p.finishing?.reflective && !before.finishing?.reflective) f.push("מחזיר אור");
+  if (p.finishing?.mountingHoles && !before.finishing?.mountingHoles) f.push("חורי עיגון");
   if (!f.length) return undefined;
-  return `${ctx.corrected ? "עדכנתי" : "רשמתי"}: ${uniq(f).join(" · ")}.`;
+  const changedExisting =
+    (before.material && p.material !== before.material) ||
+    (before.widthCm && p.widthCm !== before.widthCm) ||
+    (before.text && p.text !== before.text) ||
+    (before.quantity && p.quantity !== before.quantity) ||
+    (before.style && p.style !== before.style);
+  return `${ctx.corrected || changedExisting ? "עדכנתי" : "רשמתי"}: ${uniq(f).join(" · ")}.`;
 }
 
 function stageFor(asked: string[], vizShown: boolean): ProjectSpec["stage"] {

@@ -34,7 +34,7 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:px-8 md:py-36 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.5fr)] lg:gap-20">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)] lg:self-start">
               <p className="text-sm font-medium text-amber-deep">Magarit Studio</p>
-              <h2 id="newway-title" className="mt-4 text-h1 font-[820] tracking-[-0.035em]">
+              <h2 id="newway-title" className="mt-4 text-[clamp(2.4rem,1.6rem+2.6vw,4.25rem)] leading-[1.02] font-[820] tracking-[-0.035em]">
                 דרך חדשה להזמין שילוט.
               </h2>
               <p className="mt-6 max-w-[30rem] text-lead text-iron">

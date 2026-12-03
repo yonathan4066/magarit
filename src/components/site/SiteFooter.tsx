@@ -2,54 +2,81 @@ import Link from "next/link";
 import { business, nav } from "@/lib/site";
 import { Wordmark } from "./Wordmark";
 
+const legal = [
+  { href: "/faq", label: "שאלות נפוצות" },
+  { href: "/accessibility", label: "הצהרת נגישות" },
+  { href: "/privacy", label: "מדיניות פרטיות" },
+  { href: "/terms", label: "תנאי שימוש" },
+  { href: "/ai-transparency", label: "שקיפות AI" },
+];
+
 export function SiteFooter() {
   const year = new Date().getFullYear();
   return (
-    <footer data-site-footer className="bg-ink text-mist">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
+    <footer data-site-footer data-theme="night" className="border-t border-white/[.08] bg-ink text-mist">
+      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 pt-16 pb-12 md:grid-cols-2 md:px-8 md:pt-20 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
         <div className="space-y-5">
-          <Wordmark tone="light" className="text-2xl" />
-          <p className="max-w-sm leading-relaxed">
-            {business.legalName}. {business.tagline} — {business.experienceLabel}.
+          <Link href="/" className="inline-block">
+            <Wordmark tone="light" className="text-[1.9rem]" />
+          <span className="sr-only">, דף הבית</span>
+          </Link>
+          <p className="max-w-[22rem] leading-relaxed">
+            {business.tagline}. {business.experienceLabel}, מהשלט הבודד ועד פרויקטים בפריסה ארצית.
           </p>
-          <address className="not-italic leading-relaxed">
-            <a href={`mailto:${business.leadsEmail}`} className="block hover:text-chalk">
-              {business.leadsEmail}
-            </a>
-            <a href={`tel:${business.phone.e164}`} className="num block hover:text-chalk">
-              {business.phone.display}
-            </a>
-            <span className="block">{business.address.street}</span>
-          </address>
         </div>
+
         <nav aria-label="ניווט תחתון">
-          <h2 className="eyebrow mb-4 text-steel">האתר</h2>
-          <ul className="space-y-2.5">
+          <h2 className="mb-4 text-sm font-medium text-steel">האתר</h2>
+          <ul className="space-y-1">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="hover:text-chalk">
+                <Link href={n.href} className="inline-flex min-h-9 items-center transition-colors hover:text-chalk">
                   {n.label}
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href="/faq" className="hover:text-chalk">שאלות נפוצות</Link>
-            </li>
           </ul>
         </nav>
-        <nav aria-label="מידע משפטי">
-          <h2 className="eyebrow mb-4 text-steel">מידע</h2>
-          <ul className="space-y-2.5">
-            <li><Link href="/accessibility" className="hover:text-chalk">הצהרת נגישות</Link></li>
-            <li><Link href="/privacy" className="hover:text-chalk">מדיניות פרטיות</Link></li>
-            <li><Link href="/terms" className="hover:text-chalk">תנאי שימוש</Link></li>
-            <li><Link href="/ai-transparency" className="hover:text-chalk">שקיפות AI</Link></li>
+
+        <nav aria-label="מידע">
+          <h2 className="mb-4 text-sm font-medium text-steel">מידע</h2>
+          <ul className="space-y-1">
+            {legal.map((n) => (
+              <li key={n.href}>
+                <Link href={n.href} className="inline-flex min-h-9 items-center transition-colors hover:text-chalk">
+                  {n.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
+
+        <div>
+          <h2 className="mb-4 text-sm font-medium text-steel">יצירת קשר</h2>
+          <address className="space-y-1 not-italic">
+            <a href={`tel:${business.phone.e164}`} className="flex min-h-9 items-center text-lg font-semibold text-chalk transition-colors hover:text-amber-soft">
+              <span className="num">{business.phone.display}</span>
+            </a>
+            <a href={`mailto:${business.leadsEmail}`} className="flex min-h-9 items-center transition-colors hover:text-chalk">
+              {business.leadsEmail}
+            </a>
+            <p className="flex min-h-9 items-center">{business.address.street}</p>
+          </address>
+          <Link
+            href="/contact"
+            className="mt-5 inline-flex min-h-11 items-center rounded-pill border border-white/15 px-5 text-chalk transition-colors hover:border-white/40"
+          >
+            לטופס יצירת קשר
+          </Link>
+        </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-steel md:px-8">
-          <p>© {year} {business.legalName}. {business.companyId.label} <span className="num">{business.companyId.value}</span></p>
+
+      <div className="border-t border-white/[.08]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 py-6 text-[0.8125rem] text-steel md:flex-row md:items-center md:justify-between md:px-8">
+          <p>
+            © <span className="num">{year}</span> {business.legalName}. {business.companyId.label}{" "}
+            <span className="num">{business.companyId.value}</span>
+          </p>
           <p>הדמיות באתר הן המחשה רעיונית בלבד ואינן התחייבות לתוצאה סופית.</p>
         </div>
       </div>

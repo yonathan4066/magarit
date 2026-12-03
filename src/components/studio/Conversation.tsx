@@ -72,6 +72,7 @@ export function Conversation({ messages, answers, brands, pending, error, restor
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-end gap-2"
+                data-message-role="user"
               >
                 {m.attachments?.length ? <AttachmentStrip m={m} /> : null}
                 {m.text && (
@@ -84,7 +85,7 @@ export function Conversation({ messages, answers, brands, pending, error, restor
             </Fragment>
           );
         return (
-          <div key={m.id} ref={isLast ? lastAssistantRef : undefined} className="scroll-mt-4">
+          <div key={m.id} ref={isLast ? lastAssistantRef : undefined} className="scroll-mt-4" data-message-role="assistant">
             {prev?.role !== "assistant" && (
               <p className="mb-2 flex items-center gap-2 text-xs text-steel">
                 <span aria-hidden className="size-1.5 rounded-full bg-amber shadow-[0_0_8px_rgb(255_181_71/0.8)]" />
@@ -127,7 +128,7 @@ export function Conversation({ messages, answers, brands, pending, error, restor
 
 function Thinking() {
   return (
-    <div className="flex items-center gap-3 text-sm text-steel" aria-hidden>
+    <div className="flex items-center gap-3 text-sm text-steel" aria-hidden data-testid="assistant-thinking">
       <span className="relative grid size-3 place-items-center">
         <span className="absolute size-3 animate-ping rounded-full bg-amber/40 motion-reduce:hidden" />
         <span className="size-1.5 rounded-full bg-amber shadow-[0_0_10px_rgb(255_181_71/0.9)]" />

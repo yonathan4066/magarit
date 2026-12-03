@@ -1,4 +1,4 @@
-import type { Attachment, ProjectSpec, UIBlock, UserAction } from "@/lib/agent/types";
+import type { Attachment, ChatMessage, ProjectSpec, UIBlock, UserAction } from "@/lib/agent/types";
 import type { SavedInfo } from "../useStudioSession";
 
 export interface BlockCtx {
@@ -10,6 +10,8 @@ export interface BlockCtx {
   /** engine is thinking — inputs are disabled */
   busy: boolean;
   project: ProjectSpec;
+  /** visible transcript (stored privately with the quote request) */
+  transcript: ChatMessage[];
   isMobile: boolean;
   saved?: SavedInfo;
   act: (action: UserAction, extra?: { attachments?: Attachment[] }) => void;

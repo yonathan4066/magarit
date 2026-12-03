@@ -13,7 +13,10 @@ import { PrimaryButton, GhostButton, Recommended } from "./ui";
 
 export function ChoicesBlock({ block, ctx }: { block: BlockOf<"choices">; ctx: BlockCtx }) {
   const [picked, setPicked] = useState<string[]>([]);
+  const ICONIC = ["material", "color", "install", "upload", "unknown"];
   const cards = block.layout !== "chips" && block.options.some((o) => o.visual);
+  /** cards whose visuals are only line icons → compact rows (big art tiles are for real sign styles) */
+  const iconOnly = cards && block.options.every((o) => !o.visual || ICONIC.includes(o.visual));
 
   const choose = (o: ChoiceOption) => {
     if (block.multi) {
@@ -32,7 +35,37 @@ export function ChoicesBlock({ block, ctx }: { block: BlockOf<"choices">; ctx: B
 
   return (
     <div>
-      {cards ? (
+      {iconOnly ? (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {block.options.map((o) => {
+            const on = picked.includes(o.id);
+            return (
+              <li key={o.id}>
+                <button
+                  type="button"
+                  disabled={ctx.busy}
+                  onClick={() => choose(o)}
+                  aria-pressed={block.multi ? on : undefined}
+                  className={cn(
+                    "flex h-full w-full items-center gap-3 rounded-md border bg-graphite p-3 text-start transition-colors duration-300 hover:border-aluminium/60 disabled:opacity-60",
+                    on ? "border-amber/70" : "border-iron/70",
+                  )}
+                >
+                  {o.visual && <ArtSlot visual={o.visual} className="!aspect-square !w-11 shrink-0" />}
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="flex flex-wrap items-center gap-2 text-[0.9375rem] font-medium text-chalk">
+                      {o.label}
+                      {o.recommended && <Recommended />}
+                    </span>
+                    {o.description && <span className="text-[0.8125rem] leading-snug text-steel">{o.description}</span>}
+                  </span>
+                  {on && <Check className="size-4 shrink-0 text-amber" aria-hidden />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : cards ? (
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-2">
           {block.options.map((o, i) => {
             const on = picked.includes(o.id);

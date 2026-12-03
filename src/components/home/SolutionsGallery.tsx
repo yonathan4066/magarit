@@ -179,13 +179,11 @@ function CncArt() {
         fontFamily="Heebo, sans-serif"
         fontWeight={850}
         fontSize="104"
-        fill="#c9ccd1"
-        stroke="#3a3a40"
-        strokeWidth="1.2"
+        fill="#d3d6da"
       >
         מ
       </text>
-      {/* tool path offset */}
+      {/* tool path: kerf band + dashed centre line */}
       <text
         x="120"
         y="118"
@@ -196,10 +194,24 @@ function CncArt() {
         fontSize="104"
         fill="none"
         stroke="#8a4b00"
-        strokeWidth="5"
-        strokeDasharray="1 5"
-        strokeLinecap="round"
-        opacity="0.9"
+        strokeOpacity="0.1"
+        strokeWidth="7"
+        strokeLinejoin="round"
+      >
+        מ
+      </text>
+      <text
+        x="120"
+        y="118"
+        textAnchor="middle"
+        direction="rtl"
+        fontFamily="Heebo, sans-serif"
+        fontWeight={850}
+        fontSize="104"
+        fill="none"
+        stroke="#8a4b00"
+        strokeWidth="0.9"
+        strokeDasharray="5 3"
       >
         מ
       </text>
@@ -221,8 +233,11 @@ function WindowArt() {
       <rect x="18" y="16" width="100" height="138" fill="#9fb0bb" />
       <rect x="122" y="16" width="100" height="138" fill="#9fb0bb" />
       {/* printed supergraphic on pane 1 */}
+      <clipPath id="pane-a">
+        <rect x="18" y="16" width="100" height="138" />
+      </clipPath>
       <rect x="18" y="16" width="100" height="138" fill="#1b1b1e" />
-      <text x="68" y="128" textAnchor="middle" direction="rtl" fontFamily="Heebo, sans-serif" fontWeight={850} fontSize="88" fill="#f4f2ee">
+      <text clipPath="url(#pane-a)" x="68" y="128" textAnchor="middle" direction="rtl" fontFamily="Heebo, sans-serif" fontWeight={850} fontSize="92" fill="#f4f2ee">
         קיץ
       </text>
       <rect x="18" y="16" width="100" height="10" fill="#f4f2ee" opacity="0.9" />

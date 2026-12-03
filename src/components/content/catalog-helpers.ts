@@ -52,3 +52,8 @@ export function filterHref(base: string, current: CatalogFilters, patch: Partial
   const s = q.toString();
   return `${base}${s ? `?${s}` : ""}#results`;
 }
+
+/** שם קטגוריה להצגה: מסיר סימוני SEO פנימיים מהקטלוג (למשל "(SEO וכוונת חיפוש)") — לא קהל היעד של הלקוח. */
+export function catName(c: Pick<Category, "name">): string {
+  return c.name.replace(/\s*\((?:SEO[^)]*)\)/, "").trim();
+}

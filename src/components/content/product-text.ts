@@ -38,3 +38,24 @@ export function linkProductRefs(text: string): string {
 
 export const envLabel = { indoor: "פנים", outdoor: "חוץ", both: "פנים וחוץ" } as const;
 export const lightingLabel = { lit: "מואר", none: "לא מואר", optional: "תאורה אופציונלית" } as const;
+
+/** תיאור מטא: משפטים מהתיאור עד כ-155 תווים. */
+export function metaDescription(p: Pick<Product, "description">, max = 155): string {
+  const text = p.description.replace(/\s*טיפ מקצועי:.*$/s, "").replace(/\(מוצר\s*\d+\)/g, "");
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  let out = "";
+  for (const s of sentences) {
+    if (out && (out + " " + s).length > max) break;
+    out = out ? `${out} ${s}` : s;
+    if (out.length >= 110) break;
+  }
+  return out.length > max ? out.slice(0, max - 1).trimEnd() + "…" : out;
+}
+
+/** מקצר טקסט לגבול תווים בסוף משפט/מילה. */
+export function clip(text: string, max = 160): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const sp = cut.lastIndexOf(" ");
+  return cut.slice(0, sp > 80 ? sp : cut.length).replace(/[,;:–-]\s*$/, "") + "…";
+}

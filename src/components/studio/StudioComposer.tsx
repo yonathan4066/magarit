@@ -180,7 +180,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
         </ul>
       )}
 
-      <ViewTransition name="composer">
+      <ViewTransition name="composer" update="none" enter="none" exit="none">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -250,6 +250,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
               </label>
               <textarea
                 id="studio-input"
+                data-testid="studio-input"
                 ref={taRef}
                 rows={1}
                 dir="auto"
@@ -266,7 +267,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
           )}
 
           <div className="flex items-center gap-0.5 px-2 pb-2">
-            <input ref={fileRef} type="file" multiple accept={ACCEPT_FILES} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { Array.from(e.target.files ?? []).slice(0, 5).forEach((f) => void uploadOne(f)); e.target.value = ""; }} />
+            <input ref={fileRef} data-testid="composer-file-input" type="file" multiple accept={ACCEPT_FILES} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { Array.from(e.target.files ?? []).slice(0, 5).forEach((f) => void uploadOne(f)); e.target.value = ""; }} />
             <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { Array.from(e.target.files ?? []).slice(0, 1).forEach((f) => void uploadOne(f)); e.target.value = ""; }} />
             <ToolBtn label="צירוף תמונה או קובץ" onClick={() => fileRef.current?.click()}>
               <Paperclip className="size-[1.1rem]" strokeWidth={1.5} aria-hidden />
@@ -284,6 +285,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
             {dictation.listening && <span className="ms-1 text-xs text-steel">מקשיבים…</span>}
             <button
               type="submit"
+              data-testid="studio-send"
               disabled={!canSend}
               aria-label="שליחה"
               className={cn(

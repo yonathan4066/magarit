@@ -1,7 +1,21 @@
-import type { Arrow, Attachment, LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
+import type {
+  Arrow,
+  Attachment,
+  LightingMode,
+  ProjectSpec,
+  SignStyle,
+} from "@/lib/agent/types";
 import { emittedColor, kelvinTint, normalizeColor, shade } from "./color";
 import { fitText } from "./text";
-import type { ColorTemperature, MaterialLook, SceneCamera, SceneKind, SceneSpec, SignPlacement, SignRender } from "./types";
+import type {
+  ColorTemperature,
+  MaterialLook,
+  SceneCamera,
+  SceneKind,
+  SceneSpec,
+  SignPlacement,
+  SignRender,
+} from "./types";
 
 /* ───────────────────────────── style defaults ───────────────────────────── */
 
@@ -19,15 +33,114 @@ interface StyleDefaults {
 }
 
 export const STYLE_DEFAULTS: Record<SignStyle, StyleDefaults> = {
-  "channel-letters": { w: 280, h: 60, fg: "#ffffff", bg: "transparent", accent: "#1b1b1e", material: "acrylic", lighting: "front", depth: 10, standoff: 0, label: "אותיות תלת־ממד מוארות" },
-  "halo-letters": { w: 220, h: 50, fg: "#c9ccd1", bg: "transparent", accent: "#8b8e95", material: "metal", lighting: "halo", depth: 5, standoff: 4, label: "אותיות עם תאורת Halo" },
-  "flat-letters": { w: 220, h: 50, fg: "#1b1b1e", bg: "transparent", accent: "#3a3a40", material: "pvc", lighting: "none", depth: 2, standoff: 0, label: "אותיות CNC לא מוארות" },
-  lightbox: { w: 300, h: 80, fg: "#111113", bg: "#ffffff", accent: "#2a2a2f", material: "acrylic", lighting: "internal", depth: 15, standoff: 0, label: "ארגז מואר" },
-  panel: { w: 300, h: 80, fg: "#ffffff", bg: "#1b1b1e", accent: "#8b8e95", material: "alucobond", lighting: "none", depth: 0.4, standoff: 0, label: "לוח אלוקובונד" },
-  banner: { w: 300, h: 100, fg: "#111113", bg: "#ffffff", accent: "#1b1b1e", material: "vinyl", lighting: "none", depth: 0, standoff: 0, label: "שמשונית" },
-  "glass-spacers": { w: 80, h: 50, fg: "#111113", bg: "glass", accent: "#b9bcc2", material: "glass", lighting: "none", depth: 1, standoff: 2.5, label: "זכוכית עם ספייסרים" },
-  "neon-flex": { w: 120, h: 45, fg: "#ffb547", bg: "transparent", accent: "#d9d7d2", material: "acrylic", lighting: "internal", depth: 1.5, standoff: 2, label: "ניאון LED גמיש" },
-  "parking-sign": { w: 100, h: 100, fg: "#ffffff", bg: "#0b4ea2", accent: "#ffffff", material: "aluminium", lighting: "none", depth: 0.3, standoff: 0, label: "שלט חניון / הכוונה" },
+  "channel-letters": {
+    w: 280,
+    h: 60,
+    fg: "#ffffff",
+    bg: "transparent",
+    accent: "#1b1b1e",
+    material: "acrylic",
+    lighting: "front",
+    depth: 10,
+    standoff: 0,
+    label: "אותיות תלת־ממד מוארות",
+  },
+  "halo-letters": {
+    w: 220,
+    h: 50,
+    fg: "#c9ccd1",
+    bg: "transparent",
+    accent: "#8b8e95",
+    material: "metal",
+    lighting: "halo",
+    depth: 5,
+    standoff: 4,
+    label: "אותיות עם תאורת Halo",
+  },
+  "flat-letters": {
+    w: 220,
+    h: 50,
+    fg: "#1b1b1e",
+    bg: "transparent",
+    accent: "#3a3a40",
+    material: "pvc",
+    lighting: "none",
+    depth: 2,
+    standoff: 0,
+    label: "אותיות CNC לא מוארות",
+  },
+  lightbox: {
+    w: 300,
+    h: 80,
+    fg: "#111113",
+    bg: "#ffffff",
+    accent: "#2a2a2f",
+    material: "acrylic",
+    lighting: "internal",
+    depth: 15,
+    standoff: 0,
+    label: "ארגז מואר",
+  },
+  panel: {
+    w: 300,
+    h: 80,
+    fg: "#ffffff",
+    bg: "#1b1b1e",
+    accent: "#8b8e95",
+    material: "alucobond",
+    lighting: "none",
+    depth: 0.4,
+    standoff: 0,
+    label: "לוח אלוקובונד",
+  },
+  banner: {
+    w: 300,
+    h: 100,
+    fg: "#111113",
+    bg: "#ffffff",
+    accent: "#1b1b1e",
+    material: "vinyl",
+    lighting: "none",
+    depth: 0,
+    standoff: 0,
+    label: "שמשונית",
+  },
+  "glass-spacers": {
+    w: 80,
+    h: 50,
+    fg: "#111113",
+    bg: "glass",
+    accent: "#b9bcc2",
+    material: "glass",
+    lighting: "none",
+    depth: 1,
+    standoff: 2.5,
+    label: "זכוכית עם ספייסרים",
+  },
+  "neon-flex": {
+    w: 120,
+    h: 45,
+    fg: "#ffb547",
+    bg: "transparent",
+    accent: "#d9d7d2",
+    material: "acrylic",
+    lighting: "internal",
+    depth: 1.5,
+    standoff: 2,
+    label: "ניאון LED גמיש",
+  },
+  "parking-sign": {
+    w: 100,
+    h: 100,
+    fg: "#ffffff",
+    bg: "#0b4ea2",
+    accent: "#ffffff",
+    material: "aluminium",
+    lighting: "none",
+    depth: 0.3,
+    standoff: 0,
+    label: "שלט חניון / הכוונה",
+  },
 };
 
 export const STYLE_LABELS: Record<SignStyle, string> = Object.fromEntries(
@@ -65,7 +178,10 @@ export const LIGHTING_LABELS: Record<LightingMode, string> = {
 };
 
 /** Normalise a requested lighting mode to one the style supports. */
-export function resolveLighting(style: SignStyle, requested?: LightingMode): LightingMode {
+export function resolveLighting(
+  style: SignStyle,
+  requested?: LightingMode,
+): LightingMode {
   const allowed = allowedLighting(style);
   if (!requested) return STYLE_DEFAULTS[style].lighting;
   if (allowed.includes(requested)) return requested;
@@ -91,13 +207,17 @@ export const MATERIAL_LABELS: Record<MaterialLook, string> = {
 };
 
 /** Map a free-text Hebrew/English material description to a render look. */
-export function materialLook(material: string | undefined, style: SignStyle): MaterialLook {
+export function materialLook(
+  material: string | undefined,
+  style: SignStyle,
+): MaterialLook {
   const m = (material ?? "").toLowerCase();
   if (!m) return STYLE_DEFAULTS[style].material;
   if (/אלוקובונד|alucobond|דיבונד|dibond|acm/.test(m)) return "alucobond";
   if (/זכוכית|glass/.test(m)) return "glass";
   if (/פרספקס|אקריל|plexi|acrylic/.test(m)) return "acrylic";
-  if (/נירוסט|stainless|פליז|brass|נחושת|copper|metal|מתכת/.test(m)) return "metal";
+  if (/נירוסט|stainless|פליז|brass|נחושת|copper|metal|מתכת/.test(m))
+    return "metal";
   if (/אלומיניום|aluminium|aluminum|פח/.test(m)) return "aluminium";
   if (/ויניל|vinyl|מש|mesh|שמשונית|בד|פלקס|flex/.test(m)) return "vinyl";
   if (/pvc|פי\.?וי\.?סי|קאפה|kapa|פוליגל|forex|פורקס/.test(m)) return "pvc";
@@ -107,7 +227,9 @@ export function materialLook(material: string | undefined, style: SignStyle): Ma
 
 /* ───────────────────────────── style inference ───────────────────────────── */
 
-export function inferStyle(p: Pick<ProjectSpec, "style" | "journey" | "lighting" | "productName">): SignStyle {
+export function inferStyle(
+  p: Pick<ProjectSpec, "style" | "journey" | "lighting" | "productName">,
+): SignStyle {
   if (p.style) return p.style;
   const n = p.productName ?? "";
   if (/שמשוני|באנר|banner/.test(n)) return "banner";
@@ -116,7 +238,8 @@ export function inferStyle(p: Pick<ProjectSpec, "style" | "journey" | "lighting"
   if (/ארגז|lightbox/.test(n)) return "lightbox";
   if (/חניון|הכוונה|parking/.test(n)) return "parking-sign";
   if (/halo|הילה/i.test(n)) return "halo-letters";
-  if (/אותיות/.test(n)) return p.lighting === "none" ? "flat-letters" : "channel-letters";
+  if (/אותיות/.test(n))
+    return p.lighting === "none" ? "flat-letters" : "channel-letters";
   if (/אלוקובונד|פח|לוח/.test(n)) return "panel";
   switch (p.journey) {
     case "banner":
@@ -130,8 +253,12 @@ export function inferStyle(p: Pick<ProjectSpec, "style" | "journey" | "lighting"
   }
 }
 
-export function defaultText(p: Pick<ProjectSpec, "journey" | "arrow">, style: SignStyle): string {
-  if (style === "parking-sign" || p.journey === "parking") return p.arrow && p.arrow !== "none" ? "יציאה" : "חניה";
+export function defaultText(
+  p: Pick<ProjectSpec, "journey" | "arrow">,
+  style: SignStyle,
+): string {
+  if (style === "parking-sign" || p.journey === "parking")
+    return p.arrow && p.arrow !== "none" ? "יציאה" : "חניה";
   if (style === "banner" || p.journey === "banner") return "שם העסק";
   return "שם העסק";
 }
@@ -158,17 +285,40 @@ export interface SignLayout {
   face: Box;
 }
 
-const isLetters = (s: SignStyle) => s === "channel-letters" || s === "halo-letters" || s === "flat-letters" || s === "neon-flex";
+const isLetters = (s: SignStyle) =>
+  s === "channel-letters" ||
+  s === "halo-letters" ||
+  s === "flat-letters" ||
+  s === "neon-flex";
 export const isLetterStyle = isLetters;
 
 /** Pure layout of text / subtext / arrow / logo inside the sign envelope (cm, centred at 0,0). */
-export function layoutSign(sign: Pick<SignRender, "style" | "text" | "subtext" | "arrow" | "widthCm" | "heightCm" | "logoUrl">): SignLayout {
+export function layoutSign(
+  sign: Pick<
+    SignRender,
+    "style" | "text" | "subtext" | "arrow" | "widthCm" | "heightCm" | "logoUrl"
+  >,
+): SignLayout {
   const { style, widthCm: w, heightCm: h } = sign;
   const letters = isLetters(style);
-  const pad = letters ? 0 : style === "banner" ? Math.min(w, h) * 0.1 : Math.min(w, h) * (style === "parking-sign" ? 0.1 : 0.14);
+  const pad = letters
+    ? 0
+    : style === "banner"
+      ? Math.min(w, h) * 0.1
+      : Math.min(w, h) * (style === "parking-sign" ? 0.1 : 0.14);
   const frame = style === "lightbox" ? Math.min(6, h * 0.08) : 0;
-  const face: Box = { x: -w / 2 + frame, y: -h / 2 + frame, w: w - frame * 2, h: h - frame * 2 };
-  let inner: Box = { x: -w / 2 + pad + frame, y: -h / 2 + pad + frame, w: w - 2 * (pad + frame), h: h - 2 * (pad + frame) };
+  const face: Box = {
+    x: -w / 2 + frame,
+    y: -h / 2 + frame,
+    w: w - frame * 2,
+    h: h - frame * 2,
+  };
+  let inner: Box = {
+    x: -w / 2 + pad + frame,
+    y: -h / 2 + pad + frame,
+    w: w - 2 * (pad + frame),
+    h: h - 2 * (pad + frame),
+  };
 
   let arrow: SignLayout["arrow"];
   if (sign.arrow && sign.arrow !== "none") {
@@ -178,15 +328,31 @@ export function layoutSign(sign: Pick<SignRender, "style" | "text" | "subtext" |
       // arrow on top half (parking 1×1 m "יציאה ←" layout)
       const side = Math.min(inner.w * 0.7, inner.h * 0.5);
       arrow = { x: -side / 2, y: inner.y, w: side, h: side, dir: sign.arrow };
-      inner = { x: inner.x, y: inner.y + side + inner.h * 0.06, w: inner.w, h: inner.h - side - inner.h * 0.06 };
+      inner = {
+        x: inner.x,
+        y: inner.y + side + inner.h * 0.06,
+        w: inner.w,
+        h: inner.h - side - inner.h * 0.06,
+      };
     } else {
       const side = Math.min(inner.h, inner.w * 0.3);
       // arrow sits at the side it points to; vertical / start-side arrows sit at the start (right in RTL)
       const atLeft = sign.arrow === "left" || sign.arrow === "up-left";
       const ax = atLeft ? inner.x : inner.x + inner.w - side;
-      arrow = { x: ax, y: inner.y + (inner.h - side) / 2, w: side, h: side, dir: sign.arrow };
+      arrow = {
+        x: ax,
+        y: inner.y + (inner.h - side) / 2,
+        w: side,
+        h: side,
+        dir: sign.arrow,
+      };
       const gap = side * 0.25;
-      inner = { x: atLeft ? inner.x + side + gap : inner.x, y: inner.y, w: inner.w - side - gap, h: inner.h };
+      inner = {
+        x: atLeft ? inner.x + side + gap : inner.x,
+        y: inner.y,
+        w: inner.w - side - gap,
+        h: inner.h,
+      };
       void vertical;
     }
   }
@@ -195,7 +361,12 @@ export function layoutSign(sign: Pick<SignRender, "style" | "text" | "subtext" |
   if (sign.logoUrl) {
     const side = Math.min(inner.h, inner.w * 0.35);
     // logo at the start (right) side in RTL
-    logo = { x: inner.x + inner.w - side, y: inner.y + (inner.h - side) / 2, w: side, h: side };
+    logo = {
+      x: inner.x + inner.w - side,
+      y: inner.y + (inner.h - side) / 2,
+      w: side,
+      h: side,
+    };
     const gap = side * 0.18;
     inner = { x: inner.x, y: inner.y, w: inner.w - side - gap, h: inner.h };
   }
@@ -209,7 +380,11 @@ export function layoutSign(sign: Pick<SignRender, "style" | "text" | "subtext" |
     const subH = inner.h * 0.24;
     const s = fitText(sign.subtext!, inner.w, subH, 500);
     const subCy = inner.y + inner.h - subH / 2;
-    sub = { x: inner.x + inner.w / 2, y: subCy + s.baseline, size: Math.min(s.size, main.size * 0.5) };
+    sub = {
+      x: inner.x + inner.w / 2,
+      y: subCy + s.baseline,
+      size: Math.min(s.size, main.size * 0.5),
+    };
   }
   return {
     textX: inner.x + inner.w / 2,
@@ -225,8 +400,16 @@ export function layoutSign(sign: Pick<SignRender, "style" | "text" | "subtext" |
 
 /* ───────────────────────────── project → sign ───────────────────────────── */
 
-function firstImage(atts: Attachment[] | undefined, kinds: Attachment["kind"][]): Attachment | undefined {
-  return (atts ?? []).find((a) => kinds.includes(a.kind) && (!a.mime || a.mime.startsWith("image/")) && !!a.url);
+function firstImage(
+  atts: Attachment[] | undefined,
+  kinds: Attachment["kind"][],
+): Attachment | undefined {
+  return (atts ?? []).find(
+    (a) =>
+      kinds.includes(a.kind) &&
+      (!a.mime || a.mime.startsWith("image/")) &&
+      !!a.url,
+  );
 }
 
 export function signFromProject(p: ProjectSpec): SignRender {
@@ -252,17 +435,27 @@ export function signFromProject(p: ProjectSpec): SignRender {
   const accent = normalizeColor(p.colors?.accent) ?? d.accent;
   // letter styles have no background: if the spec gives one, treat it as the face colour when fg absent
   if (isLetters(style)) {
-    if (!fgIn && p.colors?.background) fg = normalizeColor(p.colors.background) ?? fg;
+    if (!fgIn && p.colors?.background)
+      fg = normalizeColor(p.colors.background) ?? fg;
     bg = "transparent";
   }
   if (style === "glass-spacers") bg = "glass";
 
   const material = materialLook(p.material, style);
   const lit = lighting !== "none";
-  const glow = style === "halo-letters" || lighting === "halo" ? kelvinTint(temperatureK) : style === "lightbox" ? emittedColor(bg === "transparent" ? "#ffffff" : bg, temperatureK) : emittedColor(fg, temperatureK);
+  const glow =
+    style === "halo-letters" || lighting === "halo"
+      ? kelvinTint(temperatureK)
+      : style === "lightbox"
+        ? emittedColor(bg === "transparent" ? "#ffffff" : bg, temperatureK)
+        : emittedColor(fg, temperatureK);
 
   const returnColor =
-    style === "channel-letters" ? (normalizeColor(p.colors?.accent) ?? "#1b1b1e") : style === "halo-letters" ? shade(fg, 0.35) : shade(fg, 0.28);
+    style === "channel-letters"
+      ? (normalizeColor(p.colors?.accent) ?? "#1b1b1e")
+      : style === "halo-letters"
+        ? shade(fg, 0.35)
+        : shade(fg, 0.28);
 
   const text = (p.text ?? "").trim() || defaultText(p, style);
   const logo = firstImage(p.attachments, ["logo"]);
@@ -288,10 +481,18 @@ export function signFromProject(p: ProjectSpec): SignRender {
     font: { sizeCm: 0, weight: 800, subSizeCm: 0, letterHeightCm: 0 },
     logoUrl: logo?.url,
     grommets: style === "banner" ? p.finishing?.grommets !== false : false,
-    reflective: style === "parking-sign" ? p.finishing?.reflective !== false : !!p.finishing?.reflective,
+    reflective:
+      style === "parking-sign"
+        ? p.finishing?.reflective !== false
+        : !!p.finishing?.reflective,
   };
   const L = layoutSign(sign);
-  sign.font = { sizeCm: L.textSize, weight: 800, subSizeCm: L.sub?.size ?? 0, letterHeightCm: +(L.textSize * 0.6).toFixed(1) };
+  sign.font = {
+    sizeCm: L.textSize,
+    weight: 800,
+    subSizeCm: L.sub?.size ?? 0,
+    letterHeightCm: +(L.textSize * 0.6).toFixed(1),
+  };
   return sign;
 }
 
@@ -307,8 +508,10 @@ export const DEFAULT_ASPECT = 16 / 10;
 
 export function sceneKindFor(p: ProjectSpec, sign: SignRender): SceneKind {
   if (photoAttachment(p)) return "photo";
-  if (sign.style === "banner") return sign.heightCm > 210 || sign.widthCm > 900 ? "facade" : "fence";
-  if (sign.style === "parking-sign" || p.journey === "parking") return p.environment === "outdoor" ? "parking-outdoor" : "parking-indoor";
+  if (sign.style === "banner")
+    return sign.heightCm > 210 || sign.widthCm > 900 ? "facade" : "fence";
+  if (sign.style === "parking-sign" || p.journey === "parking")
+    return p.environment === "outdoor" ? "parking-outdoor" : "parking-indoor";
   switch (p.journey) {
     case "store-sign":
       return "storefront";
@@ -324,7 +527,10 @@ export function photoAttachment(p: ProjectSpec): Attachment | undefined {
 }
 
 /** Where the sign hangs in each built-in scene (world cm; y=0 is the ground, negative = up). */
-export function mountPoint(kind: SceneKind, sign: Pick<SignRender, "widthCm" | "heightCm">): { x: number; y: number } {
+export function mountPoint(
+  kind: SceneKind,
+  sign: Pick<SignRender, "widthCm" | "heightCm">,
+): { x: number; y: number } {
   const h = sign.heightCm;
   switch (kind) {
     case "storefront":
@@ -354,7 +560,14 @@ const MIN_VIEW_W: Record<Exclude<SceneKind, "photo">, number> = {
 };
 
 /** Frame the camera so the whole sign + a human-scale reference + the ground are visible. */
-export function frameCamera(kind: Exclude<SceneKind, "photo">, signX: number, signY: number, w: number, h: number, aspect = DEFAULT_ASPECT): SceneCamera {
+export function frameCamera(
+  kind: Exclude<SceneKind, "photo">,
+  signX: number,
+  signY: number,
+  w: number,
+  h: number,
+  aspect = DEFAULT_ASPECT,
+): SceneCamera {
   let W = Math.max(MIN_VIEW_W[kind], w * 1.75);
   let H = W / aspect;
   const groundPad = kind === "storefront" || kind === "facade" ? 70 : 55;
@@ -378,7 +591,10 @@ export interface SceneOptions {
   aspect?: number;
 }
 
-export function defaultPlacement(sign: Pick<SignRender, "widthCm" | "heightCm">, photo: { width: number; height: number }): SignPlacement {
+export function defaultPlacement(
+  sign: Pick<SignRender, "widthCm" | "heightCm">,
+  photo: { width: number; height: number },
+): SignPlacement {
   let w = 0.5;
   const signAspect = sign.widthCm / sign.heightCm;
   // keep the sign at most ~35% of the photo height
@@ -388,21 +604,33 @@ export function defaultPlacement(sign: Pick<SignRender, "widthCm" | "heightCm">,
 }
 
 /** The heart of the engine: ProjectSpec → render config. Pure & deterministic. */
-export function projectToScene(p: ProjectSpec, opts: SceneOptions = {}): SceneSpec {
+export function projectToScene(
+  p: ProjectSpec,
+  opts: SceneOptions = {},
+): SceneSpec {
   const sign = signFromProject(p);
   const kind = sceneKindFor(p, sign);
   const notes: string[] = [];
-  if (sign.assumedDims) notes.push(`מידות משוערות (${sign.widthCm} × ${sign.heightCm} ס״מ) — עדכנו מידות לקבלת קנה מידה מדויק`);
+  if (sign.assumedDims)
+    notes.push(
+      `מידות משוערות (${sign.widthCm} × ${sign.heightCm} ס״מ) — עדכנו מידות לקבלת קנה מידה מדויק`,
+    );
   if (!p.style) notes.push(`סגנון לדוגמה: ${STYLE_DEFAULTS[sign.style].label}`);
-  if (p.lighting && p.lighting !== sign.lighting) notes.push(`${LIGHTING_LABELS[p.lighting]} אינה אפשרית ל${STYLE_DEFAULTS[sign.style].label} — מוצג: ${LIGHTING_LABELS[sign.lighting]}`);
+  if (p.lighting && p.lighting !== sign.lighting)
+    notes.push(
+      `${LIGHTING_LABELS[p.lighting]} אינה אפשרית ל${STYLE_DEFAULTS[sign.style].label} — מוצג: ${LIGHTING_LABELS[sign.lighting]}`,
+    );
 
   if (kind === "photo") {
     const att = photoAttachment(p)!;
     const width = opts.photoSize?.width ?? att.width ?? 1600;
     const height = opts.photoSize?.height ?? att.height ?? 1000;
-    const placement = opts.placement ?? defaultPlacement(sign, { width, height });
+    const placement =
+      opts.placement ?? defaultPlacement(sign, { width, height });
     const pxPerCmPhoto = (placement.w * width) / sign.widthCm;
-    notes.push("קנה המידה על התמונה נקבע ידנית — גררו ושנו גודל כדי להתאים לחזית");
+    notes.push(
+      "קנה המידה על התמונה נקבע ידנית — גררו ושנו גודל כדי להתאים לחזית",
+    );
     return {
       kind,
       journey: p.journey,
@@ -422,7 +650,14 @@ export function projectToScene(p: ProjectSpec, opts: SceneOptions = {}): SceneSp
 
   const aspect = opts.aspect ?? DEFAULT_ASPECT;
   const m = mountPoint(kind, sign);
-  const camera = frameCamera(kind, m.x, m.y, sign.widthCm, sign.heightCm, aspect);
+  const camera = frameCamera(
+    kind,
+    m.x,
+    m.y,
+    sign.widthCm,
+    sign.heightCm,
+    aspect,
+  );
   const reference: SceneSpec["reference"] =
     kind === "storefront"
       ? { kind: "door", label: "דלת 220 ס״מ", heightCm: 220 }
@@ -440,7 +675,9 @@ export function projectToScene(p: ProjectSpec, opts: SceneOptions = {}): SceneSp
     pxPerCm: round(OUTPUT_WIDTH / camera.width),
     reference,
     figures: placeFigures(kind, m.x, m.y, sign.widthCm, sign.heightCm, camera),
-    environment: p.environment ?? (kind === "lobby" || kind === "parking-indoor" ? "indoor" : "outdoor"),
+    environment:
+      p.environment ??
+      (kind === "lobby" || kind === "parking-indoor" ? "indoor" : "outdoor"),
     notes,
   };
 }
@@ -452,7 +689,14 @@ const FIGURE_H = { person: 175, car: 150 } as const;
  * Put human-scale references in free space: never in front of the sign (would hide it),
  * always standing on the ground, inside the frame when possible.
  */
-export function placeFigures(kind: Exclude<SceneKind, "photo">, sx: number, sy: number, w: number, h: number, cam: SceneCamera) {
+export function placeFigures(
+  kind: Exclude<SceneKind, "photo">,
+  sx: number,
+  sy: number,
+  w: number,
+  h: number,
+  cam: SceneCamera,
+) {
   const figs: SceneSpec["figures"] = [];
   const left = cam.x;
   const right = cam.x + cam.width;
@@ -462,7 +706,10 @@ export function placeFigures(kind: Exclude<SceneKind, "photo">, sx: number, sy: 
   const fits = (kindF: "person" | "car", x: number, partial = 0) => {
     const half = FIGURE_W[kindF] / 2;
     const inFrame = x - half >= left - partial && x + half <= right + partial;
-    const clearsSign = signBottom > FIGURE_H[kindF] + 5 || x + half < signL - 10 || x - half > signR + 10;
+    const clearsSign =
+      signBottom > FIGURE_H[kindF] + 5 ||
+      x + half < signL - 10 ||
+      x - half > signR + 10;
     return inFrame && clearsSign;
   };
   const wantsCar = kind === "parking-indoor" || kind === "parking-outdoor";
@@ -472,16 +719,35 @@ export function placeFigures(kind: Exclude<SceneKind, "photo">, sx: number, sy: 
     const x = xs.find((c) => fits("car", c, 300));
     if (x !== undefined) figs.push({ kind: "car", x, flip: x < sx });
   }
-  const personXs = kind === "storefront" ? [left + cam.width * 0.12, signL - 60, right - cam.width * 0.12] : [signL - 70, signR + 70, left + 60, right - 60];
-  const px = personXs.find((c) => fits("person", c) && !figs.some((f) => Math.abs(f.x - c) < FIGURE_W[f.kind] / 2 + 40));
-  if (px !== undefined) figs.push({ kind: "person", x: Math.round(px), flip: px > sx });
+  const deskHalf =
+    kind === "lobby" ? Math.min(420, Math.max(240, w * 0.9)) / 2 : 0;
+  const personXs =
+    kind === "storefront"
+      ? [left + cam.width * 0.12, signL - 60, right - cam.width * 0.12]
+      : kind === "lobby"
+        ? [sx - deskHalf - 70, sx + deskHalf + 70, left + 60]
+        : [signL - 110, signR + 110, left + 60, right - 60];
+  const px = personXs.find(
+    (c) =>
+      fits("person", c) &&
+      !figs.some((f) => Math.abs(f.x - c) < FIGURE_W[f.kind] / 2 + 40),
+  );
+  if (px !== undefined)
+    figs.push({ kind: "person", x: Math.round(px), flip: px > sx });
   return figs;
 }
 
 /** Scale the sign envelope by a factor, keeping proportions (size ± quick edit). */
-export function scaleDims(widthCm: number, heightCm: number, factor: number): { widthCm: number; heightCm: number } {
+export function scaleDims(
+  widthCm: number,
+  heightCm: number,
+  factor: number,
+): { widthCm: number; heightCm: number } {
   const f = Math.max(0.1, factor);
   const w = Math.round(widthCm * f);
   const h = Math.round(heightCm * f);
-  return { widthCm: Math.min(5000, Math.max(5, w)), heightCm: Math.min(5000, Math.max(5, h)) };
+  return {
+    widthCm: Math.min(5000, Math.max(5, w)),
+    heightCm: Math.min(5000, Math.max(5, h)),
+  };
 }

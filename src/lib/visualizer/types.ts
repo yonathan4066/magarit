@@ -1,9 +1,29 @@
-import type { Arrow, Journey, LightingMode, SignStyle } from "@/lib/agent/types";
+import type {
+  Arrow,
+  Journey,
+  LightingMode,
+  SignStyle,
+} from "@/lib/agent/types";
 
 /** Built-in illustrated backdrops (original line-art, never photos) + customer photo. */
-export type SceneKind = "storefront" | "fence" | "facade" | "parking-indoor" | "parking-outdoor" | "lobby" | "photo";
+export type SceneKind =
+  | "storefront"
+  | "fence"
+  | "facade"
+  | "parking-indoor"
+  | "parking-outdoor"
+  | "lobby"
+  | "photo";
 
-export type MaterialLook = "aluminium" | "alucobond" | "acrylic" | "vinyl" | "glass" | "metal" | "pvc" | "wood";
+export type MaterialLook =
+  | "aluminium"
+  | "alucobond"
+  | "acrylic"
+  | "vinyl"
+  | "glass"
+  | "metal"
+  | "pvc"
+  | "wood";
 
 export type ColorTemperature = 3000 | 4000 | 6500;
 
@@ -37,7 +57,12 @@ export interface SignRender {
   /** distance from wall (standoffs / halo gap) in cm */
   standoffCm: number;
   /** font size in cm and baseline offsets, fitted to the envelope */
-  font: { sizeCm: number; weight: number; subSizeCm: number; letterHeightCm: number };
+  font: {
+    sizeCm: number;
+    weight: number;
+    subSizeCm: number;
+    letterHeightCm: number;
+  };
   /** customer logo (same-origin url / blob / data url) */
   logoUrl?: string;
   /** banner-only finishing */
@@ -72,7 +97,11 @@ export interface SceneSpec {
   /** how many output px one cm occupies at the reference export width (1600px) */
   pxPerCm: number;
   /** honest scale reference drawn in the scene */
-  reference: { kind: "door" | "person" | "car" | "none"; label: string; heightCm: number };
+  reference: {
+    kind: "door" | "person" | "car" | "none";
+    label: string;
+    heightCm: number;
+  };
   /** human-scale figures placed in free space next to the sign (world cm x of the figure's centre) */
   figures: SceneFigure[];
   photo?: ScenePhoto;

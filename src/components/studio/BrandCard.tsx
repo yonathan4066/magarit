@@ -14,16 +14,19 @@ export async function scanBrand(url: string): Promise<BrandScan> {
       signal: ac.signal,
     });
     clearTimeout(t);
-    const b = (await res.json().catch(() => null)) as Partial<BrandScan> & { ok?: boolean } | null;
-    if (!res.ok || !b?.ok) return { url, ok: false };
+    type Raw = { ok?: boolean; brand?: { title?: string; siteName?: string; description?: string; themeColor?: string; colors?: ({ hex: string } | string)[] } };
+    const b = (await res.json().catch(() => null)) as Raw | null;
+    if (!res.ok || !b?.ok || !b.brand) return { url, ok: false };
+    const br = b.brand;
+    const hex = (c: { hex: string } | string) => (typeof c === "string" ? c : c?.hex);
     return {
       url,
       ok: true,
-      title: b.title,
-      description: b.description,
-      themeColor: b.themeColor,
-      colors: (b.colors ?? []).filter((c) => /^#[0-9a-f]{3,8}$/i.test(c)).slice(0, 6),
-      logo: b.logo && b.logo.startsWith("/") ? b.logo : undefined,
+      title: br.siteName || br.title,
+      description: br.description,
+      themeColor: br.themeColor && /^#[0-9a-f]{3,8}$/i.test(br.themeColor) ? br.themeColor : undefined,
+      // logos are on the customer's domain — CSP blocks external images, so only colours are shown
+      colors: (br.colors ?? []).map(hex).filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{3,8}$/i.test(c)).slice(0, 6),
     };
   } catch {
     return { url, ok: false };

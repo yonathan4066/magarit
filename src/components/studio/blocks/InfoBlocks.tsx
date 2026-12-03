@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { handoffLinks } from "../contact";
 import { SpecSheet } from "../SpecSheet";
-import { QuoteSlot } from "../QuoteSlot";
+import { QuoteSlot, deliveryMessage } from "../QuoteSlot";
+import type { LeadDelivery } from "@/components/forms/LeadForm";
 import type { BlockCtx, BlockOf } from "./types";
 import { GhostButton, PrimaryButton } from "./ui";
 
@@ -147,29 +148,44 @@ export function SummaryBlock({ ctx }: { block: BlockOf<"summary">; ctx: BlockCtx
 /* ───────── quote form ───────── */
 
 export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: BlockCtx }) {
+  const [delivery, setDelivery] = useState<LeadDelivery | null>(null);
   useEffect(() => {
     track("quote_form_viewed", { journey: ctx.project.journey });
   }, [ctx.project.journey]);
-  if (ctx.project.stage === "quote-requested" && ctx.answered)
+  // survives reloads: the answered label records whether it was really emailed or demo-stored
+  const done: LeadDelivery | null = delivery ?? (ctx.answered ? (ctx.answered.includes(DEMO_MARK) ? "mocked" : "sent") : null);
+  if (done)
     return (
-      <p className="flex items-center gap-2 rounded-md border border-iron/60 bg-graphite px-4 py-3 text-sm text-mist">
-        <CheckCircle2 className="size-4 text-amber" aria-hidden />
-        בקשת הצעת המחיר נשלחה.
+      <p role="status" className="flex items-start gap-2 rounded-md border border-iron/60 bg-graphite px-4 py-3 text-sm leading-relaxed text-mist">
+        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden />
+        {deliveryMessage(done)}
       </p>
     );
   return (
-    <div className="rounded-md bg-chalk p-4 text-ink sm:p-5" data-theme="day">
-      {block.note && <p className="mb-3 text-[0.8125rem] leading-relaxed text-iron">{block.note}</p>}
+    <div className="rounded-md border border-iron/60 bg-graphite p-4 sm:p-5">
       <QuoteSlot
         project={ctx.project}
+        transcript={ctx.transcript}
+        compact
+        tone="night"
+        title={block.title}
+        intro={block.note}
         onSubmitted={(r) => {
-          if (r.delivery === "failed") return;
-          ctx.act({ blockId: block.id, type: "submit", patch: { stage: "quote-requested" }, label: "שלחתי בקשה להצעת מחיר" });
+          setDelivery(r.delivery);
+          track("quote_requested", { delivery: r.delivery });
+          ctx.act({
+            blockId: block.id,
+            type: "submit",
+            patch: { stage: "quote-requested" },
+            label: r.delivery === "sent" ? "שלחתי בקשה להצעת מחיר" : `שלחתי בקשה להצעת מחיר ${DEMO_MARK}`,
+          });
         }}
       />
     </div>
   );
 }
+
+const DEMO_MARK = "(מצב הדגמה)";
 
 /* ───────── human handoff ───────── */
 

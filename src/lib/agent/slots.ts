@@ -46,7 +46,7 @@ const isLit = (p: ProjectSpec) => !!p.lighting && p.lighting !== "none";
 export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
   photo: { key: "photo", label: "תמונת חזית / מיקום", filled: (p) => hasAtt(p, "storefront-photo", "site-photo") },
   style: { key: "style", label: "סוג השלט", filled: (p) => !!p.style },
-  text: { key: "text", label: "כיתוב / לוגו", filled: (p) => !!p.text || hasAtt(p, "logo", "design-file") },
+  text: { key: "text", label: "כיתוב / לוגו", filled: (p) => !!p.text || (p.journey !== "banner" && hasAtt(p, "logo", "design-file")) },
   arrow: { key: "arrow", label: "כיוון החץ", filled: (p) => p.arrow !== undefined },
   dims: { key: "dims", label: "מידות", filled: (p) => !!(p.widthCm && p.heightCm) },
   quantity: { key: "quantity", label: "כמות", filled: (p) => !!p.quantity },
@@ -116,7 +116,7 @@ export function slotsFor(p: ProjectSpec, product: Product | undefined, segment?:
   if (/מידות|מידה|רוחב|גובה|אורך/.test(q) || product.orderRoute !== "measure") list.push(slot("dims"));
   if (/כמות/.test(q) || product.orderRoute === "online") list.push(slot("quantity"));
   if (/פנים או חוץ/.test(q) && product.environment === "both") list.push(slot("environment"));
-  if (/גוון אור|צבעי התאורה/.test(q) || product.lighting === "lit") list.push(slot("lighting", false));
+  if (/גוון אור|צבעי התאורה|תאורה/.test(q) && product.categoryId !== 11) list.push(slot("lighting", false));
   if (/קובץ|עיצוב/.test(q) && !/סניפים/.test(q)) list.push(slot("designFile"));
   if (p.design?.hasPrintReadyFile) list.push(slot("designUpload", false));
   if (/ספר מותג/.test(q)) list.push(slot("brandBook", false));

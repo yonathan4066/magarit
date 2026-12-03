@@ -28,12 +28,17 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
   const [reopen, setReopen] = useState(false);
   const answerable = ANSWERABLE.has(block.type);
 
-  if (block.type === "notice") return <NoticeBlock block={block} />;
+  if (block.type === "notice")
+    return (
+      <div data-block-type="notice" data-block-id={block.id} data-answered="false">
+        <NoticeBlock block={block} />
+      </div>
+    );
 
   // read-only: answered (or superseded) — show the decision, allow changing it
   if (answerable && !reopen && (ctx.answered || !ctx.latest)) {
     return (
-      <motion.div layout="position" className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-iron/50 px-3.5 py-2">
+      <motion.div layout="position" data-block-type={block.type} data-block-id={block.id} data-answered={ctx.answered ? "true" : "false"} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-iron/50 px-3.5 py-2">
         <span className="text-[0.8125rem] text-steel">{"title" in block ? block.title : ""}</span>
         {ctx.answered ? (
           <span className="inline-flex items-center gap-1.5 text-sm text-chalk">
@@ -111,6 +116,9 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       aria-label={title ?? undefined}
+      data-block-type={block.type}
+      data-block-id={block.id}
+      data-answered={ctx.answered ? "true" : "false"}
       className={cn("grid gap-3")}
     >
       {title && <h3 className="text-[0.9375rem] font-medium text-chalk">{title}</h3>}

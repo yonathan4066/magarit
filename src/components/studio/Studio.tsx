@@ -15,7 +15,7 @@ import { StudioHeader } from "./StudioHeader";
 import { HumanStrip, PricingStatus, StageStepper, VisualPanel, Workspace } from "./Workspace";
 import { SpecSheet } from "./SpecSheet";
 import { scanBrand } from "./BrandCard";
-import { JOURNEY_LABEL, STYLE_LABEL, dims } from "./labels";
+import { JOURNEY_LABEL, STYLE_LABEL } from "./labels";
 import type { BlockCtx } from "./blocks/types";
 import {
   PREV_KEY,
@@ -171,13 +171,14 @@ export function Studio({
       latest,
       busy: pending,
       project: project!,
+      transcript: session?.messages ?? [],
       isMobile,
       saved: session?.saved,
       act: (a: UserAction, extra?: { attachments?: Attachment[] }) => send({ action: a, attachments: extra?.attachments, answerOf: messageId }),
       showVisual,
       save,
     }),
-    [pending, project, isMobile, session?.saved, send, showVisual, save],
+    [pending, project, isMobile, session?.saved, session?.messages, send, showVisual, save],
   );
 
   const onSend = useCallback(
@@ -311,11 +312,6 @@ export function Studio({
                   <div id="studio-visual">
                     <VisualPanel project={project} onPatchLocal={patchLocal} variant="full" />
                   </div>
-                  {dims(project) && (
-                    <span className="dim-line dim-tick text-aluminium">
-                      <span className="num">{dims(project)}</span>
-                    </span>
-                  )}
                   <button type="button" onClick={() => setTab("chat")} className="self-start text-sm text-amber underline decoration-amber/30 underline-offset-4">
                     חזרה לשיחה כדי לשנות
                   </button>
@@ -358,6 +354,7 @@ export function Studio({
                       key={id}
                       type="button"
                       aria-pressed={tab === id}
+                      data-testid={`tab-${id}`}
                       onClick={() => {
                         setTab(id);
                         if (id === "visual") {

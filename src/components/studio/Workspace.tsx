@@ -5,7 +5,7 @@ import { ArrowUpLeft, MessageCircle, Phone, ShieldCheck, UserRound } from "lucid
 import type { ProjectSpec, UserAction } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { handoffLinks } from "./contact";
-import { JOURNEY_LABEL, STAGES, STYLE_LABEL, dims, stageIndex } from "./labels";
+import { JOURNEY_LABEL, STAGES, STYLE_LABEL, stageIndex } from "./labels";
 import { SpecSheet } from "./SpecSheet";
 import type { SavedInfo } from "./useStudioSession";
 import { VisualizerSlot } from "./VisualizerSlot";
@@ -218,11 +218,6 @@ export function Workspace({
             <p className="text-[0.8125rem] text-steel">הדמיה רעיונית</p>
             <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-chalk">{title}</h2>
           </div>
-          {dims(project) && (
-            <span className="dim-line dim-tick w-40 text-aluminium">
-              <span className="num">{dims(project)}</span>
-            </span>
-          )}
         </div>
         <VisualPanel project={project} onPatchLocal={onPatchLocal} />
       </section>

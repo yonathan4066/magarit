@@ -43,11 +43,14 @@ export const ACCEPT_FILES =
   "image/jpeg,image/png,image/webp,image/heic,image/heif,image/svg+xml,application/pdf,application/postscript,application/illustrator,.ai,.eps,.svg,.pdf,.heic";
 export const MAX_FILE_MB = 15;
 
-export function guessKind(file: File, fallback: AttachmentKind = "other"): AttachmentKind {
+export function guessKind(file: File, fallback?: AttachmentKind): AttachmentKind {
   const n = file.name.toLowerCase();
   if (file.type.startsWith("audio/")) return "voice-note";
-  if (/\.(ai|eps|svg|pdf)$/.test(n) || file.type === "application/pdf" || file.type.includes("postscript")) return "design-file";
-  return fallback;
+  if (/\.(ai|eps|svg|pdf)$/.test(n) || file.type === "application/pdf" || file.type.includes("postscript") || file.type === "image/svg+xml") return "design-file";
+  if (fallback) return fallback;
+  // camera-style photos (JPEG/HEIC/WEBP) from the composer are almost always the storefront / site
+  if (/^image\/(jpe?g|heic|heif|webp)$/.test(file.type) || /\.(jpe?g|heic|heif|webp)$/.test(n)) return "storefront-photo";
+  return "other";
 }
 
 export type UploadResult = { ok: true; attachment: Attachment } | { ok: false; error: string };

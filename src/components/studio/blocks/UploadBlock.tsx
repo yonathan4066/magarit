@@ -111,7 +111,7 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
         </div>
       )}
 
-      <input ref={fileRef} id={`${id}-f`} type="file" multiple accept={isPhotoKind ? "image/*" : ACCEPT_FILES} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <input ref={fileRef} data-testid="upload-input" id={`${id}-f`} type="file" multiple accept={isPhotoKind ? "image/*" : ACCEPT_FILES} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
 
       <div

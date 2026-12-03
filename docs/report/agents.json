@@ -1,3 +1,23 @@
 [
-  {"name": "G — אסטרטגיה, מחקר ועמודים משפטיים", "model": "Sonnet 5.5 · effort medium", "scope": "מסמכי אסטרטגיה (9), מודיעין תחרותי, Measurement Plan, עמודי נגישות/פרטיות/תנאים/שקיפות AI", "output": "docs/strategy/01–09, src/app/(site)/{accessibility,privacy,terms,ai-transparency}, src/components/legal · 27 פעולות · ~9 דק׳", "integrated": true}
+ {
+  "name": "G — אסטרטגיה, מחקר ועמודים משפטיים",
+  "model": "Sonnet 5.5 · effort medium",
+  "scope": "מסמכי אסטרטגיה (9), מודיעין תחרותי, Measurement Plan, עמודי נגישות/פרטיות/תנאים/שקיפות AI",
+  "output": "docs/strategy/01–09, src/app/(site)/{accessibility,privacy,terms,ai-transparency}, src/components/legal · 27 פעולות · ~9 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "C — מנוע הדמיה",
+  "model": "Opus 5.5 · effort high",
+  "scope": "SignArt, SignVisualizer (קנה מידה אמיתי, תמונת לקוח, יום/לילה, לפני/אחרי, 3 חלופות, ייצוא PNG), עמוד /visualizer",
+  "output": "src/components/visualizer/**, src/lib/visualizer/**, src/app/(site)/visualizer · 23 בדיקות יחידה · 99 פעולות · ~24 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "D — דף הבית ומותג",
+  "model": "Opus 5.5 · effort high",
+  "scope": "Hero קולנועי, Daybreak, לקוחות, פריסה ארצית, IdeaToSpec, גלריה, חומרים ואור, תהליך, אנשים, FAQ, CTA, Header/Footer/תפריט נייד",
+  "output": "src/app/page.tsx, src/components/home/**, src/components/site/** · axe 0 · 92 פעולות · ~24 דק׳",
+  "integrated": true
+ }
 ]

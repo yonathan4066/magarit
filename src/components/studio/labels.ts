@@ -75,9 +75,14 @@ export const KIND_LABEL: Record<AttachmentKind, string> = {
   other: "קובץ",
 };
 
+/** "300 × 80 ס״מ" for plain text: the numeric part is LTR-isolated (U+2066…U+2069) so width always reads first. */
 export function dims(p: Pick<ProjectSpec, "widthCm" | "heightCm">): string | undefined {
   if (!p.widthCm || !p.heightCm) return undefined;
-  return `${p.widthCm} × ${p.heightCm} ס״מ`;
+  return `${isoLtr(`${p.widthCm} × ${p.heightCm}`)} ס״מ`;
+}
+
+export function isoLtr(s: string): string {
+  return `\u2066${s}\u2069`;
 }
 
 export function installLabel(p: ProjectSpec): string | undefined {

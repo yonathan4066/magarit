@@ -45,7 +45,7 @@ export function People() {
               </p>
             </div>
           </div>
-          <figcaption className="mt-4 text-center text-xs text-steel">המחשה: לוחית אלומיניום מוברש על ספייסרים</figcaption>
+          <figcaption className="mt-4 text-center text-xs text-[#6b6e75]">המחשה: לוחית אלומיניום מוברש על ספייסרים</figcaption>
         </figure>
       </div>
     </section>

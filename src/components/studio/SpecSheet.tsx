@@ -10,6 +10,7 @@ import {
   ARROW_LABEL,
   designLabel,
   dims,
+  isoLtr,
   finishingLabel,
   installLabel,
   KIND_LABEL,
@@ -37,7 +38,7 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", className 
   const rows: { key: FieldKey | null; label: string; value?: React.ReactNode; editable?: boolean }[] = [
     { key: "style", label: "סוג השלט", value: p.style ? STYLE_LABEL[p.style] : undefined, editable: true },
     { key: null, label: "מוצר", value: p.productName },
-    { key: "dims", label: "מידות", value: dims(p) ? <span className="num">{dims(p)}</span> : undefined, editable: true },
+    { key: "dims", label: "מידות", value: dims(p) ? <span>{dims(p)}</span> : undefined, editable: true },
     { key: "quantity", label: "כמות", value: p.quantity ? <span className="num">{p.quantity}</span> : undefined, editable: true },
     { key: "material", label: "חומר", value: p.material, editable: true },
     {
@@ -283,7 +284,7 @@ function Editor({
               <input className={cn(input, "num text-center")} dir="ltr" inputMode="decimal" value={h} onChange={(e) => setH(e.target.value.replace(/[^\d.]/g, ""))} />
             </label>
           </div>
-          {actions(() => onSubmit({ widthCm: wn, heightCm: hn }, `שיניתי מידות ל-${wn} × ${hn} ס״מ`), ok)}
+          {actions(() => onSubmit({ widthCm: wn, heightCm: hn }, `שיניתי מידות ל-${isoLtr(`${wn} × ${hn}`)} ס״מ`), ok)}
         </div>
       );
     }

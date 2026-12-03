@@ -33,6 +33,6 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: true,
         timeout: 120_000,
-        env: { DATA_DIR: ".data-e2e", NODE_ENV: "production", ADMIN_PASSWORD: "e2e-admin-pass" },
+        env: { DATA_DIR: ".data-e2e", NODE_ENV: "production", ADMIN_PASSWORD: "e2e-admin-pass", RATE_LIMIT_SCALE: "50" },
       },
 });

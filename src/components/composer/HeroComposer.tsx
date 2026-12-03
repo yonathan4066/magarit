@@ -119,7 +119,7 @@ export function HeroComposer({ className, autoFocus = false, tone = "night" }: P
 
   return (
     <div className={cn("w-full", className)} data-tone={tone}>
-      <ViewTransition name="composer">
+      <ViewTransition name="composer" update="none" enter="none" exit="none">
         <form
           onSubmit={(e) => {
             e.preventDefault();

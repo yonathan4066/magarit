@@ -55,14 +55,14 @@ export function Process() {
               <span aria-hidden className="absolute -start-[5px] top-1 md:hidden">
                 <Dot m={st.m} />
               </span>
-              <p className="flex items-center gap-3 text-sm text-steel">
+              <p className="flex items-center gap-3 text-sm text-[#6b6e75]">
                 <span className="num">{String(i + 1).padStart(2, "0")}</span>
                 <span className="max-md:hidden">
                   <Dot m={st.m} />
                 </span>
-                <span className={st.m === "soon" ? "text-steel" : st.m === "digital" ? "text-amber-deep" : "text-iron"}>{legend[st.m]}</span>
+                <span className={st.m === "soon" ? "text-[#6b6e75]" : st.m === "digital" ? "text-amber-deep" : "text-iron"}>{legend[st.m]}</span>
               </p>
-              <h3 className={`mt-3 text-[1.35rem] font-[780] tracking-[-0.02em] ${st.m === "soon" ? "text-steel" : ""}`}>{st.t}</h3>
+              <h3 className={`mt-3 text-[1.35rem] font-[780] tracking-[-0.02em] ${st.m === "soon" ? "text-[#6b6e75]" : ""}`}>{st.t}</h3>
               <p className="mt-2 text-[0.95rem] leading-relaxed text-iron">{st.d}</p>
             </li>
           ))}

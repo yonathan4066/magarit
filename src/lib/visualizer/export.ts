@@ -4,7 +4,10 @@
  * serialise → <img> → <canvas> → PNG data URL. No network beyond same-origin assets.
  */
 
-const FONT_URLS = ["/fonts/heebo-hebrew-wght-normal.woff2", "/fonts/heebo-latin-wght-normal.woff2"];
+const FONT_URLS = [
+  "/fonts/heebo-hebrew-wght-normal.woff2",
+  "/fonts/heebo-latin-wght-normal.woff2",
+];
 let fontCss: Promise<string> | null = null;
 
 function blobToDataUrl(b: Blob): Promise<string> {
@@ -25,10 +28,15 @@ async function toDataUrl(url: string): Promise<string> {
 
 function loadFontCss(): Promise<string> {
   if (!fontCss) {
-    fontCss = Promise.all(FONT_URLS.map((u) => toDataUrl(u).catch(() => ""))).then((urls) =>
+    fontCss = Promise.all(
+      FONT_URLS.map((u) => toDataUrl(u).catch(() => "")),
+    ).then((urls) =>
       urls
         .filter(Boolean)
-        .map((u) => `@font-face{font-family:"Heebo";src:url(${u.replace(/^data:[^;]*;/, "data:font/woff2;")}) format("woff2");font-weight:100 900;font-style:normal;}`)
+        .map(
+          (u) =>
+            `@font-face{font-family:"Heebo";src:url(${u.replace(/^data:[^;]*;/, "data:font/woff2;")}) format("woff2");font-weight:100 900;font-style:normal;}`,
+        )
         .join(""),
     );
   }
@@ -42,7 +50,10 @@ export interface ExportOptions {
   background?: string;
 }
 
-export async function exportSvgToPng(svg: SVGSVGElement, opts: ExportOptions = {}): Promise<string> {
+export async function exportSvgToPng(
+  svg: SVGSVGElement,
+  opts: ExportOptions = {},
+): Promise<string> {
   const width = opts.width ?? 1600;
   const vb = svg.viewBox.baseVal;
   const height = Math.round((width * vb.height) / vb.width);
@@ -79,7 +90,7 @@ export async function exportSvgToPng(svg: SVGSVGElement, opts: ExportOptions = {
     const fs = vb.width * 0.014;
     const g = document.createElementNS(NS, "g");
     const pad = fs * 0.7;
-    const textW = fs * 0.52 * opts.stamp.length;
+    const textW = fs * 0.47 * opts.stamp.length;
     const rect = document.createElementNS(NS, "rect");
     rect.setAttribute("x", String(vb.x + vb.width - textW - pad * 3));
     rect.setAttribute("y", String(vb.y + vb.height - fs * 2.6));
@@ -108,6 +119,9 @@ export async function exportSvgToPng(svg: SVGSVGElement, opts: ExportOptions = {
   img.decoding = "async";
   img.src = src;
   await img.decode();
+  // Embedded web fonts inside an SVG image load asynchronously: give the image a moment
+  // to re-layout with Heebo before rasterising (otherwise text can be invisible).
+  await new Promise((r) => setTimeout(r, 350));
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;

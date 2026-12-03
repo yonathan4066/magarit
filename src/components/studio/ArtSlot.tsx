@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** Sign illustrations for choice cards: Agent C's SignArt for sign styles, quiet line icons for the rest. */
 export function ArtSlot({ visual, lit = true, className, text }: { visual: NonNullable<ChoiceOption["visual"]>; lit?: boolean; className?: string; text?: string }) {
-  const icon = "size-7 text-aluminium";
+  const icon = "size-6 text-aluminium";
   const Icon = { material: Layers, color: Palette, install: Hammer, upload: Upload, unknown: HelpCircle }[visual as string] as
     | typeof Layers
     | undefined;
