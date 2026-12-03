@@ -8,10 +8,18 @@ const out = path.resolve(process.argv[3] || "docs/screenshots/final");
 const pages = process.argv.slice(4).length ? process.argv.slice(4) : ["/", "/studio", "/visualizer", "/signage", "/signage/illuminated-lightboxes", "/signage/p/standard-parking-sign", "/projects", "/about", "/guides", "/faq", "/contact", "/accessibility"];
 const widths = [390, 768, 1024, 1440, 1920];
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" });
 const consoleErrors = [];
 for (const w of widths) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w <= 390 ? 844 : w <= 768 ? 1024 : w <= 1024 ? 768 : w <= 1440 ? 900 : 1080 }, deviceScaleFactor: 1, locale: "he-IL", reducedMotion: "no-preference" });
+  // Default: a returning visitor who already answered the consent banner (set SHOW_CONSENT=1 to capture first-visit state).
+  if (!process.env.SHOW_CONSENT) {
+    await ctx.addInitScript(() => {
+      try {
+        localStorage.setItem("magarit:consent", JSON.stringify({ v: 1, necessary: true, analytics: false, marketing: false, at: new Date().toISOString() }));
+      } catch {}
+    });
+  }
   for (const p of pages) {
     const page = await ctx.newPage();
     page.on("console", (m) => { if (m.type() === "error") consoleErrors.push({ page: p, width: w, text: m.text().slice(0, 300) }); });

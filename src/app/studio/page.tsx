@@ -20,6 +20,7 @@ export default async function StudioPage({ searchParams }: { searchParams: SP })
   const q = one(sp.q)?.slice(0, 500);
   return (
     <main id="main" className="contents">
+      <h1 className="sr-only">Magarit Studio — אפיון, הדמיה ובקשת הצעת מחיר לשלט, בשיחה אחת</h1>
       <Studio initialProduct={initialProduct} initialQuery={q} pricingMethods={pricingMethods} />
     </main>
   );

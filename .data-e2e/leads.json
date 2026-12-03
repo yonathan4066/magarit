@@ -514,5 +514,71 @@
    "attempts": 1
   },
   "status": "new"
+ },
+ "DKc_0tll2SCqaLogEeHvw": {
+  "id": "DKc_0tll2SCqaLogEeHvw",
+  "requestId": "SXfS2FT-0lXtv_Kmp1E3i",
+  "kind": "quote",
+  "createdAt": "2026-12-03T21:06:47.522Z",
+  "updatedAt": "2026-12-03T21:06:47.542Z",
+  "name": "סוקר UX חניון",
+  "phone": "+972501234567",
+  "email": "ux-review@example.com",
+  "projectId": "wcNG6JVy4kDjuLCFw7dwA",
+  "consentMarketing": false,
+  "utm": {
+   "landing_page": "/"
+  },
+  "page": "/studio",
+  "score": 55,
+  "tier": "warm",
+  "needsHuman": false,
+  "reasons": [
+   "+10 בקשת הצעת מחיר",
+   "+20 קיים מפרט פרויקט מהסטודיו",
+   "+20 שלמות מפרט (4/4)",
+   "+5 נדרשת התקנה"
+  ],
+  "summary": "בקשת הצעת מחיר · ציון 55 (פושר)\nלקוח: סוקר UX חניון · 050-1234567 · ux-review@example.com\nסוג פרויקט: שילוט חניון / הכוונה\nמוצר: שלט חניון סטנדרטי\nסגנון: שלט חניון / הכוונה\nטקסט על השלט: «יציאה»\nמידות: 100 × 100 ס״מ\nכמות: 4\nחומר: פח\nסביבה: חוץ\nחץ: left\nגימור: מחזיר אור\nהתקנה: נדרשת התקנה\nמסלול הזמנה: אונליין + משלוח",
+  "delivery": {
+   "team": "mocked",
+   "customer": "mocked",
+   "provider": "mock-outbox",
+   "attempts": 1
+  },
+  "status": "new"
+ },
+ "ijmjpJXsTC_k3UUKI-lxZ": {
+  "id": "ijmjpJXsTC_k3UUKI-lxZ",
+  "requestId": "0w0yY1jNffbV02OdE6OeO",
+  "kind": "quote",
+  "createdAt": "2026-12-03T21:07:26.009Z",
+  "updatedAt": "2026-12-03T21:07:26.017Z",
+  "name": "סוקר UX חניון",
+  "phone": "+972501234567",
+  "email": "ux-review@example.com",
+  "projectId": "Opeuk-CB4JVpaMFTyQAqI",
+  "consentMarketing": false,
+  "utm": {
+   "landing_page": "/"
+  },
+  "page": "/studio",
+  "score": 55,
+  "tier": "warm",
+  "needsHuman": false,
+  "reasons": [
+   "+10 בקשת הצעת מחיר",
+   "+20 קיים מפרט פרויקט מהסטודיו",
+   "+20 שלמות מפרט (4/4)",
+   "+5 נדרשת התקנה"
+  ],
+  "summary": "בקשת הצעת מחיר · ציון 55 (פושר)\nלקוח: סוקר UX חניון · 050-1234567 · ux-review@example.com\nסוג פרויקט: שילוט חניון / הכוונה\nמוצר: שלט חניון סטנדרטי\nסגנון: שלט חניון / הכוונה\nטקסט על השלט: «יציאה»\nמידות: 100 × 100 ס״מ\nכמות: 4\nחומר: פח\nסביבה: חוץ\nחץ: left\nגימור: מחזיר אור\nהתקנה: נדרשת התקנה\nמסלול הזמנה: אונליין + משלוח",
+  "delivery": {
+   "team": "mocked",
+   "customer": "mocked",
+   "provider": "mock-outbox",
+   "attempts": 1
+  },
+  "status": "new"
  }
 }

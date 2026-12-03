@@ -49,6 +49,13 @@ export function metaDescription(p: Pick<Product, "description">, max = 155): str
     out = out ? `${out} ${s}` : s;
     if (out.length >= 110) break;
   }
+  if (out.length < 70 && text.trim().length > out.length) {
+    // first sentence too short for a useful snippet → take more text, cut on a word boundary
+    const t = text.replace(/\s+/g, " ").trim();
+    const cut = t.slice(0, max - 1);
+    const sp = cut.lastIndexOf(" ");
+    return (sp > 70 ? cut.slice(0, sp) : cut).replace(/[\s,.;:—–-]+$/, "") + "…";
+  }
   return out.length > max ? out.slice(0, max - 1).trimEnd() + "…" : out;
 }
 

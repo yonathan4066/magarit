@@ -201,11 +201,12 @@ function EmptyState({ onStarter, className }: { onStarter: (t: string) => void; 
   return (
     <div className={cn("flex min-h-full flex-col justify-end pb-6 lg:justify-center", className)}>
       <p className="eyebrow text-steel">Magarit Studio</p>
-      <h1 className="mt-3 text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-[1.08] font-[800] tracking-[-0.03em] text-chalk">
+      {/* h2: the page's single h1 is server-rendered in app/studio/page.tsx (SEO: present without JS) */}
+      <h2 className="mt-3 text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-[1.08] font-[800] tracking-[-0.03em] text-chalk">
         איזה שלט תרצו
         <br />
         <span className="lit">ליצור היום?</span>
-      </h1>
+      </h2>
       <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-steel">
         ספרו במילים שלכם, צרפו תמונה של החזית או לוגו — ונבנה יחד מפרט, הדמיה ובקשה להצעת מחיר. בלי הרשמה.
       </p>

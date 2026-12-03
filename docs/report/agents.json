@@ -40,5 +40,19 @@
   "scope": "העלאות מאובטחות (sniff, EXIF strip), פרויקטים + טוקן שיתוף, אישור עיצוב (SHA-256), לידים (אמת: sent/mocked/failed), אנליטיקס + Consent, brand-scan (SSRF guard), תשלום MOCK, Admin מלא, צור קשר",
   "output": "src/lib/server/**, src/lib/integrations/**, src/lib/analytics/**, src/components/{forms,consent}/**, src/app/api/**, src/app/admin/** · 100 בדיקות יחידה · 93 פעולות · ~25 דק׳",
   "integrated": true
+ },
+ {
+  "name": "E — תוכן, קטלוג ו-SEO/AEO/GEO/LLMO",
+  "model": "Sonnet 5.5 · effort high",
+  "scope": "מרכז פתרונות שילוט + 12 קטגוריות + 126 עמודי מוצר, 7 מדריכים, FAQ (18), פרויקטים, החברה, sitemap/robots/llms.txt/OG, JSON-LD (Organization, Product, Service, Article, FAQPage, Breadcrumb…), דוח מוכנות SEO/AI",
+  "output": "src/app/(site)/{signage,guides,faq,projects,about}/**, src/components/content/**, src/lib/seo/**, docs/SEO_AI_READINESS.md · 157 URL ב-sitemap · 87 פעולות · ~28 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "Lead (CTO / Creative Director / PM)",
+  "model": "Opus 5.5",
+  "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
+  "output": "תשתית + tests/e2e/** + scripts/** + מסמכי שורש",
+  "integrated": true
  }
 ]

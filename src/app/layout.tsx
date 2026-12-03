@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: `%s | ${business.shortName}`,
   },
   description:
-    "מאגרית מימד עבודות שילוט בע״מ — ארגזים מוארים, אותיות תלת־ממד, שמשוניות, שלטי זכוכית, שילוט לחניונים ופרויקטי מיתוג ארציים. אפיון, הדמיה ובקשת הצעת מחיר בשיחה אחת ב-Magarit Studio.",
+    "מאגרית מימד — ארגזים מוארים, אותיות תלת־ממד, שמשוניות, שילוט לחניונים ומיתוג ארצי. אפיון, הדמיה ובקשת הצעת מחיר בשיחה אחת ב-Magarit Studio.",
   applicationName: business.studioName,
   authors: [{ name: business.legalName }],
   creator: business.legalName,

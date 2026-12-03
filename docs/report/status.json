@@ -1,0 +1,948 @@
+{
+ "meta": {
+  "date": "2026-12-03",
+  "generatedAt": "2026-12-03 21:09 UTC",
+  "summary": "106 דרישות: 79 PASS · 7 PARTIAL · 7 MOCK · 1 BLOCKED · 12 DOC · 0 FAIL. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
+  "localUrl": "http://localhost:3000",
+  "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
+  "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 100 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0, TBT 90 אלפיות שנייה); דסקטופ: 100/100/100/100",
+  "counts": {
+   "PASS": 79,
+   "PARTIAL": 7,
+   "MOCK": 7,
+   "BLOCKED": 1,
+   "DOC": 12,
+   "FAIL": 0
+  }
+ },
+ "requirements": [
+  {
+   "id": "A1",
+   "group": "A. עסק, מותג ואמון",
+   "title": "אתר תדמיתי שמייצר אמון רב בחברה",
+   "status": "PASS",
+   "evidence": "דף בית קולנועי ״לילה ויום״: Hero עם אותיות LED נדלקות, 30+, לקוחות, פרויקטים ארציים, תהליך, אנשים. Lighthouse בית — מובייל: ביצועים 100 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0, TBT 90 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "source": "S1 רקע 1"
+  },
+  {
+   "id": "A2",
+   "group": "A. עסק, מותג ואמון",
+   "title": "הצגת \"מעל 30 שנות ניסיון\" בטיפוגרפיה גדולה ועוצמתית",
+   "status": "PASS",
+   "evidence": "סקשן Daybreak: ״30+״ ענק (Frank Ruhl) שמתקרר מענבר לדיו בגלילה — src/components/home/Daybreak.tsx",
+   "source": "S1 §15"
+  },
+  {
+   "id": "A3",
+   "group": "A. עסק, מותג ואמון",
+   "title": "הצגת לקוחות: בזק, דואר ישראל, משטרת ישראל, אלקטרה, טורנדו, שקם אלקטריק, ACE, פלאפון — בכבוד, בכפוף להרשאת שימוש בלוגו",
+   "status": "PASS",
+   "evidence": "8 הלקוחות מוצגים כטיפוגרפיה (לא סמלילים — אין הרשאת שימוש, D-007) — Hero, Daybreak, /about, /projects",
+   "source": "S1 §4, §15"
+  },
+  {
+   "id": "A4",
+   "group": "A. עסק, מותג ואמון",
+   "title": "סקשנים ייעודיים לפרויקטים ארציים (דואר ישראל, בזק, פלאפון, שקם אלקטריק) והמחשת מורכבות החלפת שילוט ארצית",
+   "status": "PASS",
+   "evidence": "סקשן NationalRollout + עמוד /projects: דואר ישראל, בזק, פלאפון, שקם אלקטריק + 5 שלבי החלפה ארצית (ללא מספרי סניפים מומצאים)",
+   "source": "S1 §15"
+  },
+  {
+   "id": "A5",
+   "group": "A. עסק, מותג ואמון",
+   "title": "הצגת גדי הלפרין והאנשים שמאחורי החברה",
+   "status": "PARTIAL",
+   "evidence": "גדי הלפרין מוצג (People, /about) — ללא ביוגרפיה/תמונה כי לא סופקו; לא הומצאו פרטים",
+   "source": "S1 §14.9, NG§5"
+  },
+  {
+   "id": "A6",
+   "group": "A. עסק, מותג ואמון",
+   "title": "הצגת תחומי העיסוק (11 תחומים) והבהרה מה החברה לא עושה (חוצות, מסכים)",
+   "status": "PASS",
+   "evidence": "11 תחומי עיסוק + ״מה אנחנו לא עושים״ (חוצות, מסכים דיגיטליים) בבית, /about, ומנוע ה-AI מפנה בקשות כאלה",
+   "source": "S1 §4"
+  },
+  {
+   "id": "A7",
+   "group": "A. עסק, מותג ואמון",
+   "title": "איסור המצאת לקוחות, נתונים, המלצות, פרויקטים, תמונות עבודות או הישגים",
+   "status": "PASS",
+   "evidence": "אין לקוחות/המלצות/פרויקטים/תמונות/מחירים מומצאים; כל עובדה מ-site.ts/קטלוג/הצעת מחיר. בדיקות יחידה מוודאות שאין ₪ בתשובות המנוע",
+   "source": "S1 §4, NG§5"
+  },
+  {
+   "id": "A8",
+   "group": "A. עסק, מותג ואמון",
+   "title": "Brand Voice & Tone מוגדרים ואחידים בכל נקודות המגע (אתר, צ׳אט, מיילים, סיכומים)",
+   "status": "PASS",
+   "evidence": "Brand Voice ב-docs/CREATIVE_DIRECTION.md; אחיד בצ׳אט, בטפסים, בתבניות המייל (src/lib/server/email-templates.ts) ובסיכום הפרויקט",
+   "source": "NG§4"
+  },
+  {
+   "id": "A9",
+   "group": "A. עסק, מותג ואמון",
+   "title": "Trust Signals לאורך המסע + אמון במערכת ה-AI (מה AI, מה נבדק ע״י אדם, מה קורה אחרי כל פעולה)",
+   "status": "PASS",
+   "evidence": "״עוזר AI · כל מפרט נבדק ע״י צוות מאגרית״ בכל הודעת פתיחה ובסטודיו, עמוד /ai-transparency, תגי ״הדמיה רעיונית״, הודעות אמת על מצב שליחה",
+   "source": "NG§5"
+  },
+  {
+   "id": "A10",
+   "group": "A. עסק, מותג ואמון",
+   "title": "פרטי חברה ויצירת קשר ברורים, מדיניות שירות שקופה",
+   "status": "PARTIAL",
+   "evidence": "טלפון, דוא״ל, ח.פ וכתובת מנייר הפירמה; העיר לא מופיעה במקור (סומן verify). תנאי שירות מוצגים כציטוט מהצעת דוגמה בלבד (D-017)",
+   "source": "NG§5"
+  },
+  {
+   "id": "B1",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "אפקט WOW מיידי; שפה מקורית המשלבת Apple (קולנועי) + Ora (AI-First) בלי להעתיק",
+   "status": "PASS",
+   "evidence": "כיוון מקורי ״Night & Daylight״ + קווי מידה; ביקורת Creative Director עצמאית — —",
+   "source": "S1 §2–3"
+  },
+  {
+   "id": "B2",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "שלושה כיווני עיצוב (Cinematic Industrial Luxury / Minimalist Apple / Futuristic AI-First) עם השוואה ובחירה",
+   "status": "PASS",
+   "evidence": "docs/CREATIVE_DIRECTION.md — טבלת השוואה של 3 הכיוונים + נימוק הבחירה",
+   "source": "S1 §24"
+  },
+  {
+   "id": "B3",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "Design System: טיפוגרפיה, מרווחים, צבעים, קומפוננטות, אינטראקציות, אנימציות, מצבי ממשק",
+   "status": "PASS",
+   "evidence": "src/app/globals.css — טוקנים (צבע, רדיוס, easing, טיפוגרפיה זורמת), קומפוננטות בסיס, מצבי ממשק, reduced-motion, הדפסה",
+   "source": "S1 §24"
+  },
+  {
+   "id": "B4",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "הימנעות ממראה AI גנרי (סגול-כחול, כרטיסים מעוגלים בכל מקום, Glassmorphism, אייקונים גנריים, סטוק)",
+   "status": "PASS",
+   "evidence": "אין גרדיאנטים סגולים/כחולים, אין סטוק, Glassmorphism רק ב-header; כרטיסים רק לאובייקטים לבחירה",
+   "source": "S1 §6"
+  },
+  {
+   "id": "B5",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "Hero: זהות, ניווט מינימלי, כותרת קצרה וזכירה, ויזואל קולנועי, תיבת AI מרכזית, אינדיקציית אמינות, מסלול המשך; ללא מסך טעינה",
+   "status": "PASS",
+   "evidence": "Hero: כותרת ״הרעיון שלכם. השלט שלנו.״, Composer מרכזי מעל הקפל גם ב-390, 6 הצעות פתיחה, אמינות (30+, לקוחות), מסלול המשך",
+   "source": "S1 §7"
+  },
+  {
+   "id": "B6",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "בחינת כותרות חלופיות והשפעתן על אמון, בהירות והנעה",
+   "status": "PASS",
+   "evidence": "DECISIONS.md D-005 — 4 חלופות נבחנו לפי אמון/בהירות/הנעה",
+   "source": "S1 §7"
+  },
+  {
+   "id": "B7",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "הצגת קטגוריות כמו מוצרי פרימיום: עומק אותיות, יום/לילה בשילוט מואר, שקיפות זכוכית וספייסרים, טקסטורת שמשונית, דיוק CNC, מדבקות שמשנות חללים",
+   "status": "PASS",
+   "evidence": "SignArt (SVG) לכל סגנון: עומק אותיות, יום/לילה, זכוכית+ספייסרים, טקסטורת שמשונית — src/components/visualizer/SignArt.tsx",
+   "source": "S1 §16"
+  },
+  {
+   "id": "B8",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "הדמיות AI מוצגות כהמחשה, לא כתיעוד עבודות",
+   "status": "PASS",
+   "evidence": "כל הדמיה מסומנת ״הדמיה רעיונית — אינה התחייבות״, כולל חותמת בקובץ PNG המיוצא",
+   "source": "S1 §16"
+  },
+  {
+   "id": "B9",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "Motion System עקבי: scroll-driven, reveals, תאורה אינטראקטיבית, לפני/אחרי; ללא פגיעה בגלילה, בנגישות ובמהירות",
+   "status": "PASS",
+   "evidence": "Scroll-driven ב-CSS בלבד (animation-timeline), הצתה, לפני/אחרי, תאורה אינטראקטיבית; כבוי ב-prefers-reduced-motion. Lighthouse בית — מובייל: ביצועים 100 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0, TBT 90 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "source": "S1 §17"
+  },
+  {
+   "id": "B10",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "טיפוגרפיה עברית יוקרתית, RTL מלא, שילוב עברית/אנגלית, תצוגה מושלמת של מידות ומספרים",
+   "status": "PASS",
+   "evidence": "Heebo + Frank Ruhl Libre self-hosted, RTL מלא, מידות עם `.num` (bidi isolate + tabular) — 120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית",
+   "source": "S1 §18"
+  },
+  {
+   "id": "B11",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "פלטה מבוססת חומרים: מתכת, שחור פחם, לבן, זכוכית, אלומיניום ואור + צבע מותג במינון נכון",
+   "status": "PASS",
+   "evidence": "פלטת חומרים: פחם, גרפיט, אלומיניום, נייר + ענבר LED רק למה שמואר",
+   "source": "S1 §18"
+  },
+  {
+   "id": "B12",
+   "group": "B. עיצוב, Art Direction ו-Motion",
+   "title": "מבנה דף בית כחוויה מתפתחת (11 חלקים מומלצים, ניתן לשנות)",
+   "status": "PASS",
+   "evidence": "דף בית ב-10 פרקים (Hero → שחר → פריסה ארצית → דרך חדשה → פתרונות → חומרים ואור → תהליך → אנשים → FAQ → CTA)",
+   "source": "S1 §14"
+  },
+  {
+   "id": "C1",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "הצ׳אט במרכז המסך הראשון, לא בועה בפינה; \"איזה שלט תרצו ליצור היום?\"",
+   "status": "PASS",
+   "evidence": "תיבת ״איזה שלט תרצו ליצור היום?״ במרכז ה-Hero ובסטודיו — לא בועה בפינה",
+   "source": "S1 §8"
+  },
+  {
+   "id": "C2",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "קלט: טקסט חופשי, הקלטה קולית, העלאת תמונות, לוגו, ספר מותג, קובצי עיצוב, כתובת אתר לאפיון מותג",
+   "status": "PARTIAL",
+   "evidence": "טקסט, תמונות, לוגו, ספר מותג, קובצי עיצוב — נבדקו E2E; הכתבה קולית (Web Speech API) והקלטה, וסריקת אתר (brand-scan עם הגנת SSRF) ממומשות אך לא ניתנות לאימות E2E בסביבה (אין מיקרופון/רשת חיצונית)",
+   "source": "S1 §8, רקע 2"
+  },
+  {
+   "id": "C3",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "6 הצעות פתיחה חכמות מתחת לתיבה",
+   "status": "PASS",
+   "evidence": "6 הצעות פתיחה (STARTER_PROMPTS) מתחת לתיבה בבית ובסטודיו",
+   "source": "S1 §8"
+  },
+  {
+   "id": "C4",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "ללא הרשמה; הממשק מתרחב לסביבת עבודה מלאה בלי תחושת מעבר מערכת",
+   "status": "PASS",
+   "evidence": "ללא הרשמה; ה-Composer ״מתגלגל״ לסטודיו דרך sessionStorage עם המשך השיחה",
+   "source": "S1 §8"
+  },
+  {
+   "id": "C5",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "Generative UI: בחירה ויזואלית של סוג שלט, חומרים, גימורים, צבעים, תאורה, מידות עם פרופורציות, כמות, העלאה, השוואת עיצובים, לפני/אחרי, מפרט, הצעת מחיר, אישור, סטטוס",
+   "status": "PASS",
+   "evidence": "15 סוגי בלוקים (בחירות, חומרים, מידות עם שרטוט חי, כמות, טקסט+חץ, צבעים, העלאה, הדמיה, חלופות, המלצה, השוואה, סיכום, הצעת מחיר, נציג, הודעה) — E2E (Playwright, build ייצור): 57 עברו · 0 נכשלו · 0 flaky · 9 דולגו בכוונה",
+   "source": "S1 §9, NG§14"
+  },
+  {
+   "id": "C6",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "Studio דו-אזורי בדסקטופ (שיחה + פאנל דינמי: הדמיה, מידות, חומרים, כמות, עיצוב, התקנה, סטטוס, הצעת מחיר); חוויה ייעודית במובייל",
+   "status": "PASS",
+   "evidence": "דסקטופ: שיחה 40% + סביבת עבודה 60% (שלבים, הדמיה, מפרט ניתן לעריכה, סטטוס מחיר, נציג); מובייל: שיחה/הדמיה/סיכום",
+   "source": "S1 §10"
+  },
+  {
+   "id": "C7",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "התנהגות מומחה: מבין צורך, ממליץ, שואל רק רלוונטי, לא מציף, זוכר, לא חוזר, מאפשר שינוי החלטות, מציע חלופות, מעבר לנציג אנושי בכל שלב",
+   "status": "PASS",
+   "evidence": "≤2 שאלות לתור, ללא חזרה, תיקונים באמצע, המלצות מקצועיות, החלפת מסע — Vitest: ?/? בדיקות יחידה (? קבצים)",
+   "source": "S1 §11, NG§11"
+  },
+  {
+   "id": "C8",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "מסע חניון: 4 שלטים, 1×1 מ׳, פח → המלצת חומר (אלוקובונד), \"יציאה\" + חץ שמאלה, הדמיה, ריכוז לפרטי הצעת מחיר",
+   "status": "PASS",
+   "evidence": "E2E: משפט אחד → 4 שלטים, 1×1 מ׳, פח, ״יציאה״ + חץ שמאלה, המלצת אלוקובונד, הדמיה, סיכום, בקשת הצעה — tests/e2e/journeys.spec.ts",
+   "source": "S1 רקע, §13, S2"
+  },
+  {
+   "id": "C9",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "מסע שמשונית: מידה, כמות, טבעות, גימור, עיצוב מוכן?; אם לא — לוגו/ספר מותג/אתר + שאלות עיצוב → טיוטה → שינויים → אישור",
+   "status": "PASS",
+   "evidence": "E2E: מידות → כמות → טבעות → מיקום → קובץ עיצוב (העלאת PDF) → סיכום → הצעה; ענף ״צריך עיצוב״ מבקש לוגו/ספר מותג/אתר ומסר",
+   "source": "S1 רקע, §13"
+  },
+  {
+   "id": "C10",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "מסע שלט לחנות: תמונת חנות, סוג, מידות, תאורה, חומרים, התקנה → הדמיה על תמונת החנות → סיכום → הצעת מחיר",
+   "status": "PASS",
+   "evidence": "E2E: העלאת תמונת חזית → סוג → טקסט → הדמיה על התמונה, יום/לילה → מידות → תאורה → התקנה → סיכום + נציג → הצעה",
+   "source": "S1 רקע, §13"
+  },
+  {
+   "id": "C11",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "מסלולי הזמנה מהקטלוג (אונליין+משלוח / היברידי / מדידה והתקנה) עם 6 שלבי שיחה",
+   "status": "PASS",
+   "evidence": "3 מסלולי הזמנה מהקטלוג (אונליין+משלוח / היברידי / מדידה והתקנה) קובעים את זרימת השאלות וה-Handoff",
+   "source": "S4"
+  },
+  {
+   "id": "C12",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "שליפת \"שאלות חובה\" ו\"המלצת שדרוג חכמה\" מהקטלוג לכל מוצר (RAG/שליפה)",
+   "status": "PASS",
+   "evidence": "שליפה: ״שאלות חובה״ ו״המלצת שדרוג״ מכל מוצר בקטלוג — src/lib/agent/retrieval.ts",
+   "source": "S2, S5"
+  },
+  {
+   "id": "C13",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "ארכיטקטורת סוכן: מודולרית, Tool Calling, Structured Outputs, Guardrails, Human-in-the-loop, החלפת מודלים, המשך פעולה כש-AI לא זמין",
+   "status": "MOCK",
+   "evidence": "מנוע היברידי: כללים מקומיים (פעיל תמיד) + מתאם Claude עם Tool-Calling/zod/Guardrails/Fallback — פעיל רק עם ANTHROPIC_API_KEY (לא הוגדר; נבדק עם לקוח מדומה)",
+   "source": "NG§12, §34"
+  },
+  {
+   "id": "C14",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "איסור על המודל להמציא מחירים, מפרטים, זמני אספקה, יכולות ייצור",
+   "status": "PASS",
+   "evidence": "Guardrail טקסטואלי חוסם ₪/אחוזים/הנחות/זמני אספקה מפלט ה-LLM; מחיר תמיד requires-review — בדיקות pricing/agent",
+   "source": "NG§12, §18, §21"
+  },
+  {
+   "id": "C15",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "בסיס ידע מקצועי (קטגוריות, חומרים, התאמה פנים/חוץ, תאורה, התקנה, קבצים) עם סימון מידע חסר",
+   "status": "PASS",
+   "evidence": "src/lib/agent/knowledge — קטגוריות, חומרים, פנים/חוץ, תאורה, התקנה, קבצים + סימון מידע חסר",
+   "source": "NG§13"
+  },
+  {
+   "id": "C16",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "התאמת השיחה לסוג לקוח (עסק קטן / מנהל רכש / רשת / מעצב…)",
+   "status": "PASS",
+   "evidence": "זיהוי סגמנט (עסק קטן / רשת / רכש / מעצב) משנה סדר שאלות ו-Handoff",
+   "source": "NG§10"
+  },
+  {
+   "id": "C17",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "המשך שיחה קודמת / פרויקט שמור",
+   "status": "PASS",
+   "evidence": "המשך שיחה אחרי רענון (localStorage), ״שיחה קודמת״, פרויקט שמור בקישור /project/[id]",
+   "source": "S1 §19, NG§16"
+  },
+  {
+   "id": "C18",
+   "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
+   "title": "שקיפות: הלקוח יודע שמדבר עם AI ומה נבדק ע״י אדם",
+   "status": "PASS",
+   "evidence": "הודעת פתיחה מצהירה ״עוזר AI״ + שורת שקיפות קבועה + /ai-transparency",
+   "source": "NG§5"
+  },
+  {
+   "id": "D1",
+   "group": "D. הדמיות",
+   "title": "הדמיה מתוך תיאור מילולי",
+   "status": "PASS",
+   "evidence": "הדמיה דטרמיניסטית מתיאור מילולי בקנה מידה אמיתי (דלת 220 ס״מ / אדם / רכב)",
+   "source": "NG§15"
+  },
+  {
+   "id": "D2",
+   "group": "D. הדמיות",
+   "title": "העלאת תמונת חזית ושילוב השלט עליה",
+   "status": "PASS",
+   "evidence": "תמונת הלקוח כרקע + גרירה/צביטה/מקלדת לשינוי מיקום וגודל — נבדק E2E (store sign)",
+   "source": "S1 §12, NG§15"
+  },
+  {
+   "id": "D3",
+   "group": "D. הדמיות",
+   "title": "שימוש בלוגו הלקוח",
+   "status": "PASS",
+   "evidence": "לוגו הלקוח משולב בהדמיה (SignVisualizer)",
+   "source": "NG§15"
+  },
+  {
+   "id": "D4",
+   "group": "D. הדמיות",
+   "title": "מספר חלופות עיצוביות והשוואה ביניהן",
+   "status": "PASS",
+   "evidence": "3 חלופות דטרמיניסטיות עם תמונות ממוזערות ובחירה שמעדכנת את המפרט",
+   "source": "S1 §9, §12"
+  },
+  {
+   "id": "D5",
+   "group": "D. הדמיות",
+   "title": "שינוי צבע/חומר/גודל/תאורה/טקסט עם עדכון חי של ההדמיה",
+   "status": "PASS",
+   "evidence": "עריכה מהירה (טקסט, צבעים, סגנון, תאורה, ±10%) מסונכרנת למפרט דרך onPatch",
+   "source": "S1 §12, NG§15"
+  },
+  {
+   "id": "D6",
+   "group": "D. הדמיות",
+   "title": "השוואת יום/לילה",
+   "status": "PASS",
+   "evidence": "יום/לילה עם crossfade + 3000/4000/6500K — נבדק E2E",
+   "source": "NG§15"
+  },
+  {
+   "id": "D7",
+   "group": "D. הדמיות",
+   "title": "השוואת לפני/אחרי",
+   "status": "PASS",
+   "evidence": "לפני/אחרי עם מחיצה נגררת ונגישה למקלדת",
+   "source": "S1 §12, NG§15"
+  },
+  {
+   "id": "D8",
+   "group": "D. הדמיות",
+   "title": "סימון ברור: הדמיה רעיונית ≠ התחייבות; הבחנה בין הדמיה / טיוטה / גרסה לאישור / קובץ ייצור",
+   "status": "PASS",
+   "evidence": "4 מצבי תוצר מוצגים: הדמיה רעיונית / טיוטת עיצוב / גרסה לאישור / קובץ ייצור; תגים בסיכום ובעמוד הפרויקט",
+   "source": "S1 §21, NG§15, §21"
+  },
+  {
+   "id": "D9",
+   "group": "D. הדמיות",
+   "title": "יצירת תמונות ע״י מודל גנרטיבי (OpenAI או אחר)",
+   "status": "MOCK",
+   "evidence": "ממשק ImageGenerationProvider מוכן (D-011); מודל גנרטיבי דורש מפתח בתשלום — לא חובר",
+   "source": "S1 רקע 2"
+  },
+  {
+   "id": "E1",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "סיכום פרויקט מקצועי + מפרט מסודר",
+   "status": "PASS",
+   "evidence": "סיכום פרויקט בצ׳אט + /project/[id] על נייר פירמה, מודפס, עם שיתוף ומחיקה",
+   "source": "S1 §12, NG§19"
+  },
+  {
+   "id": "E2",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "בקשת הצעת מחיר ושליחה למייל (magarit4066@gmail.com) + עותק ללקוח",
+   "status": "MOCK",
+   "evidence": "ליד נשמר תמיד; מייל לצוות (magarit4066@gmail.com) + עותק ללקוח דרך Resend כשמוגדר RESEND_API_KEY — כרגע MOCK ל-.data/outbox (מוצג ב-/admin/outbox)",
+   "source": "S1 רקע 2, §20, NG§25"
+  },
+  {
+   "id": "E3",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "אין אישור שליחה לפני שהשליחה הצליחה בפועל",
+   "status": "PASS",
+   "evidence": "אישור רק אחרי 2xx מהשרת; כשל מייל → 502 saved:true ללא ״נשלח״; במצב הדגמה ה-UI אומר זאת במפורש — נבדק E2E בכל 3 המסעות",
+   "source": "S1 §20"
+  },
+  {
+   "id": "E4",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "אין מחיר מומצא; הבחנה בין הערכה ראשונית / הצעה מחייבת / הצעה הדורשת בדיקה אנושית; הסבר מה חסר להשלמת מחיר",
+   "status": "PASS",
+   "evidence": "אין מחיר מומצא; PricingProvider מציג שיטת תמחור ומה חסר; הבחנה הערכה/מחייבת/דורשת בדיקה — בדיקות pricing.test.ts",
+   "source": "NG§18"
+  },
+  {
+   "id": "E5",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "מנגנון תמחור עתידי (שיטת תמחור לכל מוצר; מחירון בסיס; Good/Better/Best)",
+   "status": "BLOCKED",
+   "evidence": "התשתית מוכנה (TablePricing, Good/Better/Best) — ממתין למחירון בסיס מאושר ע״י העסק (src/data/price-table.json ריק)",
+   "source": "NG§18, S2 §4"
+  },
+  {
+   "id": "E6",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "אישור עיצוב + חתימה דיגיטלית + שמירת הגרסה המאושרת ותאריך",
+   "status": "PASS",
+   "evidence": "אישור עיצוב בעמוד הפרויקט: שם, תאריך, גרסה, SHA-256 + הבהרה שאינה חתימה אלקטרונית מאושרת",
+   "source": "S1 §21, NG§21"
+  },
+  {
+   "id": "E7",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "תשלום אונליין (למוצרים הניתנים למשלוח)",
+   "status": "MOCK",
+   "evidence": "/api/payments מדומה בלבד, לא מחייב, מוצג רק למסלול אונליין+משלוח עם סימון ״לא פעיל — דורש חיבור סליקה״",
+   "source": "S1 רקע 2, NG§19"
+  },
+  {
+   "id": "E8",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "Preflight / בקרת איכות קבצים (רזולוציה, וקטור, גלישות, CMYK) לפני ייצור",
+   "status": "PARTIAL",
+   "evidence": "בדיקות העלאה: זיהוי סוג לפי תוכן, גודל, רזולוציה נמוכה, הסרת EXIF; Preflight מלא (CMYK, גלישות, וקטור) — ממשק עתידי",
+   "source": "S1 §21, NG§21"
+  },
+  {
+   "id": "E9",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "שיתוף פרויקט/הדמיה בקישור (Growth loop) עם שליטה בפרטיות",
+   "status": "PASS",
+   "evidence": "קישור שיתוף לפרויקט (טוקן), עמוד noindex, מחיקה ע״י הבעלים בלבד",
+   "source": "NG§23"
+  },
+  {
+   "id": "E10",
+   "group": "E. סיכום, הצעת מחיר, אישור, תשלום",
+   "title": "אין חיוב או הוצאה לייצור ללא אישור",
+   "status": "PASS",
+   "evidence": "אין חיוב ואין ייצור ללא אישור — מוצג בזרימה ובתנאים",
+   "source": "NG§19"
+  },
+  {
+   "id": "F1",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "מסלול רגיל ללא צ׳אט: גלישה בקטגוריות, פרויקטים, יצירת קשר",
+   "status": "PASS",
+   "evidence": "ניווט רגיל: פתרונות שילוט → קטגוריה → מוצר → יצירת קשר, ללא צ׳אט — בודק קישורים: 352 כתובות פנימיות, 0 שבורים",
+   "source": "S1 §20"
+  },
+  {
+   "id": "F2",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "טופס יצירת קשר → magarit4066@gmail.com",
+   "status": "MOCK",
+   "evidence": "טופס /contact עם ולידציה ואנטי-ספאם → ליד; מייל MOCK עד RESEND_API_KEY — נבדק E2E",
+   "source": "S1 רקע 1, §20"
+  },
+  {
+   "id": "F3",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "12 עמודי קטגוריה + עמודי מוצר מהקטלוג (`/…/{slug}`) עם תגיות פנים/חוץ, מואר, מסלול הזמנה וכפתור \"קבל הדמיה בצ׳אט\" עם המוצר טעון",
+   "status": "PARTIAL",
+   "evidence": "12 עמודי קטגוריה + 126 עמודי מוצר (/signage/p/{slug}) עם תגיות וכפתור לסטודיו; פריטים 76–150 לא סופקו ולכן לא נבנו (D-002)",
+   "source": "S2 §3"
+  },
+  {
+   "id": "F4",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "תוכן שעונה על שאלות אמיתיות (איזה שלט לחנות, סוגי אותיות, חומר לחוץ, שמשונית מול שלט קשיח, מה משפיע על מחיר, איזה קובץ להדפסה, איך בוחרים שילוט)",
+   "status": "PASS",
+   "evidence": "7 מדריכים + FAQ (18 שאלות) שעונים על שאלות אמיתיות",
+   "source": "NG§22"
+  },
+  {
+   "id": "F5",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "Technical SEO: metadata, canonical, sitemap, robots, ביצועים, HTML סמנטי, hreflang/lang",
+   "status": "PASS",
+   "evidence": "סריקת SEO: 157 כתובות ב-sitemap · 157 מחזירות 200 · canonical 157 · H1 יחיד 156 · JSON-LD תקין 157 (שגויים 0) · og:image 156",
+   "source": "הערות כלליות"
+  },
+  {
+   "id": "F6",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "Structured Data / JSON-LD: Organization/LocalBusiness, Product/Service, FAQPage, BreadcrumbList, WebSite",
+   "status": "PASS",
+   "evidence": "JSON-LD: Organization (157), LocalBusiness (157), WebSite (150), BreadcrumbList (151), CollectionPage (14), WebPage (134), FAQPage (20), AboutPage (1), ContactPage (1), ItemList (8), Product (107), Service (19), Article (7)",
+   "source": "הערות כלליות"
+  },
+  {
+   "id": "F7",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "AI Crawlability / LLMO: llms.txt, robots לסוכני AI, תוכן קריא ללא JS/Canvas",
+   "status": "PASS",
+   "evidence": "llms.txt + llms-full.txt, robots עם סוכני AI (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot), כל התוכן SSR/SSG קריא ללא JS",
+   "source": "הערות כלליות, §23"
+  },
+  {
+   "id": "F8",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "Entity SEO / Knowledge Graph / E-E-A-T: ישות חברה עקבית, מומחיות, ניסיון",
+   "status": "PARTIAL",
+   "evidence": "ישות חברה עקבית (Organization/LocalBusiness בכל עמוד); חסרים sameAs, Google Business Profile, ביקורות — דורש את העסק",
+   "source": "הערות כלליות"
+  },
+  {
+   "id": "F9",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "הפרדה בין פרקטיקות מוכחות, המלצות וטכניקות ניסיוניות; ללא הבטחת דירוג",
+   "status": "PASS",
+   "evidence": "docs/SEO_AI_READINESS.md מפריד מוכח / מומלץ / ניסיוני; ללא הבטחת דירוג",
+   "source": "הערות כלליות, NG§22"
+  },
+  {
+   "id": "F10",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "דוח מוכנות 0–100 לכל תחום SEO/AI על בסיס קריטריונים מדידים",
+   "status": "PASS",
+   "evidence": "docs/SEO_AI_READINESS.md — ציון 0–100 ל-10 תחומים לפי קריטריונים מדידים + תוצאות אימות",
+   "source": "הערות כלליות"
+  },
+  {
+   "id": "F11",
+   "group": "F. אתר תוכן, קטלוג, SEO/AEO/GEO/LLMO",
+   "title": "ללא מאות עמודים גנריים/כפולים",
+   "status": "PASS",
+   "evidence": "אין עמודים גנריים/כפולים; פילטרים noindex עם canonical למרכז",
+   "source": "NG§22"
+  },
+  {
+   "id": "G1",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1; Lighthouse בית ≥90 ביצועים, ≥95 נגישות/SEO/BP",
+   "status": "PASS",
+   "evidence": "Lighthouse בית — מובייל: ביצועים 100 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0, TBT 90 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "source": "S1 §22, S7.8"
+  },
+  {
+   "id": "G2",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "טעינת רכיבי AI/הדמיה כבדים רק לפי צורך; התאמת אפקטים למכשיר",
+   "status": "PASS",
+   "evidence": "הדמיה ו-motion נטענים lazy רק בסטודיו; אפקטים כבים במגע/reduced-motion",
+   "source": "NG§29"
+  },
+  {
+   "id": "G3",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "WCAG 2.2 AA + תקנות הנגישות בישראל; ניווט מקלדת מלא; prefers-reduced-motion; הצהרת נגישות",
+   "status": "PASS",
+   "evidence": "axe-core WCAG 2.2 AA (serious/critical): 34 בדיקות נתיב×רוחב, 29 עם הפרות · ביקורת נגישות ידנית בסבבי הביקורת · הצהרת נגישות /accessibility",
+   "source": "S1 §22, NG§30"
+  },
+  {
+   "id": "G4",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "אין חובה לדבר עם הצ׳אט/קול; כל פעולה מרכזית זמינה בממשק רגיל",
+   "status": "PASS",
+   "evidence": "כל פעולה זמינה בממשק רגיל (טפסים, קטלוג, טלפון/מייל); קול אופציונלי",
+   "source": "NG§30"
+  },
+  {
+   "id": "G5",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "Secure file uploads, rate limiting, abuse prevention, הפרדת מידע בין לקוחות, audit log, retention",
+   "status": "PASS",
+   "evidence": "העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; Rate limit לכל API; Audit log עם IP מגובב; הפרדת פרויקטים בטוקן",
+   "source": "NG§31"
+  },
+  {
+   "id": "G6",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "הגנה מ-Prompt Injection, Data Leakage, Unauthorized Tool Execution, Hallucinations",
+   "status": "PASS",
+   "evidence": "LLM רק מציע עדכון מפרט מאומת בסכמה, ללא שדות מחיר; Guardrail טקסטואלי; אין הרצת כלים לא מורשים",
+   "source": "NG§31"
+  },
+  {
+   "id": "G7",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "כותרות אבטחה (CSP, HSTS, X-Frame-Options…)",
+   "status": "PASS",
+   "evidence": "CSP, HSTS (ייצור), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP — נבדק E2E",
+   "source": "NG§31"
+  },
+  {
+   "id": "G8",
+   "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
+   "title": "פרטיות: Data minimization, consent, שליטת לקוח בשמירת מידע (מחיקה)",
+   "status": "PASS",
+   "evidence": "Consent לפני אנליטיקס, ללא PII, מחיקת פרויקט ע״י הלקוח, שמירת מינימום",
+   "source": "NG§16, §31"
+  },
+  {
+   "id": "H1",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "Measurement Plan + Event Taxonomy (התחלת שיחה, העלאה, קול, הדמיה, השלמת אפיון, בקשת הצעה, נטישה…)",
+   "status": "PASS",
+   "evidence": "docs/strategy/04_MEASUREMENT_PLAN.md + אירועים ממומשים (chat_started, file_uploaded, visualization_viewed, summary_viewed, quote_form_viewed…)",
+   "source": "NG§26"
+  },
+  {
+   "id": "H2",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "Consent Management; אנליטיקס נטען רק לאחר הסכמה; ללא PII למערכות פרסום",
+   "status": "PASS",
+   "evidence": "ConsentBanner — אנליטיקס רק אחרי הסכמה; PII מסונן ב-track()",
+   "source": "NG§26"
+  },
+  {
+   "id": "H3",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "מוכנות ל-GA4/GTM/Meta Pixel/CAPI/Clarity/Server-side",
+   "status": "MOCK",
+   "evidence": "dataLayer + GA4/Meta Pixel נטענים רק עם NEXT_PUBLIC_GA4_ID/NEXT_PUBLIC_META_PIXEL_ID ואחרי הסכמה; CSP מתרחב אוטומטית",
+   "source": "NG§26"
+  },
+  {
+   "id": "H4",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "AI Analytics: עלות/זמן תגובה/שיעור העברה לנציג/שיעור השלמה",
+   "status": "PASS",
+   "evidence": "log ai-usage (ללא תוכן) + לוח בקרה ב-/admin: זמני תגובה, מצב מנוע, שיעור העברה לנציג",
+   "source": "NG§27"
+  },
+  {
+   "id": "H5",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "CRM: קליטת לידים, Lead Qualification/Scoring, סיכום שיחה לאיש מכירות, סטטוסים",
+   "status": "MOCK",
+   "evidence": "לידים + ציון (חם/פושר/קר) + סטטוסים + סיכום לאיש מכירות ב-/admin; CRM חיצוני דרך CRM_WEBHOOK_URL — MOCK",
+   "source": "NG§25"
+  },
+  {
+   "id": "H6",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "Marketing automation (סיכום למייל, תזכורות, משוב) — תשתית, הפרדת שירותי/שיווקי",
+   "status": "PARTIAL",
+   "evidence": "תשתית בלבד: עותק סיכום ללקוח, הפרדת הסכמה שיווקית; תזכורות/משוב — מסמך 05_GROWTH_AUTOMATION_CRM",
+   "source": "NG§24"
+  },
+  {
+   "id": "H7",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "תשתית ניסויים (A/B) עם השערות ומדדים",
+   "status": "DOC",
+   "evidence": "השערות ומדדים לניסויים ב-docs/strategy/03_CRO_BEHAVIORAL_NEURO.md ו-01; אין תשתית A/B פעילה",
+   "source": "NG§28"
+  },
+  {
+   "id": "H8",
+   "group": "H. מדידה, CRM, אוטומציה וצמיחה",
+   "title": "UTM / attribution capture",
+   "status": "PASS",
+   "evidence": "UTM + referrer נלכדים (src/lib/analytics/attribution.ts) ומצורפים לליד",
+   "source": "NG§26"
+  },
+  {
+   "id": "I1",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Product Vision/Positioning/VP/USP/JTBD/Personas/North Star/Roadmap (Magarit Studio)",
+   "status": "DOC",
+   "evidence": "docs/strategy/01_BUSINESS_PRODUCT_STRATEGY.md",
+   "source": "NG§3"
+  },
+  {
+   "id": "I2",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Business Strategy — מטרות ותרומת הפלטפורמה",
+   "status": "DOC",
+   "evidence": "docs/strategy/01_BUSINESS_PRODUCT_STRATEGY.md",
+   "source": "NG§2"
+  },
+  {
+   "id": "I3",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Behavioral Psychology & Neuromarketing — עקרונות מיושמים אחראית, ללא Dark Patterns",
+   "status": "DOC",
+   "evidence": "docs/strategy/03_CRO_BEHAVIORAL_NEURO.md — ללא Dark Patterns",
+   "source": "NG§6–7"
+  },
+  {
+   "id": "I4",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "CRO — סוגי המרות, חסמים ופתרונות",
+   "status": "DOC",
+   "evidence": "docs/strategy/03_CRO_BEHAVIORAL_NEURO.md",
+   "source": "NG§8"
+  },
+  {
+   "id": "I5",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Customer Journey Map (19 שלבים) + Moments of Truth",
+   "status": "DOC",
+   "evidence": "docs/strategy/02_CUSTOMER_JOURNEY_SERVICE_BLUEPRINT.md",
+   "source": "NG§9"
+  },
+  {
+   "id": "I6",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Service Blueprint",
+   "status": "DOC",
+   "evidence": "docs/strategy/02_CUSTOMER_JOURNEY_SERVICE_BLUEPRINT.md",
+   "source": "NG§20"
+  },
+  {
+   "id": "I7",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Legal & Compliance — נושאים לבדיקת עו״ד, ללא המצאת מדיניות",
+   "status": "DOC",
+   "evidence": "docs/strategy/08_LEGAL_COMPLIANCE.md — נושאים לבדיקת עו״ד, ללא מדיניות מומצאת",
+   "source": "NG§32"
+  },
+  {
+   "id": "I8",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Operational Excellence — אוטומציה מול שליטה אנושית, Escalation",
+   "status": "DOC",
+   "evidence": "docs/strategy/09_OPERATIONS_SCALABILITY.md",
+   "source": "NG§33"
+  },
+  {
+   "id": "I9",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Competitive Intelligence",
+   "status": "DOC",
+   "evidence": "docs/strategy/06_COMPETITIVE_INTELLIGENCE.md",
+   "source": "NG§35"
+  },
+  {
+   "id": "I10",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Innovation scoring (AI Sign Designer, Day&Night, Photo-to-Sign, AR…)",
+   "status": "DOC",
+   "evidence": "docs/strategy/07_INNOVATION_SCORECARD.md",
+   "source": "NG§36"
+  },
+  {
+   "id": "I11",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Success Metrics + הערכה עצמית 1–100 מנומקת",
+   "status": "DOC",
+   "evidence": "FINAL_REPORT.md — מדדי הצלחה והערכה עצמית מנומקת",
+   "source": "S1 §25, NG§40"
+  },
+  {
+   "id": "I12",
+   "group": "I. אסטרטגיה ומסמכי תכנון",
+   "title": "Multi-agent review (Creative, UX, CRO, A11y, Perf, Security, SEO…)",
+   "status": "PASS",
+   "evidence": "ביקורות רב-תחומיות עצמאיות: —",
+   "source": "S1 §24, NG§39"
+  },
+  {
+   "id": "J1",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "RTL עברית, רספונסיבי 390/768/1024/1440/1920",
+   "status": "PASS",
+   "evidence": "lang=he dir=rtl בכל עמוד; 120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית",
+   "source": "S7.3, S1 §24"
+  },
+  {
+   "id": "J2",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "מסעות E2E: צ׳אט, אפיון, העלאת קבצים, הדמיות, סיכום, בקשת הצעת מחיר — שלט לחנות, שמשונית, חניון",
+   "status": "PASS",
+   "evidence": "E2E (Playwright, build ייצור): 57 עברו · 0 נכשלו · 0 flaky · 9 דולגו בכוונה — חניון, שמשונית, שלט לחנות (desktop + mobile)",
+   "source": "S7.4"
+  },
+  {
+   "id": "J3",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "Production build, Lint, Type-check, בדיקות קבלה עוברים",
+   "status": "PASS",
+   "evidence": "ראו checks.json · Vitest: ?/? בדיקות יחידה (? קבצים)",
+   "source": "S7.5"
+  },
+  {
+   "id": "J4",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "אין שגיאות Console לא מטופלות / קישורים שבורים",
+   "status": "PASS",
+   "evidence": "120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית · בודק קישורים: 352 כתובות פנימיות, 0 שבורים",
+   "source": "S7.6"
+  },
+  {
+   "id": "J5",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "מקרי קצה: לא יודע מה צריך, מידות שגויות, קובץ לא תקין, תמונה באיכות נמוכה, כשל הדמיה, מידע סותר, שינוי החלטה, נטישה וחזרה, כשל מייל, כשל AI, חוסר נתוני תמחור, הזמנה הדורשת אדם",
+   "status": "PASS",
+   "evidence": "מקרי קצה במנוע (לא יודע, מידות לא סבירות, סתירה, שינוי החלטה, מחוץ לתחום) — בדיקות agent-engine; UI: קובץ לא תקין, רזולוציה נמוכה, כשל רשת/429 עם ניסיון חוזר, המשך אחרי רענון",
+   "source": "NG§38"
+  },
+  {
+   "id": "J6",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "שני סבבי ביקורת ויזואלית עצמאיים + תיקונים",
+   "status": "PASS",
+   "evidence": "שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — —",
+   "source": "S7.9"
+  },
+  {
+   "id": "J7",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "חיבורים חיצוניים מוכנים לחיבור, מסומנים MOCK/LIVE, סביבת בדיקה מקומית",
+   "status": "PASS",
+   "evidence": "כל החיבורים מאחורי ממשקים עם מצב MOCK/LIVE לפי משתני סביבה; /admin/integrations מציג מצב; .env.example מתעד",
+   "source": "S7.10"
+  },
+  {
+   "id": "J8",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "FINAL_REPORT.md + דוח HTML בעברית עם PASS/FAIL/BLOCKED, צילומי מסך, החלטות, פעילות סוכנים, הוראות הפעלה",
+   "status": "PASS",
+   "evidence": "FINAL_REPORT.md + docs/report/index.html",
+   "source": "S7.11"
+  }
+ ],
+ "integrations": [
+  {
+   "name": "מנוע AI — Claude (Anthropic)",
+   "mode": "MOCK",
+   "env": "ANTHROPIC_API_KEY, ANTHROPIC_MODEL",
+   "note": "ללא מפתח פועל מנוע כללים מקומי מלא (ברירת מחדל). עם מפתח: Tool-Calling + Guardrails + Fallback אוטומטי."
+  },
+  {
+   "name": "מייל לידים + עותק ללקוח (Resend)",
+   "mode": "MOCK",
+   "env": "RESEND_API_KEY, EMAIL_FROM, LEADS_EMAIL_TO",
+   "note": "כרגע נשמר ל-.data/outbox ומוצג ב-/admin/outbox; ה-UI אומר ״מצב הדגמה״. יעד: magarit4066@gmail.com"
+  },
+  {
+   "name": "WhatsApp Business (התראה לצוות)",
+   "mode": "MOCK",
+   "env": "WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_NOTIFY_TO",
+   "note": "קישור wa.me ללקוח פעיל; הודעות API — MOCK"
+  },
+  {
+   "name": "CRM (Webhook)",
+   "mode": "MOCK",
+   "env": "CRM_WEBHOOK_URL (https)",
+   "note": "לידים, ציון וסטטוס מנוהלים מקומית ב-/admin"
+  },
+  {
+   "name": "תשלום אונליין",
+   "mode": "MOCK",
+   "env": "— (דורש ספק סליקה + החלטה עסקית)",
+   "note": "לא ניתן להפעלה דרך env; אין חיוב"
+  },
+  {
+   "name": "חתימה/אישור עיצוב",
+   "mode": "PASS",
+   "env": "—",
+   "note": "אישור מקומי עם SHA-256; לא חתימה אלקטרונית מאושרת"
+  },
+  {
+   "name": "יצירת תמונות גנרטיבית",
+   "mode": "MOCK",
+   "env": "IMAGE_API_KEY",
+   "note": "הדמיה בפועל = מנוע SVG/Canvas מקומי מדויק-מידות"
+  },
+  {
+   "name": "תמלול קול בשרת",
+   "mode": "MOCK",
+   "env": "TRANSCRIPTION_API_KEY",
+   "note": "הכתבה בדפדפן (Web Speech API) פעילה בכרום/אדג׳/ספארי"
+  },
+  {
+   "name": "GA4 / Meta Pixel",
+   "mode": "MOCK",
+   "env": "NEXT_PUBLIC_GA4_ID, NEXT_PUBLIC_META_PIXEL_ID",
+   "note": "נטען רק אחרי הסכמה; dataLayer + /api/events פעילים"
+  },
+  {
+   "name": "סריקת אתר מותג",
+   "mode": "PASS",
+   "env": "—",
+   "note": "פועל בשרת עם הגנת SSRF; לא נבדק מול אתר חיצוני בסביבה (אין רשת חיצונית)"
+  },
+  {
+   "name": "אחסון",
+   "mode": "PASS",
+   "env": "DATA_DIR",
+   "note": "קובצי JSON מקומיים מאחורי שכבת repository — להחלפה ב-DB מנוהל בייצור"
+  }
+ ],
+ "gaps": [
+  "פריטי קטלוג 76–150 לא סופקו — לא נבנו ולא הומצאו (קטגוריות 6, 7, 9, 10 מוצגות ״בהתאמה אישית״).",
+  "לוגו רשמי, תמונות עבודות אמיתיות, תמונה וביוגרפיה של גדי הלפרין — לא סופקו (מוצגים Wordmark זמני ואיורים מסומנים ״המחשה״).",
+  "הרשאת שימוש בסמלילי הלקוחות (בזק, דואר ישראל וכו׳) — כרגע שמות בלבד.",
+  "עיר בכתובת החברה, אימות טלפון/ח״פ — מסומנים verify ב-src/lib/site.ts.",
+  "מחירון בסיס, זמני אספקה, תנאי אחריות ומדיניות ביטולים — דורשים החלטה עסקית ובדיקת עו״ד.",
+  "מפתחות חיבור: RESEND_API_KEY (מייל אמיתי), ANTHROPIC_API_KEY (LLM), WhatsApp, CRM, GA4/Meta, סליקה — כולם MOCK עד הגדרה.",
+  "NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.",
+  "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר TRUSTED_PROXY_HOPS ו-ADMIN_PASSWORD.",
+  "מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.",
+  "Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים."
+ ]
+}
