@@ -2,8 +2,8 @@ import { catName } from "@/components/content/catalog-helpers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { getCategory, getProduct, productHref, products, productsInCategory, routeLabels, splitProTip, studioHref, categoryHref } from "@/lib/catalog";
+import { ArrowLeft, Phone } from "lucide-react";
+import { categories, getCategory, getProduct, productHref, products, productsInCategory, routeLabels, splitProTip, studioHref, categoryHref } from "@/lib/catalog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, graph, productJsonLd, serviceJsonLd, webPageJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -13,10 +13,12 @@ import { ProductCard } from "@/components/content/ProductCard";
 import { ProductTags } from "@/components/content/ProductTags";
 import { RichText } from "@/components/content/rich";
 import { categoryContent } from "@/components/content/category-content";
-import { productSignStyle } from "@/components/content/sign-style";
+import { categoryArt, productArt } from "@/components/content/sign-style";
+import { countLabel } from "@/components/content/catalog-helpers";
 import { chatQuestionList, envLabel, lightingLabel, linkProductRefs, metaDescription, upsellForDisplay } from "@/components/content/product-text";
 import { btnGhostOnDark, btnPrimary, wrap } from "@/components/content/ui";
 import { getGuide, guideHref } from "@/data/guides";
+import { business } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -52,13 +54,18 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { body, tip } = splitProTip(p);
   const questions = chatQuestionList(p);
   const upsell = upsellForDisplay(p);
-  const style = productSignStyle(p, c.slug);
-  const lit = p.lighting === "lit";
+  const art = productArt(p, c.slug);
   const content = categoryContent[c.slug];
 
+  // 3 פריטים נוספים מאותה קטגוריה (הבאים אחריו, במעגל). קטגוריה עם פריט יחיד → קטגוריות סמוכות במקום.
   const siblings = productsInCategory(c.id);
   const at = siblings.findIndex((s) => s.id === p.id);
-  const related = [1, 2, 3, 4].map((o) => siblings[(at + o) % siblings.length]).filter((s, i, a) => s.id !== p.id && a.findIndex((x) => x.id === s.id) === i);
+  const related =
+    siblings.length < 2
+      ? []
+      : [1, 2, 3].map((o) => siblings[(at + o) % siblings.length]).filter((s, i, a) => s.id !== p.id && a.findIndex((x) => x.id === s.id) === i);
+  const ci = categories.findIndex((x) => x.id === c.id);
+  const nearby = related.length ? [] : [1, 2, 3].map((o) => categories[(ci + o) % categories.length]).filter((x) => x.id !== c.id);
 
   const guidesHere = content.guides.map((g) => getGuide(g)).filter((g): g is NonNullable<typeof g> => Boolean(g));
   const crumbs = [
@@ -71,7 +78,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     "סביבת התקנה": envLabel[p.environment],
     תאורה: lightingLabel[p.lighting],
     "מסלול הזמנה": routeLabels[p.orderRoute].short,
-    "המחיר נקבע לפי": p.pricingMethod,
+    "המחיר נקבע": p.pricingMethod,
   };
   const isService = c.id === 11 || p.id === 200;
   const ldMain = isService
@@ -98,10 +105,26 @@ export default async function ProductPage({ params }: { params: Params }) {
             {p.nameEn}
           </span>
         }
+        asideWide
         aside={
           <div className="space-y-4">
-            <ProductArt style={style} lit={lit} />
+            <ProductArt art={art} />
             <ProductTags product={p} size="md" />
+            {/* מתחת ל-lg ה-CTA עולה לכאן (בדסקטופ הוא בעמודה הצדדית, דביק) */}
+            <div className="bg-ink p-6 text-chalk lg:hidden">
+              <p className="text-[1.25rem] font-[800] leading-tight tracking-[-0.02em]">קבלו הדמיה והצעת מחיר בצ׳אט</p>
+              <p className="mt-2 text-[0.9rem] leading-relaxed text-mist/85">הפריט ייטען בשיחה עם כל פרטיו. כל מפרט נבדק על ידי הצוות לפני ייצור.</p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Link href={studioHref(p)} className={`${btnPrimary} h-12 px-6 text-[1rem] sm:flex-1`}>
+                  התחילו עם פריט זה
+                  <ArrowLeft aria-hidden className="size-5" strokeWidth={1.75} />
+                </Link>
+                <a href={`tel:${business.phone.e164}`} className={`${btnGhostOnDark} sm:flex-1`}>
+                  <Phone aria-hidden className="size-4" strokeWidth={1.75} />
+                  <span className="num">{business.phone.display}</span>
+                </a>
+              </div>
+            </div>
           </div>
         }
         dim={
@@ -177,7 +200,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <aside className="md:col-span-5 lg:col-span-4 lg:col-start-9" aria-label="מפרט והזמנה">
           <div className="space-y-6 md:sticky md:top-[calc(var(--header-h)+1.5rem)]">
-            <div className="bg-ink p-7 text-chalk">
+            <div className="hidden bg-ink p-7 text-chalk lg:block">
               <h2 className="text-[1.5rem] font-[800] leading-tight tracking-[-0.02em]">קבלו הדמיה והצעת מחיר בצ׳אט</h2>
               <p className="mt-3 text-[0.94rem] leading-relaxed text-mist/85">הפריט ייטען בשיחה עם כל פרטיו. ההדמיה היא המחשה רעיונית; כל מפרט נבדק על ידי צוות מאגרית מימד לפני ייצור.</p>
               <div className="mt-6 flex flex-col gap-3">
@@ -214,7 +237,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   </dd>
                 </div>
                 <div className="grid grid-cols-[7.5rem_1fr] gap-4 border-b border-ink/12 py-3.5">
-                  <dt className="text-steel">המחיר נקבע לפי</dt>
+                  <dt className="text-steel">המחיר נקבע</dt>
                   <dd className="leading-relaxed">
                     <span className="font-semibold">{p.pricingMethod}</span>
                     <span className="mt-1 block text-[0.8125rem] text-graphite/70">אין מחירון באתר — הצעה נשלחת לאחר בדיקת הצוות.</span>
@@ -231,23 +254,54 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className={`${wrap} py-12 md:py-20`}>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <h2 id="rel-h" className="text-h2 font-[850] tracking-[-0.03em]">
-                עוד בקטגוריה
+                פריטים נוספים בקטגוריה
               </h2>
               <Link href={categoryHref(c)} className="inline-flex items-center gap-2 text-amber-deep underline-offset-4 hover:underline">
-                לכל הפריטים ב{catName(c).length > 40 ? "קטגוריה" : `“${catName(c)}”`}
+                לכל {siblings.length} הפריטים בקטגוריה
                 <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
               </Link>
             </div>
-            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-6 border-t border-ink/12 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-5 sm:border-t-0 lg:grid-cols-3">
               {related.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="flex">
                   <ProductCard product={r} />
                 </li>
               ))}
             </ul>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <nav aria-labelledby="near-h" className="border-t border-ink/10 bg-chalk">
+          <div className={`${wrap} py-12 md:py-20`}>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="near-h" className="text-h2 font-[850] tracking-[-0.03em]">
+                המשיכו בקטלוג
+              </h2>
+              <Link href="/signage" className="inline-flex items-center gap-2 text-amber-deep underline-offset-4 hover:underline">
+                לכל פתרונות השילוט
+                <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
+              </Link>
+            </div>
+            <ul className="mt-6 border-t border-ink/12 sm:mt-10 sm:grid sm:grid-cols-3 sm:gap-5 sm:border-t-0">
+              {nearby.map((x) => (
+                <li key={x.id} className="flex">
+                  <article className="group relative flex h-full w-full items-center gap-4 border-b border-ink/12 py-4 sm:flex-col sm:items-stretch sm:gap-0 sm:border sm:bg-paper sm:py-0 sm:hover:border-ink/40">
+                    <ProductArt art={categoryArt(x)} caption={false} className="aspect-square w-24 shrink-0 rounded-xs sm:aspect-[8/5] sm:w-full sm:rounded-none" />
+                    <div className="min-w-0 flex-1 sm:p-5">
+                      <h3 className="text-[1.02rem] font-bold leading-snug text-balance sm:text-[1.15rem]">
+                        <Link href={categoryHref(x)} className="after:absolute after:inset-0 after:content-['']">
+                          {catName(x)}
+                        </Link>
+                      </h3>
+                      <p className="mt-1 text-[0.9rem] text-graphite/80">{countLabel(x).main}</p>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      )}
     </>
   );
 }

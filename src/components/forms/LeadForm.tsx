@@ -25,16 +25,21 @@ export interface LeadFormProps {
   title?: string;
   intro?: string;
   submitLabel?: string;
-  onSubmitted?: (r: { leadId: string; delivery: LeadDelivery; projectId?: string }) => void;
+  onSubmitted?: (r: { leadId: string; delivery: LeadDelivery; projectId?: string; city?: string }) => void;
   className?: string;
 }
 
-type Fields = { name: string; phone: string; email: string; company: string; message: string; consentMarketing: boolean; website: string };
+type Fields = { name: string; phone: string; email: string; company: string; city: string; message: string; consentMarketing: boolean; website: string };
 type FieldKey = "name" | "phone" | "email" | "message";
 type Errors = Partial<Record<FieldKey, string>>;
 type Status = { s: "idle" } | { s: "sending" } | { s: "success"; delivery: LeadDelivery; customerCopy?: string; projectUrl?: string } | { s: "error"; message: string; saved: boolean };
 
-const EMPTY: Fields = { name: "", phone: "", email: "", company: "", message: "", consentMarketing: false, website: "" };
+const EMPTY: Fields = { name: "", phone: "", email: "", company: "", city: "", message: "", consentMarketing: false, website: "" };
+
+/** Mirrors the server's anti-bot minimum fill time (lead-rules MIN_FILL_MS = 2500). A fast (autofill) submit
+ *  waits out the remainder quietly behind the spinner instead of failing with an error. */
+const MIN_FILL_MS = 2600;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function validate(kind: LeadKind, f: Fields, hasProject: boolean): Errors {
   const e: Errors = {};
@@ -42,8 +47,7 @@ function validate(kind: LeadKind, f: Fields, hasProject: boolean): Errors {
   if (!f.phone.trim()) e.phone = "נא להזין מספר טלפון";
   else if (!normalizeIsraeliPhone(f.phone)) e.phone = "מספר טלפון ישראלי לא תקין (לדוגמה 050-1234567)";
   const email = f.email.trim();
-  if (kind === "quote" && !email) e.email = "נא להזין דוא״ל — לשם נשלח סיכום הפרויקט";
-  else if (email && !EMAIL_RE.test(email)) e.email = "כתובת דוא״ל לא תקינה";
+  if (email && !EMAIL_RE.test(email)) e.email = "כתובת דוא״ל לא תקינה";
   if (kind === "contact" && !hasProject && f.message.trim().length < 2) e.message = "ספרו לנו בקצרה במה נוכל לעזור";
   return e;
 }
@@ -53,7 +57,8 @@ const ORDER: FieldKey[] = ["name", "phone", "email", "message"];
 /** Shared engine of QuoteForm / ContactForm. Success is shown ONLY after a 2xx with ok:true (E3). */
 export function LeadForm({ kind, project, transcript, compact, tone = "day", title, intro, submitLabel, onSubmitted, className }: LeadFormProps) {
   const uid = useId();
-  const [f, setF] = useState<Fields>(EMPTY);
+  const askCity = kind === "quote" && project?.installation?.needed === true;
+  const [f, setF] = useState<Fields>(() => ({ ...EMPTY, city: project?.installation?.city ?? "" }));
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
   const [status, setStatus] = useState<Status>({ s: "idle" });
@@ -98,17 +103,25 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
     }
     setStatus({ s: "sending" });
 
+    // anti-bot floor: never punish a fast human (autofill) — wait out the rest silently
+    const early = startedAt.current + MIN_FILL_MS - Date.now();
+    if (early > 0) await sleep(early);
+
+    const city = askCity ? f.city.trim().slice(0, 80) : "";
+    const projectToSave: ProjectSpec | undefined =
+      project && city ? { ...project, installation: { ...(project.installation ?? {}), city } } : project;
+
     let projectId: string | undefined;
     let projectUrl: string | undefined;
-    let message = f.message.trim();
-    if (project) {
-      const saved = await saveProjectClient(project, transcript);
+    let message = [f.message.trim(), city && `עיר / יישוב ההתקנה: ${city}`].filter(Boolean).join("\n");
+    if (projectToSave) {
+      const saved = await saveProjectClient(projectToSave, transcript);
       if (saved.ok) {
         projectId = saved.id;
         projectUrl = saved.url;
       } else {
         // never lose the spec: fall back to a compact text version inside the message
-        const spec = [project.productName, project.text && `«${project.text}»`, project.widthCm && project.heightCm && `${project.widthCm}×${project.heightCm} ס״מ`, project.quantity && `כמות ${project.quantity}`].filter(Boolean).join(" · ");
+        const spec = [projectToSave.productName, projectToSave.text && `«${projectToSave.text}»`, projectToSave.widthCm && projectToSave.heightCm && `${projectToSave.widthCm}×${projectToSave.heightCm} ס״מ`, projectToSave.quantity && `כמות ${projectToSave.quantity}`].filter(Boolean).join(" · ");
         message = [message, spec && `מפרט מהסטודיו (לא נשמר כפרויקט): ${spec}`].filter(Boolean).join("\n").slice(0, 2000);
       }
     }
@@ -139,7 +152,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
         setStatus({ s: "success", delivery: body.delivery, customerCopy: body.customerCopy, projectUrl });
         track(kind === "quote" ? "quote_requested" : "contact_submitted", { delivery: body.delivery, has_project: Boolean(projectId) });
         track("lead_submitted", { kind, delivery: body.delivery });
-        onSubmitted?.({ leadId: body.leadId, delivery: body.delivery, projectId });
+        onSubmitted?.({ leadId: body.leadId, delivery: body.delivery, projectId, city: city || undefined });
         return;
       }
       if (body?.issues?.length) {
@@ -276,7 +289,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
         </div>
         <div>
           <label htmlFor={`${uid}-email`} className={label}>
-            דוא״ל {kind === "quote" ? <span aria-hidden>*</span> : <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>}
+            דוא״ל <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>
           </label>
           <input
             id={`${uid}-email`}
@@ -285,7 +298,6 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             inputMode="email"
             autoComplete="email"
             dir="ltr"
-            required={kind === "quote"}
             maxLength={254}
             value={f.email}
             onChange={(e) => set("email", e.target.value)}
@@ -296,7 +308,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
           />
           {kind === "quote" && !showErr("email") && (
             <p id={`${uid}-email-h`} className={help}>
-              לשם נשלח סיכום הפרויקט.
+              נשלח לכם עותק אם תמלאו.
             </p>
           )}
           <FieldError id={`${uid}-email-e`} msg={showErr("email")} cls={err} />
@@ -307,6 +319,26 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
           </label>
           <input id={`${uid}-company`} name="company" autoComplete="organization" maxLength={120} value={f.company} onChange={(e) => set("company", e.target.value)} className={input()} />
         </div>
+        {askCity && (
+          <div>
+            <label htmlFor={`${uid}-city`} className={label}>
+              עיר / יישוב ההתקנה <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>
+            </label>
+            <input
+              id={`${uid}-city`}
+              name="city"
+              autoComplete="address-level2"
+              maxLength={80}
+              value={f.city}
+              onChange={(e) => set("city", e.target.value)}
+              aria-describedby={`${uid}-city-h`}
+              className={input()}
+            />
+            <p id={`${uid}-city-h`} className={help}>
+              עוזר לנו לתאם מדידה והתקנה.
+            </p>
+          </div>
+        )}
         <div className={cn(!compact && "sm:col-span-2")}>
           <label htmlFor={`${uid}-message`} className={label}>
             {kind === "quote" ? "הערות לצוות" : "במה נוכל לעזור?"} {kind === "contact" && !hasProject ? <span aria-hidden>*</span> : <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>}
@@ -319,7 +351,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             value={f.message}
             onChange={(e) => set("message", e.target.value)}
             onBlur={() => blur("message")}
-            placeholder={kind === "quote" ? "מועד רצוי, כתובת להתקנה, שאלות…" : "למשל: שלט מואר לחזית חנות, 4 מטר, בעיר…"}
+            placeholder={kind === "quote" ? "מועד רצוי, שאלות…" : "למשל: שלט מואר לחזית חנות, 4 מטר, בעיר…"}
             aria-invalid={Boolean(showErr("message"))}
             aria-describedby={describedBy("message")}
             className={cn(input(showErr("message")), "resize-y leading-relaxed")}

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/content/PageHeader";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { DimLine } from "@/components/content/DimLine";
 import { wrap } from "@/components/content/ui";
+import { Plaque } from "@/components/content/pages/Plaque";
 
 const PATH = "/about";
 const DESC = `${business.legalName} — ${business.tagline}. ${business.leader.name} מוביל את החברה, עם ${business.experienceLabel} בענף. כך אנחנו עובדים, מה אנחנו עושים, מה לא — ואיך עוזר ה־AI עובד לצד מומחים.`;
@@ -57,12 +58,8 @@ export default function AboutPage() {
         eyebrow="החברה"
         title="מי עומד מאחורי השלטים"
         lead={`${business.legalName}. ${business.tagline}. ${business.leader.name} מוביל את החברה, עם ${business.experienceLabel} בענף.`}
-        aside={
-          <div className="border-t-2 border-ink pt-4 text-start">
-            <p className="num font-serif text-[clamp(4.5rem,3rem+6vw,8rem)] font-medium leading-[0.9] tracking-[-0.03em]">30+</p>
-            <p className="mt-2 text-graphite/80">שנות ניסיון בתכנון, ייצור והתקנת שילוט</p>
-          </div>
-        }
+        aside={<Plaque />}
+        asideWide
         dim={<>תכנון · ייצור · התקנה</>}
       />
 

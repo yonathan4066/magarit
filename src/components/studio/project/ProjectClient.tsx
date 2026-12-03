@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Loader2, PenLine, Printer, ShieldCheck, Trash2 } from "lucide-react";
 import type { ProjectSpec } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { approveProjectClient, deleteProjectClient, getProjectToken } from "@/components/forms/project-client";
-import { QuoteSlot, deliveryMessage } from "../QuoteSlot";
+import { DeliveryNotice, QuoteSlot } from "../QuoteSlot";
 import type { LeadDelivery } from "@/components/forms/LeadForm";
 
 function useOwner(id: string) {
@@ -32,6 +32,17 @@ export function ProjectToolbar({ id }: { id: string }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const delRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  // focus management for the destructive confirm: open → the safe "ביטול"; cancel → back to "מחיקת הפרויקט"
+  useEffect(() => {
+    if (confirm) cancelRef.current?.focus();
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      delRef.current?.focus();
+    }
+  }, [confirm]);
 
   const copy = async () => {
     const url = window.location.href.split("#")[0];
@@ -66,24 +77,36 @@ export function ProjectToolbar({ id }: { id: string }) {
         {copied ? "הקישור הועתק" : "העתקת קישור לשיתוף"}
       </button>
       {owner && !confirm && (
-        <button type="button" className={cn(btn, "hover:text-danger")} onClick={() => setConfirm(true)}>
+        <button ref={delRef} type="button" className={cn(btn, "hover:text-danger")} onClick={() => setConfirm(true)}>
           <Trash2 className="size-4" strokeWidth={1.5} aria-hidden />
           מחיקת הפרויקט
         </button>
       )}
       {owner && confirm && (
-        <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-danger/30 bg-chalk py-1 ps-4 pe-1 text-sm text-ink" role="alert">
+        <span className="inline-flex flex-wrap items-center gap-2 rounded-full border border-danger/30 bg-chalk py-1 ps-4 pe-1 text-sm text-ink" role="group" aria-label="אישור מחיקה">
           למחוק את הפרויקט וכל הקבצים? אין דרך לשחזר.
           <button type="button" onClick={del} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-danger px-3 text-chalk">
             {busy && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
             מחיקה
           </button>
-          <button type="button" onClick={() => setConfirm(false)} className="h-8 rounded-full px-3 text-iron hover:text-ink">
+          <button
+            ref={cancelRef}
+            type="button"
+            onClick={() => {
+              returnFocus.current = true;
+              setConfirm(false);
+            }}
+            className="h-8 rounded-full px-3 text-iron hover:text-ink"
+          >
             ביטול
           </button>
         </span>
       )}
-      {err && <p className="w-full text-sm text-danger">{err}</p>}
+      {err && (
+        <p role="alert" className="w-full text-sm text-danger">
+          {err}
+        </p>
+      )}
     </div>
   );
 }
@@ -217,12 +240,7 @@ export function ProjectQuote({ project }: { project: ProjectSpec }) {
   useEffect(() => {
     track("quote_form_viewed", { where: "project-page" });
   }, []);
-  if (done)
-    return (
-      <p role="status" className="rounded-sm border border-line bg-paper p-4 text-sm text-ink">
-        {deliveryMessage(done)}
-      </p>
-    );
+  if (done) return <DeliveryNotice delivery={done} project={project} projectUrl={`/project/${project.id}`} tone="day" />;
   return (
     <QuoteSlot
       project={project}

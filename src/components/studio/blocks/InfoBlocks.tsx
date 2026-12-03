@@ -2,19 +2,61 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowUpLeft, Check, CheckCircle2, Copy, Eye, Info, Loader2, Mail, MessageCircle, Phone, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { handoffLinks } from "../contact";
 import { SpecSheet } from "../SpecSheet";
-import { QuoteSlot, deliveryMessage } from "../QuoteSlot";
+import { DeliveryNotice, QuoteSlot } from "../QuoteSlot";
 import type { LeadDelivery } from "@/components/forms/LeadForm";
 import type { BlockCtx, BlockOf } from "./types";
 import { GhostButton, PrimaryButton } from "./ui";
 
 /* ───────── visualization pointer ───────── */
 
+const SceneThumb = dynamic(() => import("../SceneThumb"), {
+  ssr: false,
+  loading: () => <span aria-hidden className="absolute inset-0 animate-pulse bg-graphite motion-reduce:animate-none" />,
+});
+
+/** The first visual of the conversation (mobile): a 16:9 preview card in the stream — the WOW moment, one tap from the tab. */
+export function VisualPreviewCard({ ctx, title, caption }: { ctx: Pick<BlockCtx, "project" | "isMobile" | "showVisual">; title?: string; caption?: string }) {
+  const snap = ctx.project.visualizationUrl;
+  return (
+    <button
+      type="button"
+      data-testid="visual-preview-card"
+      onClick={() => {
+        ctx.showVisual();
+        track("visualization_viewed", { from: "chat-card", device: ctx.isMobile ? "mobile" : "desktop" });
+      }}
+      className="group block w-full overflow-hidden rounded-md border border-iron/70 bg-graphite text-start transition-colors duration-300 hover:border-aluminium/50"
+    >
+      <span className="relative block aspect-video w-full overflow-hidden bg-ink">
+        {snap ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={snap} alt="" className="absolute inset-0 size-full object-cover" />
+        ) : (
+          <SceneThumb project={ctx.project} id={ctx.project.id.slice(0, 6)} className="absolute inset-0 h-full w-full" />
+        )}
+        <span className="absolute top-2 start-2 rounded-xs bg-ink/80 px-1.5 py-0.5 text-[0.6875rem] font-medium text-mist">הדמיה רעיונית</span>
+      </span>
+      <span className="flex items-center gap-3 px-3.5 py-2.5">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.9375rem] font-medium text-chalk">{title || "ההדמיה הראשונה מוכנה"}</span>
+          <span className="mt-0.5 block text-[0.8125rem] leading-snug text-steel">{caption || "הקישו לצפייה — יום ולילה, צבע, תאורה וגודל"}</span>
+        </span>
+        <ArrowUpLeft className="size-4 shrink-0 text-steel transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+      </span>
+    </button>
+  );
+}
+
 export function VisualizationBlock({ block, ctx }: { block: BlockOf<"visualization">; ctx: BlockCtx }) {
+  // mobile: the first visual of the conversation is a big inline preview (the visualizer itself lives in a tab)
+  const firstVizMsg = ctx.transcript.find((m) => m.ui?.some((b) => b.type === "visualization"))?.id;
+  if (ctx.isMobile && firstVizMsg === ctx.messageId) return <VisualPreviewCard ctx={ctx} title={block.title} caption={block.caption} />;
   return (
     <button
       type="button"
@@ -24,7 +66,7 @@ export function VisualizationBlock({ block, ctx }: { block: BlockOf<"visualizati
       }}
       className="group flex w-full items-center gap-4 rounded-md border border-iron/70 bg-graphite p-3 text-start transition-colors duration-300 hover:border-aluminium/50"
     >
-      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-sm bg-ink">
+      <span className="relative grid h-14 w-[5.5rem] shrink-0 place-items-center overflow-hidden rounded-sm bg-ink">
         {ctx.project.visualizationUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={ctx.project.visualizationUrl} alt="" className="size-full object-cover" />
@@ -36,7 +78,7 @@ export function VisualizationBlock({ block, ctx }: { block: BlockOf<"visualizati
       <span className="min-w-0 flex-1">
         <span className="block text-[0.9375rem] font-medium text-chalk">{block.title || "ההדמיה עודכנה"}</span>
         <span className="mt-0.5 block text-[0.8125rem] leading-snug text-steel">
-          {block.caption || (ctx.isMobile ? "לחצו לצפייה בהדמיה" : "מוצגת בפאנל — שנו צבע, תאורה וגודל ותראו מיד")}
+          {block.caption || (ctx.isMobile ? "הקישו לצפייה בהדמיה" : "מוצגת בפאנל — שנו צבע, תאורה וגודל ותראו מיד")}
         </span>
       </span>
       <ArrowUpLeft className="size-4 shrink-0 text-steel transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
@@ -116,7 +158,7 @@ export function SummaryBlock({ ctx }: { block: BlockOf<"summary">; ctx: BlockCtx
         <span className="rounded-xs border border-iron px-1.5 py-0.5 text-[0.6875rem] text-aluminium">הדמיה רעיונית · טיוטה</span>
       </div>
       <div className="px-4 py-1">
-        <SpecSheet project={ctx.project} />
+        <SpecSheet project={ctx.project} collapsible={ctx.isMobile} />
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-iron/50 px-4 py-3">
         {ctx.saved ? (
@@ -134,12 +176,16 @@ export function SummaryBlock({ ctx }: { block: BlockOf<"summary">; ctx: BlockCtx
             </GhostButton>
           </>
         ) : (
-          <PrimaryButton onClick={save} disabled={state === "saving"}>
+          <PrimaryButton onClick={save} disabled={state === "saving"} aria-busy={state === "saving"}>
             {state === "saving" && <Loader2 className="size-4 animate-spin" aria-hidden />}
             שמירה ופתיחת סיכום להדפסה
           </PrimaryButton>
         )}
-        {state === "error" && <p className="text-xs text-amber-soft">השמירה נכשלה. נסו שוב.</p>}
+        {state === "error" && (
+          <p role="alert" className="text-xs text-amber-soft">
+            השמירה נכשלה. נסו שוב.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -154,13 +200,7 @@ export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: 
   }, [ctx.project.journey]);
   // survives reloads: the answered label records whether it was really emailed or demo-stored
   const done: LeadDelivery | null = delivery ?? (ctx.answered ? (ctx.answered.includes(DEMO_MARK) ? "mocked" : "sent") : null);
-  if (done)
-    return (
-      <p role="status" className="flex items-start gap-2 rounded-md border border-iron/60 bg-graphite px-4 py-3 text-sm leading-relaxed text-mist">
-        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-amber" aria-hidden />
-        {deliveryMessage(done)}
-      </p>
-    );
+  if (done) return <DeliveryNotice delivery={done} project={ctx.project} projectUrl={ctx.saved?.url} />;
   return (
     <div className="rounded-md border border-iron/60 bg-graphite p-4 sm:p-5">
       <QuoteSlot
@@ -176,7 +216,10 @@ export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: 
           ctx.act({
             blockId: block.id,
             type: "submit",
-            patch: { stage: "quote-requested" },
+            patch: {
+              stage: "quote-requested",
+              ...(r.city ? { installation: { ...(ctx.project.installation ?? {}), city: r.city } } : {}),
+            },
             label: r.delivery === "sent" ? "שלחתי בקשה להצעת מחיר" : `שלחתי בקשה להצעת מחיר ${DEMO_MARK}`,
           });
         }}

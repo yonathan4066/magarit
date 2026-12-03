@@ -25,10 +25,9 @@ describe("Israeli phone validation", () => {
 describe("lead schema", () => {
   const base = { kind: "quote", name: "דנה כהן", phone: "050-1234567", email: "dana@example.com" };
   it("accepts a valid quote", () => expect(leadInputSchema.safeParse(base).success).toBe(true));
-  it("requires email for quotes and message for plain contact", () => {
-    const q = leadInputSchema.safeParse({ ...base, email: "" });
-    expect(q.success).toBe(false);
-    expect(q.error?.issues[0].message).toMatch(/דוא״ל/);
+  it("email is optional for quotes (phone is the contact); message is required for plain contact", () => {
+    expect(leadInputSchema.safeParse({ ...base, email: "" }).success).toBe(true);
+    expect(leadInputSchema.safeParse({ kind: "quote", name: "דנה כהן", phone: "050-1234567" }).success).toBe(true);
     const c = leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567" });
     expect(c.success).toBe(false);
     expect(leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567", message: "שלט לחנות" }).success).toBe(true);

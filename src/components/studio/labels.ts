@@ -131,3 +131,27 @@ export function projectSummaryText(p: ProjectSpec): string {
   if (inst) rows.push(`התקנה: ${inst}`);
   return rows.join("\n");
 }
+
+/** Project colours reach inline styles: accept only plain hex (render-side guard, S4). */
+export function safeColor(c: string | undefined | null): string {
+  return c && /^#[0-9a-f]{3,8}$/i.test(c) ? c : "transparent";
+}
+
+/** Spec rows that mean something for this journey (a parking sign has no lighting, colours or design source). */
+export type SpecField = "style" | "dims" | "quantity" | "material" | "lighting" | "text" | "colors" | "installation" | "design";
+export function relevantFields(p: Pick<ProjectSpec, "journey" | "style" | "lighting" | "colors" | "design">): Set<SpecField> {
+  const all: SpecField[] = ["style", "dims", "quantity", "material", "lighting", "text", "colors", "installation", "design"];
+  const out = new Set(all);
+  const parking = p.journey === "parking" || p.style === "parking-sign";
+  const banner = p.journey === "banner" || p.style === "banner";
+  if (parking) {
+    if (!p.lighting) out.delete("lighting");
+    if (!p.colors) out.delete("colors");
+    if (!p.design?.hasPrintReadyFile && !p.design?.needsDesign) out.delete("design");
+  }
+  if (banner && !p.lighting) out.delete("lighting");
+  return out;
+}
+
+/** "לפי הקובץ המצורף" — text and colours are defined by the customer's print file. */
+export const BY_FILE = "לפי הקובץ המצורף";

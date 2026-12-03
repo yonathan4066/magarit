@@ -1,6 +1,7 @@
 import type { Arrow } from "@/lib/agent/types";
 import { isLight, luminance, mix, shade, tint } from "@/lib/visualizer/color";
 import { isLetterStyle, layoutSign, type Box } from "@/lib/visualizer/scene";
+import { fitText } from "@/lib/visualizer/text";
 import type { SignRender } from "@/lib/visualizer/types";
 
 /**
@@ -141,7 +142,15 @@ export function SignBody({
         </linearGradient>
       </defs>
       {spillLayer}
-      {letters ? (
+      {letters && sign.artwork ? (
+        <Artwork
+          sign={sign}
+          box={{ x: -w / 2, y: -h / 2, w, h }}
+          night={night}
+          lit={lit}
+          backing
+        />
+      ) : letters ? (
         <Letters
           sign={sign}
           L={L}
@@ -249,6 +258,130 @@ function Logo({
       preserveAspectRatio="xMidYMid meet"
       opacity={night && !lit ? 0.35 : 1}
     />
+  );
+}
+
+/** What is printed on a face: the customer's own artwork, or text + arrow + logo. */
+function FaceContent({
+  sign,
+  L,
+  fill,
+  night,
+  lit,
+  inset = 0,
+}: {
+  sign: SignRender;
+  L: PartProps["L"];
+  fill: string;
+  night: boolean;
+  lit: boolean;
+  inset?: number;
+}) {
+  if (sign.artwork) {
+    const f = L.face;
+    const k = Math.min(f.w, f.h) * 0.04 + inset;
+    return (
+      <Artwork
+        sign={sign}
+        box={{ x: f.x + k, y: f.y + k, w: f.w - 2 * k, h: f.h - 2 * k }}
+        night={night}
+        lit={lit}
+      />
+    );
+  }
+  return (
+    <>
+      <TextContent sign={sign} L={L} fill={fill} />
+      {L.arrow ? <ArrowGlyph box={L.arrow} fill={fill} /> : null}
+      <Logo sign={sign} box={L.logo} night={night} lit={lit} />
+    </>
+  );
+}
+
+/**
+ * The customer's print file on the face. An image is drawn as-is (scaled to fit, never cropped);
+ * any other file is a neutral placard — "העיצוב שלכם" + the file name — never a made-up design.
+ */
+function Artwork({
+  sign,
+  box,
+  night,
+  lit,
+  backing,
+}: {
+  sign: SignRender;
+  box: Box;
+  night: boolean;
+  lit: boolean;
+  /** letter styles have no face of their own: draw a thin backing plate */
+  backing?: boolean;
+}) {
+  const a = sign.artwork;
+  if (!a || box.w <= 0 || box.h <= 0) return null;
+  const dim = night && !lit ? 0.4 : 1;
+  const k = Math.min(box.w, box.h);
+  if (a.kind === "image")
+    return (
+      <g opacity={dim}>
+        {backing ? (
+          <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#f4f2ee" opacity={0.92} />
+        ) : null}
+        <image
+          href={a.url}
+          x={box.x}
+          y={box.y}
+          width={box.w}
+          height={box.h}
+          preserveAspectRatio="xMidYMid meet"
+        />
+      </g>
+    );
+  const main = "העיצוב שלכם";
+  const name = a.name ?? "לפי הקובץ להדפסה";
+  const tw = box.w * 0.82;
+  const big = fitText(main, tw, box.h * (name ? 0.34 : 0.5));
+  const small = fitText(name, tw, box.h * 0.16, 500);
+  const gap = big.size * 0.28;
+  const total = big.size * 0.75 + gap + small.size * 0.75;
+  const top = box.y + (box.h - total) / 2;
+  const pad = k * 0.07;
+  return (
+    <g opacity={dim}>
+      <rect x={box.x} y={box.y} width={box.w} height={box.h} fill="#f4f2ee" />
+      <rect
+        x={box.x + pad}
+        y={box.y + pad}
+        width={box.w - 2 * pad}
+        height={box.h - 2 * pad}
+        fill="none"
+        stroke="#8b8e95"
+        strokeWidth={Math.max(0.3, k * 0.012)}
+        strokeDasharray={`${k * 0.05} ${k * 0.035}`}
+      />
+      <text
+        x={box.x + box.w / 2}
+        y={top + big.size * 0.75}
+        fontSize={big.size}
+        fontFamily={SIGN_FONT}
+        fontWeight={800}
+        textAnchor="middle"
+        direction="rtl"
+        fill="#1b1b1e"
+      >
+        {main}
+      </text>
+      <text
+        x={box.x + box.w / 2}
+        y={top + big.size * 0.75 + gap + small.size * 0.75}
+        fontSize={small.size}
+        fontFamily={SIGN_FONT}
+        fontWeight={500}
+        textAnchor="middle"
+        fill="#5f6269"
+      >
+        {name}
+      </text>
+    </g>
   );
 }
 
@@ -739,9 +872,7 @@ function Plate({ sign, L, night, lit, id }: PartProps) {
             strokeWidth={k * 0.018}
           />
         ) : null}
-        <TextContent sign={sign} L={L} fill={textFill} />
-        {L.arrow ? <ArrowGlyph box={L.arrow} fill={textFill} /> : null}
-        <Logo sign={sign} box={L.logo} night={night} lit={lit} />
+        <FaceContent sign={sign} L={L} fill={textFill} night={night} lit={lit} />
         {!internal ? (
           <rect
             x={-w / 2}
@@ -879,9 +1010,7 @@ function Banner({ sign, L, night, lit, id, thumb }: PartProps) {
         />
       ) : null}
       <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={sign.bg} />
-      <TextContent sign={sign} L={L} fill={sign.fg} />
-      {L.arrow ? <ArrowGlyph box={L.arrow} fill={sign.fg} /> : null}
-      <Logo sign={sign} box={L.logo} night={night} lit={lit} />
+      <FaceContent sign={sign} L={L} fill={sign.fg} night={night} lit={lit} inset={inset * 2.2} />
       {!thumb ? (
         <rect
           x={-w / 2}
@@ -1021,7 +1150,9 @@ function Glass({ sign, L, night, lit, id }: PartProps) {
             fill="#000"
             opacity={0.08}
           />
-          <TextContent sign={sign} L={L} fill="#000" extra={{ opacity: 0.3 }} />
+          {sign.artwork ? null : (
+            <TextContent sign={sign} L={L} fill="#000" extra={{ opacity: 0.3 }} />
+          )}
           <rect
             x={-w / 2}
             y={-h / 2}
@@ -1066,9 +1197,7 @@ function Glass({ sign, L, night, lit, id }: PartProps) {
           opacity={0.6}
         />
       </g>
-      <TextContent sign={sign} L={L} fill={textFill} />
-      {L.arrow ? <ArrowGlyph box={L.arrow} fill={textFill} /> : null}
-      <Logo sign={sign} box={L.logo} night={night} lit={lit} />
+      <FaceContent sign={sign} L={L} fill={textFill} night={night} lit={lit} />
       {/* polished edge */}
       <rect
         x={-w / 2}

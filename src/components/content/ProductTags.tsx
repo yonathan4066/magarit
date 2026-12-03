@@ -11,7 +11,8 @@ export function ProductTags({ product, className, size = "sm" }: { product: Pick
     <ul className={cn("flex flex-wrap gap-1.5", size === "md" && "[&_li]:text-[0.8125rem]", className)} aria-label="מאפייני המוצר">
       <li className={pill}>{envLabel[product.environment]}</li>
       <li className={cn(pill, lit && "border-amber-deep/50 text-amber-deep")}>
-        <span aria-hidden className={cn("size-1.5 rounded-full", lit ? "bg-amber" : "border border-steel")} />
+        {/* daylight surface → amber-deep, not the LED amber (CREATIVE_DIRECTION: AA on paper) */}
+        <span aria-hidden className={cn("size-1.5 rounded-full", lit ? "bg-amber-deep" : "border border-steel")} />
         {lightingLabel[product.lighting]}
       </li>
       <li className={pill}>{routeLabels[product.orderRoute].short}</li>

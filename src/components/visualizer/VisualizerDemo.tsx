@@ -149,15 +149,14 @@ export function VisualizerDemo() {
           <h2 className="flex items-baseline gap-2 text-[0.9375rem] font-semibold">
             <span className="num text-[0.75rem] text-steel">03</span> סוג השלט
           </h2>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="סוג השלט">
+          <div className="grid grid-cols-3 gap-2" role="group" aria-label="סוג השלט">
             {DEMO_STYLES.map((s) => {
               const active = project.style === s;
               return (
                 <button
                   key={s}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
+                  aria-pressed={active}
                   onClick={() => patch({ style: s, lighting: STYLE_DEFAULTS[s].lighting, colors: undefined, variant: undefined })}
                   className={cn(
                     "overflow-hidden rounded-[var(--radius-md)] border bg-chalk text-start transition",

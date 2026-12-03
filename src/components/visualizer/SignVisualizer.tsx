@@ -138,6 +138,7 @@ export function SignVisualizer({
   }
   const [compare, setCompare] = useState(false);
   const [split, setSplit] = useState(0.5);
+  const [signFocus, setSignFocus] = useState(false);
 
   useEffect(() => {
     if (!photoUrl) return;
@@ -364,7 +365,7 @@ export function SignVisualizer({
     >
       {/* ── toolbar ── */}
       <div
-        role="toolbar"
+        role="group"
         aria-label="כלי הדמיה"
         className="flex flex-wrap items-center gap-1.5 border-b border-white/10 px-2.5 py-2 sm:px-3"
       >
@@ -457,6 +458,25 @@ export function SignVisualizer({
           }
           onPointerUp={() => (splitDrag.current = false)}
           onPointerCancel={() => (splitDrag.current = false)}
+          onClick={(e) => {
+            // single-pointer alternative to dragging (WCAG 2.5.7): a tap moves the divider, or places the sign
+            if (!isPhoto) return;
+            const t = e.target as Element;
+            if (t.closest?.(".vz-sign, [role=slider], button")) return;
+            const r = stageRef.current?.getBoundingClientRect();
+            if (!r || !r.width || !r.height) return;
+            if (compare) {
+              setSplitFromClient(e.clientX);
+              return;
+            }
+            const pl = currentPlacement();
+            setPlacement({
+              ...pl,
+              cx: clamp((e.clientX - r.left) / r.width, 0, 1),
+              cy: clamp((e.clientY - r.top) / r.height, 0, 1),
+            });
+            setAnnounce("השלט הוזז למקום שנבחר");
+          }}
         >
           {(["day", "night"] as const).map((mode) => {
             const active = (mode === "night") === night;
@@ -479,22 +499,29 @@ export function SignVisualizer({
                   className="h-full w-full"
                   title={active ? sceneTitle : undefined}
                   svgRef={mode === "night" ? nightSvg : daySvg}
+                  focusFrame={isPhoto && active && signFocus}
                   signProps={
                     isPhoto && active
                       ? {
                           tabIndex: 0,
                           role: "group",
                           "aria-roledescription": "שלט ניתן להזזה",
-                          "aria-label":
-                            "מיקום השלט על התמונה: חיצים להזזה, פלוס ומינוס לשינוי גודל",
+                          "aria-label": "מיקום השלט על התמונה",
+                          "aria-describedby": `${uid}-sign-hint`,
                           onPointerDown: onSignPointerDown,
                           onPointerMove: onSignPointerMove,
                           onPointerUp: onSignPointerUp,
                           onPointerCancel: onSignPointerUp,
                           onKeyDown: onSignKeyDown,
+                          onFocus: (e) =>
+                            setSignFocus(
+                              (e.currentTarget as Element).matches?.(":focus-visible") ?? true,
+                            ),
+                          onBlur: () => setSignFocus(false),
                           style: {
                             cursor: "move",
                             touchAction: "none",
+                            // the visible focus indicator is the dashed amber frame drawn by SceneSvg
                             outline: "none",
                           },
                           className: "vz-sign",
@@ -589,12 +616,18 @@ export function SignVisualizer({
         <span className="font-medium text-mist">
           {STYLE_LABELS[sign.style]}
         </span>
-        <span className="num text-mist">
-          {sign.widthCm} × {sign.heightCm}
+        <span className="text-mist">
+          <span className="num">
+            {sign.widthCm} × {sign.heightCm}
+          </span>
+          &nbsp;ס״מ
+          {sign.assumedDims ? <span className="text-steel"> (משוער)</span> : null}
         </span>
-        <span>ס״מ</span>
         <span aria-hidden>·</span>
-        <span>{sign.materialLabel}</span>
+        <span>
+          {sign.artwork ? "לפי הקובץ שלכם" : sign.materialLabel}
+          {sign.assumedMaterial && !sign.artwork ? " (לדוגמה)" : null}
+        </span>
         <span aria-hidden>·</span>
         <span>
           {LIGHTING_LABELS[sign.lighting]}
@@ -602,15 +635,15 @@ export function SignVisualizer({
             <>{" "}<span className="num">{sign.temperatureK}K</span></>
           ) : null}
         </span>
-        {isLetterStyle(sign.style) ? (
+        {isLetterStyle(sign.style) && !sign.artwork ? (
           <>
             <span aria-hidden>·</span>
             <span>
               גובה אות ~
               <span className="num">
                 {Math.round(sign.font.letterHeightCm)}
-              </span>{" "}
-              ס״מ
+              </span>
+              &nbsp;ס״מ
             </span>
           </>
         ) : null}
@@ -774,10 +807,13 @@ export function SignVisualizer({
                 <Minus aria-hidden className="size-3.5" />
               </button>
               <span
-                className="num min-w-[7.5rem] text-center text-[0.875rem] text-chalk"
+                className="min-w-[7.5rem] text-center text-[0.875rem] text-chalk"
                 aria-live="polite"
               >
-                {sign.widthCm} × {sign.heightCm} ס״מ
+                <span className="num">
+                  {sign.widthCm} × {sign.heightCm}
+                </span>
+                &nbsp;ס״מ
               </span>
               <button
                 type="button"
@@ -901,6 +937,11 @@ export function SignVisualizer({
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
+      {isPhoto ? (
+        <p id={`${uid}-sign-hint`} className="sr-only">
+          חצים להזזה, Shift+חץ לצעד גדול, פלוס ומינוס לשינוי גודל. אפשר גם להקיש על התמונה כדי להציב שם את השלט.
+        </p>
+      ) : null}
     </section>
   );
 }

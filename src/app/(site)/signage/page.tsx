@@ -11,7 +11,7 @@ import { ProductCard } from "@/components/content/ProductCard";
 import { FilterBar } from "@/components/content/FilterBar";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { categoryContent } from "@/components/content/category-content";
-import { categorySignStyle } from "@/components/content/sign-style";
+import { categoryArt } from "@/components/content/sign-style";
 import { countLabel, filterProducts, hasFilters, parseFilters, catName } from "@/components/content/catalog-helpers";
 import { wrap } from "@/components/content/ui";
 
@@ -65,19 +65,19 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
           </>
         }
         aside={
-          <dl className="grid grid-cols-3 gap-4 border-t border-ink pt-5 text-start">
-            <div>
-              <dt className="text-[0.8125rem] text-steel">קטגוריות</dt>
-              <dd className="num font-serif text-[2.4rem] font-semibold leading-none">{categories.length}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.8125rem] text-steel">פריטים בקטלוג</dt>
-              <dd className="num font-serif text-[2.4rem] font-semibold leading-none">{products.length}</dd>
-            </div>
-            <div>
-              <dt className="text-[0.8125rem] text-steel">מסלולי הזמנה</dt>
-              <dd className="num font-serif text-[2.4rem] font-semibold leading-none">{chatFlow.length}</dd>
-            </div>
+          <dl className="grid grid-cols-3 gap-4 border-t border-ink pt-5 text-start md:gap-3 lg:gap-4">
+            {(
+              [
+                ["קטגוריות", categories.length],
+                ["פריטים בקטלוג", products.length],
+                ["מסלולי הזמנה", chatFlow.length],
+              ] as const
+            ).map(([label, n]) => (
+              <div key={label} className="flex flex-col gap-1">
+                <dt className="whitespace-nowrap text-[0.8125rem] text-steel md:text-[0.75rem] lg:text-[0.8125rem]">{label}</dt>
+                <dd className="num font-serif text-[2.4rem] font-semibold leading-none md:text-[2rem] lg:text-[2.4rem]">{n}</dd>
+              </div>
+            ))}
           </dl>
         }
         dim={<>מידה, חומר, תאורה, התקנה — הכול מפורט בכל פריט</>}
@@ -107,9 +107,9 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
                 .
               </p>
             ) : (
-              <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <ul className="mt-6 border-t border-ink/12 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-5 sm:border-t-0 lg:grid-cols-3 xl:grid-cols-4">
                 {results.map((p) => (
-                  <li key={p.id}>
+                  <li key={p.id} className="flex">
                     <ProductCard product={p} />
                   </li>
                 ))}
@@ -146,7 +146,7 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
                     </div>
                     <div className="col-start-2 text-[0.9rem] md:col-start-auto">
                       <p className="flex items-center gap-2 font-semibold">
-                        <span aria-hidden className={`size-2 rounded-full ${count.custom ? "border border-steel" : "bg-amber"}`} />
+                        <span aria-hidden className={`size-2 rounded-full ${count.custom ? "border border-steel" : "bg-amber-deep"}`} />
                         {count.main}
                       </p>
                       {count.custom ? (
@@ -160,7 +160,7 @@ export default async function SignageHub({ searchParams }: { searchParams: SP })
                       </p>
                     </div>
                     <div className="hidden md:block">
-                      <ProductArt style={categorySignStyle(c)} lit={c.id === 1 || c.id === 2 || c.id === 11} caption={false} />
+                      <ProductArt art={categoryArt(c)} caption={false} />
                     </div>
                   </div>
                 </li>

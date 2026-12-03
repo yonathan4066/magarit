@@ -65,6 +65,13 @@ export interface SignRender {
   };
   /** customer logo (same-origin url / blob / data url) */
   logoUrl?: string;
+  /**
+   * The customer's own print-ready artwork. An image is drawn on the sign face as-is; any other file
+   * (PDF, AI, EPS…) becomes a neutral placard naming the file. Never "שם העסק" when the design is theirs.
+   */
+  artwork?: { kind: "image"; url: string; name: string } | { kind: "file"; name?: string };
+  /** true when the material is a style default (the customer did not choose one) */
+  assumedMaterial?: boolean;
   /** banner-only finishing */
   grommets: boolean;
   reflective: boolean;

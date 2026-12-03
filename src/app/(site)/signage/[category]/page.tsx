@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
 import { categories, categoryHref, getCategory, productHref, productsInCategory, studioHref } from "@/lib/catalog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd, graph, itemListJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
@@ -12,11 +12,12 @@ import { ProductCard } from "@/components/content/ProductCard";
 import { FaqList } from "@/components/content/FaqList";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { getCategoryContent } from "@/components/content/category-content";
-import { categorySignStyle } from "@/components/content/sign-style";
+import { categoryArt } from "@/components/content/sign-style";
 import { countLabel, catName } from "@/components/content/catalog-helpers";
 import { plainText } from "@/components/content/rich";
 import { btnGhost, btnPrimary, wrap } from "@/components/content/ui";
 import { getGuide, guideHref } from "@/data/guides";
+import { business } from "@/lib/site";
 
 export const dynamicParams = false;
 
@@ -57,7 +58,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   ];
   const guidesHere = content.guides.map((g) => getGuide(g)).filter((g): g is NonNullable<typeof g> => Boolean(g));
   const faq = content.choose.map((q) => ({ q: q.q, a: plainText(q.a) }));
-  const anyLit = c.id === 1 || c.id === 2 || c.id === 11;
+  const studioLink = studioHref(undefined, content.studioPrompt);
 
   return (
     <>
@@ -85,13 +86,27 @@ export default async function CategoryPage({ params }: { params: Params }) {
         title={catName(c)}
         titleClassName="text-h1 font-[850] tracking-[-0.03em] text-balance max-w-[18ch]"
         lead={content.short}
-        aside={<ProductArt style={categorySignStyle(c)} lit={anyLit} />}
+        aside={<ProductArt art={categoryArt(c)} />}
         dim={
           <>
             {count.custom ? "בהתאמה אישית" : count.main}
           </>
         }
       />
+
+      {/* מתחת ל-lg: הדרך לשיחה נמצאת מיד מתחת לכותרת, לא אלפי פיקסלים למטה */}
+      <section aria-label="התחלה מהירה" className="border-b border-ink/10 bg-chalk lg:hidden">
+        <div className={`${wrap} flex flex-wrap items-center gap-x-6 gap-y-3 py-4`}>
+          <Link href={studioLink} className={`${btnPrimary} h-12 px-6 text-[1rem]`}>
+            קבלו הדמיה בצ׳אט
+            <ArrowLeft aria-hidden className="size-5" strokeWidth={1.75} />
+          </Link>
+          <a href={`tel:${business.phone.e164}`} className="inline-flex min-h-11 items-center gap-2 text-[0.97rem] font-semibold underline-offset-4 hover:underline">
+            <Phone aria-hidden className="size-4 text-amber-deep" strokeWidth={1.75} />
+            או התקשרו <span className="num">{business.phone.display}</span>
+          </a>
+        </div>
+      </section>
 
       <section aria-labelledby="intro-h" className="border-b border-ink/10">
         <div className={`${wrap} grid gap-8 py-12 md:grid-cols-12 md:py-16`}>
@@ -113,9 +128,9 @@ export default async function CategoryPage({ params }: { params: Params }) {
                 <span className="num font-semibold">{items.length}</span> {items.length === 1 ? "פריט" : "פריטים"} · לחצו על פריט למפרט המלא
               </p>
             </div>
-            <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-6 border-t border-ink/12 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-5 sm:border-t-0 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className="flex">
                   <ProductCard product={p} />
                 </li>
               ))}
@@ -138,7 +153,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
                   : "הקטלוג המקוון כולל כאן רק חלק מהפתרונות. תארו מה אתם צריכים, והצוות יחזור עם מפרט והצעה."}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={studioHref(undefined, content.studioPrompt)} className={btnPrimary}>
+                <Link href={studioLink} className={btnPrimary}>
                   ספרו לנו בשיחה
                   <ArrowLeft aria-hidden className="size-5" strokeWidth={1.75} />
                 </Link>
@@ -219,7 +234,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <CtaPanel
         title="קבלו הדמיה והצעת מחיר בצ׳אט"
         text="העוזר ישאל את שאלות המפרט, והצוות של מאגרית מימד יבדוק לפני כל ייצור."
-        primary={{ href: studioHref(undefined, content.studioPrompt), label: "התחילו ב־Magarit Studio" }}
+        primary={{ href: studioLink, label: "התחילו ב־Magarit Studio" }}
         secondary={{ href: "/contact", label: "שאלה? צרו קשר" }}
       />
     </>

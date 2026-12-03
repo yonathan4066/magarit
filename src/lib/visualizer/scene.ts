@@ -225,6 +225,34 @@ export function materialLook(
   return STYLE_DEFAULTS[style].material;
 }
 
+/**
+ * The face material a catalog product is made of, read from its Hebrew name — so a flex lightbox never shows
+ * "אקריליק". Returns undefined when the name does not state a material (the caller falls back to the style default).
+ */
+export function materialFromProduct(
+  productName: string | undefined,
+): { look: MaterialLook; label: string } | undefined {
+  const n = productName ?? "";
+  if (!n) return undefined;
+  if (/פנפלקס|פלקס|flex/i.test(n)) return { look: "vinyl", label: "פלקס מתוח" };
+  if (/רשת|מאש|mesh/i.test(n)) return { look: "vinyl", label: "רשת מאש" };
+  if (/פרספקס|אקריל|plexi|acrylic/i.test(n))
+    return { look: "acrylic", label: MATERIAL_LABELS.acrylic };
+  if (/אלוקובונד|דיבונד|alucobond|dibond/i.test(n))
+    return { look: "alucobond", label: MATERIAL_LABELS.alucobond };
+  if (/זכוכית|glass/i.test(n)) return { look: "glass", label: MATERIAL_LABELS.glass };
+  if (/נירוסט|פליז|stainless|brass/i.test(n))
+    return { look: "metal", label: MATERIAL_LABELS.metal };
+  const tin = /(^|[^א-ת])מ?פח([^א-ת]|$)/.test(n);
+  if (tin || /אלומיניום|aluminium|aluminum/i.test(n))
+    return { look: "aluminium", label: tin ? "פח" : MATERIAL_LABELS.aluminium };
+  if (/pvc|פורקס|forex|קאפה|kapa/i.test(n)) return { look: "pvc", label: MATERIAL_LABELS.pvc };
+  if (/ויניל|vinyl|שמשוני|באנר|banner/i.test(n))
+    return { look: "vinyl", label: MATERIAL_LABELS.vinyl };
+  if (/(^|[^א-ת])עץ([^א-ת]|$)|wood/i.test(n)) return { look: "wood", label: MATERIAL_LABELS.wood };
+  return undefined;
+}
+
 /* ───────────────────────────── style inference ───────────────────────────── */
 
 export function inferStyle(
@@ -412,6 +440,21 @@ function firstImage(
   );
 }
 
+/**
+ * The customer's print-ready design, if any: an image design-file is shown on the face as-is; a PDF/AI/EPS
+ * (or the "I have a print file" answer before the upload) becomes a neutral placard naming the file.
+ */
+export function artworkFor(p: ProjectSpec): SignRender["artwork"] {
+  const files = (p.attachments ?? []).filter((a) => a.kind === "design-file");
+  const img = files.find(
+    (a) => !!a.url && a.mime?.startsWith("image/") && !/hei[cf]/i.test(a.mime),
+  );
+  if (img) return { kind: "image", url: img.url, name: img.name };
+  if (files.length) return { kind: "file", name: files[0].name };
+  if (p.design?.hasPrintReadyFile) return { kind: "file" };
+  return undefined;
+}
+
 export function signFromProject(p: ProjectSpec): SignRender {
   const style = inferStyle(p);
   const d = STYLE_DEFAULTS[style];
@@ -441,7 +484,11 @@ export function signFromProject(p: ProjectSpec): SignRender {
   }
   if (style === "glass-spacers") bg = "glass";
 
-  const material = materialLook(p.material, style);
+  // face material: the customer's choice › what the catalog product is made of › the style default (assumed)
+  const fromProduct = p.material?.trim() ? undefined : materialFromProduct(p.productName);
+  const material = p.material?.trim()
+    ? materialLook(p.material, style)
+    : (fromProduct?.look ?? STYLE_DEFAULTS[style].material);
   const lit = lighting !== "none";
   const glow =
     style === "halo-letters" || lighting === "halo"
@@ -457,8 +504,12 @@ export function signFromProject(p: ProjectSpec): SignRender {
         ? shade(fg, 0.35)
         : shade(fg, 0.28);
 
-  const text = (p.text ?? "").trim() || defaultText(p, style);
-  const logo = firstImage(p.attachments, ["logo"]);
+  const artwork = artworkFor(p);
+  const text =
+    artwork?.kind === "file"
+      ? "העיצוב שלכם"
+      : (p.text ?? "").trim() || (artwork ? "העיצוב שלכם" : defaultText(p, style));
+  const logo = artwork ? undefined : firstImage(p.attachments, ["logo"]);
   const sign: SignRender = {
     style,
     text,
@@ -472,7 +523,9 @@ export function signFromProject(p: ProjectSpec): SignRender {
     accent,
     returnColor,
     material,
-    materialLabel: p.material?.trim() || MATERIAL_LABELS[material],
+    materialLabel:
+      p.material?.trim() || fromProduct?.label || MATERIAL_LABELS[material],
+    assumedMaterial: !p.material?.trim() && !fromProduct,
     lighting,
     temperatureK,
     glow: lit ? glow : fg,
@@ -480,6 +533,7 @@ export function signFromProject(p: ProjectSpec): SignRender {
     standoffCm: d.standoff,
     font: { sizeCm: 0, weight: 800, subSizeCm: 0, letterHeightCm: 0 },
     logoUrl: logo?.url,
+    artwork,
     grommets: style === "banner" ? p.finishing?.grommets !== false : false,
     reflective:
       style === "parking-sign"
@@ -616,6 +670,10 @@ export function projectToScene(
       `מידות משוערות (${sign.widthCm} × ${sign.heightCm} ס״מ) — עדכנו מידות לקבלת קנה מידה מדויק`,
     );
   if (!p.style) notes.push(`סגנון לדוגמה: ${STYLE_DEFAULTS[sign.style].label}`);
+  if (sign.artwork?.kind === "image")
+    notes.push("העיצוב מוצג מתוך הקובץ שצירפתם — התאמה לייצור תיבדק בסקיצה לאישור");
+  else if (sign.artwork)
+    notes.push("הקובץ שלכם ייכנס לסקיצה לאישור — כאן מסומן רק מקום העיצוב");
   if (p.lighting && p.lighting !== sign.lighting)
     notes.push(
       `${LIGHTING_LABELS[p.lighting]} אינה אפשרית ל${STYLE_DEFAULTS[sign.style].label} — מוצג: ${LIGHTING_LABELS[sign.lighting]}`,

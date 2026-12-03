@@ -2,18 +2,14 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { FileText, Mic, PencilLine } from "lucide-react";
-import type {
-  Arrow,
-  LightingMode,
-  ProjectSpec,
-  SignStyle,
-  UserAction,
-} from "@/lib/agent/types";
+import { ChevronDown, FileText, Mic, PencilLine, Plus } from "lucide-react";
+import type { Arrow, LightingMode, ProjectSpec, SignStyle, UserAction } from "@/lib/agent/types";
+import { signFromProject } from "@/lib/visualizer/scene";
 import { cn } from "@/lib/utils";
 import {
   ARROW_GLYPH,
   ARROW_LABEL,
+  BY_FILE,
   designLabel,
   dims,
   isoLtr,
@@ -21,20 +17,14 @@ import {
   installLabel,
   KIND_LABEL,
   LIGHTING_LABEL,
+  relevantFields,
+  safeColor,
   STYLE_LABEL,
+  type SpecField,
 } from "./labels";
 import { GhostButton, PrimaryButton } from "./blocks/ui";
 
-type FieldKey =
-  | "style"
-  | "dims"
-  | "quantity"
-  | "material"
-  | "lighting"
-  | "text"
-  | "colors"
-  | "installation"
-  | "design";
+type FieldKey = SpecField;
 
 interface Props {
   project: ProjectSpec;
@@ -42,30 +32,40 @@ interface Props {
   onEdit?: (a: UserAction) => void;
   busy?: boolean;
   tone?: "night" | "day";
+  /** mobile summary: 4 key rows + "הצגת המפרט המלא" */
+  collapsible?: boolean;
   className?: string;
 }
 
-/** The live spec sheet — every value is a decision the user can reopen. */
-export function SpecSheet({
-  project: p,
-  onEdit,
-  busy,
-  tone = "night",
-  className,
-}: Props) {
-  const [open, setOpen] = useState<FieldKey | null>(null);
-  const day = tone === "day";
+type Row = {
+  key: FieldKey | null;
+  label: string;
+  value?: React.ReactNode;
+  /** what the visual assumes while the customer has not decided: shown dimmed + tagged */
+  ghost?: { value: React.ReactNode; tag: string };
+  editable?: boolean;
+};
 
-  const rows: {
-    key: FieldKey | null;
-    label: string;
-    value?: React.ReactNode;
-    editable?: boolean;
-  }[] = [
+/**
+ * The live spec sheet — every value is a decision the user can reopen.
+ * Only rows that matter for the journey; undecided ones collapse into "מה עוד חסר" chips;
+ * values the visual merely assumes are shown as ghosts tagged "משוער".
+ */
+export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsible, className }: Props) {
+  const [open, setOpen] = useState<FieldKey | null>(null);
+  const [full, setFull] = useState(false);
+  const day = tone === "day";
+  const relevant = relevantFields(p);
+  const byFile = !!p.design?.hasPrintReadyFile;
+  // what the visualization shows right now (style / size / material / lighting it had to assume)
+  const vis = p.journey !== "general" || p.style || p.productId ? signFromProject(p) : undefined;
+
+  const all: Row[] = [
     {
       key: "style",
       label: "סוג השלט",
       value: p.style ? STYLE_LABEL[p.style] : undefined,
+      ghost: !p.style && vis && !p.productName ? { value: STYLE_LABEL[vis.style], tag: "משוער" } : undefined,
       editable: true,
     },
     { key: null, label: "מוצר", value: p.productName },
@@ -73,83 +73,89 @@ export function SpecSheet({
       key: "dims",
       label: "מידות",
       value: dims(p) ? <span>{dims(p)}</span> : undefined,
+      ghost: !dims(p) && vis ? { value: <span>{dims(vis)}</span>, tag: "משוער" } : undefined,
       editable: true,
     },
     {
       key: "quantity",
       label: "כמות",
       value: p.quantity ? <span className="num">{p.quantity}</span> : undefined,
+      ghost: !p.quantity && p.journey === "store-sign" ? { value: <span className="num">1</span>, tag: "ברירת מחדל" } : undefined,
       editable: true,
     },
-    { key: "material", label: "חומר", value: p.material, editable: true },
+    {
+      key: "material",
+      label: "חומר",
+      value: p.material,
+      ghost:
+        !p.material && vis && !vis.artwork
+          ? { value: vis.materialLabel, tag: vis.assumedMaterial ? "משוער" : "לפי המוצר" }
+          : undefined,
+      editable: true,
+    },
     {
       key: "lighting",
       label: "תאורה",
       value: p.lighting
         ? `${LIGHTING_LABEL[p.lighting]}${p.colorTemperatureK && p.lighting !== "none" ? ` · ${p.colorTemperatureK}K` : ""}`
         : undefined,
+      ghost: !p.lighting && vis ? { value: LIGHTING_LABEL[vis.lighting], tag: "משוער" } : undefined,
       editable: true,
     },
     {
       key: "text",
       label: "טקסט",
-      value: p.text ? (
+      value: byFile ? (
+        BY_FILE
+      ) : p.text ? (
         <span>
           ״{p.text}״
           {p.arrow && p.arrow !== "none" ? (
-            <span
-              className="ms-2 text-[1.1em]"
-              aria-label={`חץ ${ARROW_LABEL[p.arrow]}`}
-            >
+            <span className="ms-2 text-[1.1em]" aria-label={`חץ ${ARROW_LABEL[p.arrow]}`}>
               {ARROW_GLYPH[p.arrow]}
             </span>
           ) : null}
         </span>
       ) : undefined,
-      editable: true,
+      editable: !byFile,
     },
     {
       key: "colors",
       label: "צבעים",
-      value: p.colors ? (
+      value: byFile ? (
+        BY_FILE
+      ) : p.colors ? (
         <span className="inline-flex items-center gap-1.5">
           <Dot c={p.colors.background} />
           <Dot c={p.colors.foreground} />
           {p.colors.accent && <Dot c={p.colors.accent} />}
         </span>
       ) : undefined,
-      editable: true,
+      editable: !byFile,
     },
     {
       key: null,
       label: "סביבה",
-      value: p.environment
-        ? p.environment === "outdoor"
-          ? "חוץ"
-          : "פנים"
-        : undefined,
+      value: p.environment ? (p.environment === "outdoor" ? "חוץ" : "פנים") : undefined,
     },
     { key: null, label: "גימור", value: finishingLabel(p) },
-    {
-      key: "installation",
-      label: "התקנה",
-      value: installLabel(p),
-      editable: true,
-    },
-    {
-      key: "design",
-      label: "מקור עיצוב",
-      value: designLabel(p),
-      editable: true,
-    },
+    { key: "installation", label: "התקנה", value: installLabel(p), editable: true },
+    { key: "design", label: "מקור עיצוב", value: designLabel(p), editable: true },
   ];
+  const rows = all.filter((r) => !r.key || relevant.has(r.key));
 
-  const visible = rows.filter((r) => r.value || r.editable);
+  const shown = rows.filter((r) => r.value || r.ghost);
+  const missing = rows.filter((r) => !r.value && !r.ghost && r.editable && r.key);
+  const limit = collapsible && !full ? 4 : Infinity;
+  const visible = shown.slice(0, limit);
+  const hidden = shown.length - visible.length;
+  const collapsed = collapsible && !full;
 
   const submit = (patch: Partial<ProjectSpec>, label: string) => {
     onEdit?.({ blockId: "spec-edit", type: "submit", patch, label });
     setOpen(null);
   };
+  const missingOpen = open && missing.some((m) => m.key === open) ? open : null;
 
   return (
     <div className={className}>
@@ -160,69 +166,41 @@ export function SpecSheet({
           return (
             /* dl > div > (dt, dd) only — the edit button and inline editor live inside the <dd> (axe definition-list/dlitem) */
             <div key={r.label} className="flex items-start gap-3 py-0.5">
-              <dt
-                className={cn(
-                  "w-24 shrink-0 pt-3 text-[0.8125rem] leading-5",
-                  day ? "text-iron" : "text-steel",
-                )}
-              >
-                {r.label}
-              </dt>
+              <dt className={cn("w-24 shrink-0 pt-3 text-[0.8125rem] leading-5", day ? "text-iron" : "text-steel")}>{r.label}</dt>
               <dd className="min-w-0 flex-1">
                 <div className="flex min-h-11 items-center gap-3">
-                  <span
-                    className={cn(
-                      "min-w-0 flex-1 text-[0.9375rem]",
-                      r.value
-                        ? day
-                          ? "text-ink"
-                          : "text-chalk"
-                        : "text-steel",
+                  <span className={cn("min-w-0 flex-1 text-[0.9375rem]", r.value ? (day ? "text-ink" : "text-chalk") : day ? "text-iron" : "text-steel")}>
+                    {r.value ?? (
+                      <>
+                        {r.ghost!.value}
+                        <span
+                          className={cn(
+                            "ms-2 inline-block rounded-xs border px-1.5 py-px align-middle text-[0.6875rem] leading-4",
+                            day ? "border-line text-iron" : "border-iron/80 text-steel",
+                          )}
+                        >
+                          {r.ghost!.tag}
+                        </span>
+                      </>
                     )}
-                  >
-                    {r.value ?? "טרם נקבע"}
                   </span>
                   {canEdit && (
-                    <button
-                      type="button"
-                      disabled={busy}
+                    <EditButton
+                      busy={busy}
+                      open={isOpen}
+                      label={`${r.value ? "שינוי" : "הגדרת"} ${r.label}`}
                       onClick={() => setOpen(isOpen ? null : r.key)}
-                      aria-expanded={isOpen}
-                      aria-label={`${r.value ? "שינוי" : "הגדרת"} ${r.label}`}
-                      className={cn(
-                        "grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-300 disabled:opacity-40",
-                        isOpen
-                          ? "bg-carbon text-amber"
-                          : "text-steel hover:bg-carbon hover:text-chalk",
-                      )}
-                    >
-                      <PencilLine
-                        className="size-4"
-                        strokeWidth={1.5}
-                        aria-hidden
-                      />
-                    </button>
+                    />
                   )}
                 </div>
                 <AnimatePresence initial={false}>
                   {isOpen && r.key && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                      className="overflow-hidden"
-                    >
+                    <EditorShell>
                       {/* full row width: pull back over the label column (w-24 + gap-3) */}
-                      <div className="-ms-[6.75rem] pb-4 pt-1">
-                        <Editor
-                          field={r.key}
-                          project={p}
-                          onCancel={() => setOpen(null)}
-                          onSubmit={submit}
-                        />
+                      <div className="-ms-[6.75rem] pt-1 pb-4">
+                        <Editor field={r.key} project={p} onCancel={() => setOpen(null)} onSubmit={submit} />
                       </div>
-                    </motion.div>
+                    </EditorShell>
                   )}
                 </AnimatePresence>
               </dd>
@@ -231,21 +209,61 @@ export function SpecSheet({
         })}
       </dl>
 
-      {p.attachments.length > 0 && (
-        <div
-          className={cn(
-            "mt-4 border-t pt-4",
-            day ? "border-line" : "border-iron/50",
-          )}
-        >
-          <p
-            className={cn(
-              "mb-2.5 text-[0.8125rem]",
-              day ? "text-iron" : "text-steel",
+      {missing.length > 0 && !collapsed && (
+        <div className={cn("mt-3 border-t pt-3", day ? "border-line" : "border-iron/50")}>
+          <p className={cn("text-[0.8125rem]", day ? "text-iron" : "text-steel")}>מה עוד חסר</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {missing.map((m) =>
+              onEdit ? (
+                <li key={m.label}>
+                  <button
+                    type="button"
+                    aria-disabled={busy || undefined}
+                    aria-expanded={missingOpen === m.key}
+                    onClick={() => !busy && setOpen(missingOpen === m.key ? null : m.key)}
+                    className={cn(
+                      "inline-flex min-h-8 items-center gap-1 rounded-full border px-3 text-xs transition-colors duration-300 aria-disabled:opacity-50",
+                      missingOpen === m.key ? "border-amber/70 text-chalk" : "border-iron/80 text-mist hover:border-aluminium/60 hover:text-chalk",
+                    )}
+                  >
+                    <Plus className="size-3" aria-hidden />
+                    {m.label}
+                  </button>
+                </li>
+              ) : (
+                <li key={m.label} className={cn("rounded-xs border px-2 py-0.5 text-xs", day ? "border-line text-iron" : "border-iron/70 text-mist")}>
+                  {m.label}
+                </li>
+              ),
             )}
-          >
-            קבצים מצורפים
-          </p>
+          </ul>
+          <AnimatePresence initial={false}>
+            {missingOpen && (
+              <EditorShell key={missingOpen}>
+                <div className="pt-3 pb-2">
+                  <Editor field={missingOpen} project={p} onCancel={() => setOpen(null)} onSubmit={submit} />
+                </div>
+              </EditorShell>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {collapsible && (hidden > 0 || missing.length > 0 || p.attachments.length > 0) && (
+        <button
+          type="button"
+          aria-expanded={full}
+          onClick={() => setFull((f) => !f)}
+          className={cn("mt-2 inline-flex min-h-10 items-center gap-1.5 text-sm underline underline-offset-4", day ? "text-amber-deep" : "text-amber decoration-amber/40")}
+        >
+          {full ? "הצגת פחות" : "הצגת המפרט המלא"}
+          <ChevronDown className={cn("size-4 transition-transform", full && "rotate-180")} aria-hidden />
+        </button>
+      )}
+
+      {p.attachments.length > 0 && !collapsed && (
+        <div className={cn("mt-4 border-t pt-4", day ? "border-line" : "border-iron/50")}>
+          <p className={cn("mb-2.5 text-[0.8125rem]", day ? "text-iron" : "text-steel")}>קבצים מצורפים</p>
           <ul className="flex flex-wrap gap-2">
             {p.attachments.map((a) => (
               <li key={a.id}>
@@ -255,48 +273,25 @@ export function SpecSheet({
                   rel="noopener"
                   className={cn(
                     "group flex items-center gap-2 rounded-sm border p-1 pe-2.5 text-xs transition-colors duration-300",
-                    day
-                      ? "border-line text-iron hover:border-ink/30"
-                      : "border-iron/60 text-mist hover:border-aluminium/50",
+                    day ? "border-line text-iron hover:border-ink/30" : "border-iron/60 text-mist hover:border-aluminium/50",
                   )}
                   title={a.name}
                 >
                   {a.mime.startsWith("image/") && a.mime !== "image/svg+xml" ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={a.url}
-                      alt=""
-                      className="size-9 rounded-xs object-cover"
-                      loading="lazy"
-                    />
+                    <img src={a.url} alt="" className="size-9 rounded-xs object-cover" loading="lazy" />
                   ) : (
-                    <span
-                      className={cn(
-                        "grid size-9 place-items-center rounded-xs",
-                        day ? "bg-paper" : "bg-carbon",
-                      )}
-                    >
+                    <span className={cn("grid size-9 place-items-center rounded-xs", day ? "bg-paper" : "bg-carbon")}>
                       {a.kind === "voice-note" ? (
                         <Mic className="size-4" strokeWidth={1.5} aria-hidden />
                       ) : (
-                        <FileText
-                          className="size-4"
-                          strokeWidth={1.5}
-                          aria-hidden
-                        />
+                        <FileText className="size-4" strokeWidth={1.5} aria-hidden />
                       )}
                     </span>
                   )}
                   <span className="flex flex-col">
                     <span>{KIND_LABEL[a.kind]}</span>
-                    <span
-                      className={cn(
-                        "max-w-[8rem] truncate",
-                        day ? "text-steel" : "text-steel",
-                      )}
-                    >
-                      {a.name}
-                    </span>
+                    <span className={cn("max-w-[8rem] truncate", day ? "text-iron" : "text-steel")}>{a.name}</span>
                   </span>
                 </a>
               </li>
@@ -308,14 +303,41 @@ export function SpecSheet({
   );
 }
 
-function Dot({ c }: { c: string }) {
+function EditButton({ busy, open, label, onClick }: { busy?: boolean; open: boolean; label: string; onClick: () => void }) {
   return (
-    <span
-      className="inline-block size-4 rounded-full ring-1 ring-white/20"
-      style={{ background: c }}
-      title={c}
-    />
+    <button
+      type="button"
+      aria-disabled={busy || undefined}
+      onClick={() => !busy && onClick()}
+      aria-expanded={open}
+      aria-label={label}
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-300 aria-disabled:opacity-40",
+        open ? "bg-carbon text-amber" : "text-steel hover:bg-carbon hover:text-chalk",
+      )}
+    >
+      <PencilLine className="size-4" strokeWidth={1.5} aria-hidden />
+    </button>
   );
+}
+
+function EditorShell({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: "auto", opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      className="overflow-hidden"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Dot({ c }: { c: string }) {
+  const v = safeColor(c);
+  return <span className="inline-block size-4 rounded-full ring-1 ring-white/20" style={{ background: v }} title={v} />;
 }
 
 /* ───────── inline editors ───────── */

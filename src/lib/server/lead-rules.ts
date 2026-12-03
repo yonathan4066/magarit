@@ -42,7 +42,7 @@ export const leadInputSchema = z
     page: z.string().max(200).regex(/^\/[^\s]*$/).optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.kind === "quote" && !v.email) ctx.addIssue({ code: "custom", path: ["email"], message: "נא להזין דוא״ל — לשם נשלח סיכום הפרויקט" });
+    // email is optional for quotes too (UX #14): the phone is the contact; an email only adds a copy of the summary
     if (v.kind === "contact" && !v.message && !v.projectId) ctx.addIssue({ code: "custom", path: ["message"], message: "ספרו לנו בקצרה במה נוכל לעזור" });
   });
 

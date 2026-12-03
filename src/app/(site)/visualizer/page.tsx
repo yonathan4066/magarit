@@ -14,7 +14,7 @@ export default function VisualizerPage() {
       <header className="mb-8 grid gap-3 md:mb-10 md:max-w-3xl">
         <p className="eyebrow flex items-center gap-2 text-amber-deep">
           <span aria-hidden className="inline-block h-px w-6 bg-current" />
-          הדגמה · Photo to Sign
+          הדגמה · מתמונה לשלט
         </p>
         <h1 className="text-h2 font-extrabold tracking-[-0.03em]">הדמיה על חזית העסק</h1>
         <p className="text-lead text-ink/75">

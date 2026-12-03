@@ -8,7 +8,7 @@ export interface QuoteFormProps {
   project?: ProjectSpec;
   /** optional chat transcript to store with the project (kept private; not shown on share links) */
   transcript?: ChatMessage[];
-  onSubmitted?: (r: { leadId: string; delivery: LeadDelivery; projectId?: string }) => void;
+  onSubmitted?: (r: { leadId: string; delivery: LeadDelivery; projectId?: string; city?: string }) => void;
   /** single-column, tighter — for side panels / chat blocks */
   compact?: boolean;
   /** "night" for dark surfaces (Studio) */

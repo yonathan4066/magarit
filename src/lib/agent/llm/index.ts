@@ -11,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { BetaMessage, BetaTool, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { z } from "zod";
 import type { LlmAdapter, LlmAssistInput, LlmAssistOutput } from "../engine";
-import { specPatchSchema, uiBlockSchema } from "../schema";
+import { coerceColors, specPatchSchema, uiBlockSchema } from "../schema";
 import type { UIBlock } from "../types";
 import { buildSystemPrompt, buildMessages } from "./prompt";
 
@@ -103,7 +103,7 @@ export function parseResponse(res: BetaMessage, model: string): LlmAssistOutput 
     if (block.type === "text") texts.push(block.text);
     else if (block.type === "tool_use") {
       if (block.name === "update_project") {
-        const parsed = specPatchSchema.safeParse(stripPriceKeys(block.input));
+        const parsed = specPatchSchema.safeParse(coerceColors(stripPriceKeys(block.input)));
         if (parsed.success) out.patch = { ...(out.patch ?? {}), ...parsed.data };
       } else if (block.name === "request_handoff") {
         const parsed = handoffSchema.safeParse(block.input);

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/content/PageHeader";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { plainText } from "@/components/content/rich";
 import { wrap } from "@/components/content/ui";
+import { DimensionedLetter } from "@/components/content/pages/DimensionedLetter";
 import { guideHref, guides } from "@/data/guides";
 
 const PATH = "/guides";
@@ -38,6 +39,8 @@ export default function GuidesIndex() {
         eyebrow="מדריכים"
         title="לבחור שלט בלי לנחש"
         lead="תשובות ישירות לשאלות שלקוחות שואלים אותנו — מה מתאים לחנות, איזה חומר מחזיק בחוץ, מה משפיע על המחיר ואיזה קובץ לשלוח. בלי מסננות שיווק, ובלי מספרים שלא נבדקו."
+        aside={<DimensionedLetter />}
+        asideWide
         dim={<>{guides.length} מדריכים</>}
       />
       <section aria-labelledby="list-h">

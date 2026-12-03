@@ -10,12 +10,16 @@ import { ProductCard } from "@/components/content/ProductCard";
 import { CtaPanel } from "@/components/content/CtaPanel";
 import { DimLine } from "@/components/content/DimLine";
 import { wrap } from "@/components/content/ui";
+import { RolloutGrid } from "@/components/content/pages/RolloutGrid";
 
 const PATH = "/projects";
 const DESC =
   "מאגרית מימד החליפה שילוט ומיתוג בפריסה ארצית עבור דואר ישראל, בזק, פלאפון ושקם אלקטריק. כך נראה פרויקט הסבת מיתוג לרשת סניפים: סקר שטח, פיילוט, ייצור סדרתי והתקנה מסונכרנת.";
 
 export const metadata: Metadata = pageMetadata({ title: "פרויקטים ארציים — הסבת מיתוג והחלפת שילוט לרשתות", description: DESC, path: PATH });
+
+/** המשפט המשותף לכל הרשתות מוצג פעם אחת ככותרת הסקשן; בשורה נשאר רק מה שייחודי לה (דואר ישראל). */
+const GENERIC_SCOPE = "החלפת שילוט ומיתוג בפריסה ארצית";
 
 /** מי מהם מגזר — ידע כללי בלבד, ללא טענות על הפרויקט עצמו. */
 const sector: Record<string, string> = {
@@ -85,28 +89,44 @@ export default function ProjectsPage() {
         eyebrow="פרויקטים ארציים"
         title="כשצריך להחליף את כל השלטים"
         lead="שלט אחד הוא עבודה. שלטים בכל הסניפים של רשת ארצית, באותו צבע ובאותו גימור, הם פרויקט — עם סקר, פיילוט, ייצור סדרתי והתקנה מסונכרנת."
+        aside={<RolloutGrid />}
+        asideWide
         dim={<>מדן ועד אילת</>}
       />
 
       <section aria-labelledby="clients-h" className="border-b border-ink/10">
         <div className={`${wrap} py-12 md:py-20`}>
-          <h2 id="clients-h" className="eyebrow mb-8 text-steel">
-            ארבע רשתות, פריסה ארצית
-          </h2>
-          <ul className="border-t-2 border-ink">
-            {nationalProjects.map((p) => (
-              <li key={p.client} className="grid gap-x-10 gap-y-3 border-b border-ink/15 py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-baseline md:py-10">
-                <div>
-                  <h3 className="text-h2 font-[850] leading-none tracking-[-0.03em]">{p.client}</h3>
-                  <p className="mt-2 text-[0.9rem] text-steel">{sector[p.client]}</p>
-                </div>
-                <p className="max-w-[48ch] text-lead leading-[1.6] text-graphite">{p.summary}.</p>
-              </li>
-            ))}
+          <div className="grid gap-x-10 gap-y-4 md:grid-cols-12 md:items-baseline">
+            <p className="eyebrow text-steel md:col-span-4 lg:col-span-3">ארבע רשתות</p>
+            <h2 id="clients-h" className="text-h3 font-bold leading-[1.2] tracking-[-0.02em] md:col-span-8 lg:col-span-9">
+              החלפת שילוט ומיתוג בפריסה ארצית.
+            </h2>
+          </div>
+          <ul className="mt-10 border-t-2 border-ink">
+            {nationalProjects.map((p, i) => {
+              const scope = p.summary === GENERIC_SCOPE ? null : p.summary;
+              return (
+                <li key={p.client} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-ink/15 py-7 md:grid-cols-12 md:items-baseline md:gap-x-10 md:py-9">
+                  <span aria-hidden className="num font-serif text-[1.1rem] leading-none text-steel md:col-span-1 md:text-[1.35rem]">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="text-h2 font-[850] leading-none tracking-[-0.03em] md:col-span-6 lg:col-span-5">{p.client}</h3>
+                  <dl className="col-start-2 md:col-span-5 md:col-start-auto lg:col-span-6">
+                    <div className="flex flex-wrap items-baseline gap-x-3">
+                      <dt className="text-[0.8125rem] text-steel">מגזר</dt>
+                      <dd className="text-lead leading-snug text-ink">{sector[p.client]}</dd>
+                    </div>
+                    {scope ? (
+                      <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
+                        <dt className="text-[0.8125rem] text-steel">היקף</dt>
+                        <dd className="leading-relaxed text-graphite">{scope}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </li>
+              );
+            })}
           </ul>
-          <p className="mt-8 max-w-[62ch] text-[0.9rem] leading-relaxed text-graphite/70">
-            בעמוד אין תמונות עבודה ואין מספרים: הוא מציג רק מה שאפשר לומר בביטחון. תיעוד מצולם יופיע לאחר שיתקבל אישור שימוש מכל לקוח.
-          </p>
         </div>
       </section>
 
@@ -155,9 +175,6 @@ export default function ProjectsPage() {
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <p className="mt-8 max-w-[62ch] text-[0.9rem] leading-relaxed text-graphite/70">
-            השמות מוצגים כטקסט ולא כסמלילים, עד לקבלת אישור שימוש בסימנים המסחריים.
-          </p>
         </div>
       </section>
 

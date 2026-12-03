@@ -2,15 +2,33 @@ import { cn } from "@/lib/utils";
 
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
+/**
+ * `disabled` is rendered as aria-disabled + a click guard, so a focused button keeps focus while the
+ * engine is busy (WCAG 2.4.3 — a natively disabled button drops focus to <body>).
+ */
+function softDisabled({ disabled, onClick, ...p }: BtnProps): BtnProps {
+  return {
+    ...p,
+    "aria-disabled": disabled || p["aria-disabled"] || undefined,
+    onClick: (e) => {
+      if (disabled) {
+        e.preventDefault();
+        return;
+      }
+      onClick?.(e);
+    },
+  };
+}
+
 /** Lit primary action — amber is reserved for "what is on". */
 export function PrimaryButton({ className, ...p }: BtnProps) {
   return (
     <button
       type="button"
-      {...p}
+      {...softDisabled(p)}
       className={cn(
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-amber px-5 text-sm font-medium text-ink transition-[background-color,opacity,transform] duration-300 ease-out-expo",
-        "hover:bg-amber-soft active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-carbon disabled:text-steel",
+        "hover:bg-amber-soft active:scale-[0.98] aria-disabled:cursor-not-allowed aria-disabled:bg-carbon aria-disabled:text-steel aria-disabled:hover:bg-carbon aria-disabled:active:scale-100",
         className,
       )}
     />
@@ -21,10 +39,10 @@ export function GhostButton({ className, ...p }: BtnProps) {
   return (
     <button
       type="button"
-      {...p}
+      {...softDisabled(p)}
       className={cn(
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-iron px-5 text-sm text-mist transition-colors duration-300",
-        "hover:border-aluminium/60 hover:text-chalk disabled:cursor-not-allowed disabled:opacity-50",
+        "hover:border-aluminium/60 hover:text-chalk aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:border-iron aria-disabled:hover:text-mist",
         className,
       )}
     />

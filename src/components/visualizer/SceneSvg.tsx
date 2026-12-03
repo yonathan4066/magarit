@@ -19,6 +19,10 @@ export interface SceneSvgProps {
   /** extra props on the sign group (drag / keyboard on photos) */
   signProps?: SVGProps<SVGGElement>;
   svgRef?: Ref<SVGSVGElement>;
+  /** draw a visible keyboard-focus frame around the sign (WCAG 2.4.7) */
+  focusFrame?: boolean;
+  /** "slice" crops to fill the box (thumbnails); default keeps the whole scene */
+  fit?: "meet" | "slice";
 }
 
 /** Scale factor from sign-cm to world units (1 in illustrated scenes; px/cm on a photo). */
@@ -39,6 +43,8 @@ export function SceneSvg({
   labelScale = 1,
   signProps,
   svgRef,
+  focusFrame,
+  fit = "meet",
 }: SceneSvgProps) {
   const c = scene.camera;
   const s = signScale(scene);
@@ -53,10 +59,10 @@ export function SceneSvg({
       ref={svgRef}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`${c.x} ${c.y} ${c.width} ${c.height}`}
+      preserveAspectRatio={`xMidYMid ${fit}`}
       className={className}
       role={signProps ? "group" : "img"}
       aria-label={title}
-      preserveAspectRatio="xMidYMid meet"
       style={{ display: "block" }}
     >
       {title ? <title>{title}</title> : null}
@@ -118,6 +124,26 @@ export function SceneSvg({
             id={`${id}-sg`}
             quality={quality}
           />
+        </g>
+      ) : null}
+
+      {focusFrame && !hideSign ? (
+        <g
+          transform={`translate(${scene.signX} ${scene.signY})`}
+          pointerEvents="none"
+          aria-hidden
+        >
+          {(() => {
+            const u = c.width / 520;
+            const pad = u * 6;
+            const r = { x: -sw / 2 - pad, y: -sh / 2 - pad, width: sw + pad * 2, height: sh + pad * 2 };
+            return (
+              <>
+                <rect {...r} fill="none" stroke="#0a0a0b" strokeOpacity={0.75} strokeWidth={u * 4} />
+                <rect {...r} fill="none" stroke="#ffb547" strokeWidth={u * 2} strokeDasharray={`${u * 6} ${u * 4}`} />
+              </>
+            );
+          })()}
         </g>
       ) : null}
 
