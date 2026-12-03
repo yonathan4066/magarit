@@ -19,5 +19,19 @@
   "scope": "Hero קולנועי, Daybreak, לקוחות, פריסה ארצית, IdeaToSpec, גלריה, חומרים ואור, תהליך, אנשים, FAQ, CTA, Header/Footer/תפריט נייד",
   "output": "src/app/page.tsx, src/components/home/**, src/components/site/** · axe 0 · 92 פעולות · ~24 דק׳",
   "integrated": true
+ },
+ {
+  "name": "A — מנוע שיחה AI",
+  "model": "Opus 5.5 · effort high",
+  "scope": "מנוע היברידי: NLU עברית דטרמיניסטי + שליפה מהקטלוג + מתאם Claude (רק עם מפתח), Guardrails, Handoff לאדם, תמחור requires-review",
+  "output": "src/lib/agent/**, src/lib/pricing/**, src/app/api/chat · 109 בדיקות יחידה · 86 פעולות · ~27 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "B — Magarit Studio UI",
+  "model": "Opus 5.5 · effort high",
+  "scope": "HeroComposer, סטודיו דו-אזורי (דסקטופ) / טאבים (מובייל), Generative UI לכל סוגי הבלוקים, קול, העלאות, סיכום פרויקט /project/[id], אישור עיצוב",
+  "output": "src/components/studio/**, src/components/composer/**, src/app/studio, src/app/project · 130 פעולות · ~27 דק׳",
+  "integrated": true
  }
 ]

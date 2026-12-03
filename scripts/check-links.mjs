@@ -20,7 +20,7 @@ while (queue.length && seen.size < 2000) {
     const r = await fetch(base + p, { redirect: "manual" });
     status = r.status;
     if ((r.headers.get("content-type") || "").includes("text/html")) html = await r.text();
-  } catch (e) { status = -1; }
+  } catch { status = -1; }
   seen.set(p, status);
   for (const m of html.matchAll(/href="([^"]+)"/g)) {
     let h = m[1].replace(/&amp;/g, "&");

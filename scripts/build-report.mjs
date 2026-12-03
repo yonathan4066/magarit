@@ -55,7 +55,7 @@ const reviewDirs = ["review-round-1", "review-round-2"].filter((d) => fs.existsS
 const reqs = status.requirements || [];
 const count = (s) => reqs.filter((r) => r.status === s).length;
 const statusLabel = { PASS: "עבר", PARTIAL: "חלקי", MOCK: "מדומה (MOCK)", BLOCKED: "חסום", DOC: "תיעוד", FAIL: "נכשל" };
-const chip = (s) => `<span class="chip chip-${esc(s)}">${esc(s)}</span>`;
+const chip = (s) => `<span class="chip chip-${esc(s)}" title="${esc(statusLabel[s] || s)}">${esc(s)} · ${esc(statusLabel[s] || "")}</span>`;
 const score = (n) => `<span class="score ${n >= 90 ? "good" : n >= 50 ? "mid" : "bad"}">${n ?? "—"}</span>`;
 
 const lhRows = (lh.results || []).map((r) => `<tr><td>${esc(r.url)}</td><td>${r.formFactor === "mobile" ? "מובייל" : "דסקטופ"}</td><td>${score(r.performance)}</td><td>${score(r.accessibility)}</td><td>${score(r["best-practices"])}</td><td>${score(r.seo)}</td><td class="num">${esc(r.LCP)}</td><td class="num">${esc(r.CLS)}</td><td class="num">${esc(r.TBT)}</td></tr>`).join("");
