@@ -100,6 +100,18 @@ export interface ProjectSpec {
   /** true when engine decided a human expert must review (complex / out of scope / conflicting) */
   needsHuman?: boolean;
   humanReason?: string;
+  /**
+   * Opaque conversation memory of the stateless engine (Agent A). UI: round-trip untouched, do not render.
+   * lastAsked = slot keys asked in the previous turn; shown = one-time blocks already shown (recommendations, visualization…);
+   * deferred = slots the user skipped; segment = detected customer segment (NG §10).
+   */
+  engineState?: {
+    lastAsked?: string[];
+    shown?: string[];
+    deferred?: string[];
+    segment?: "small-business" | "chain" | "procurement" | "designer";
+    turns?: number;
+  };
 }
 
 /* ─────────────────────────────  GENERATIVE UI BLOCKS  ───────────────────────────── */
