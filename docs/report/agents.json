@@ -91,6 +91,13 @@
   "integrated": true
  },
  {
+  "name": "W6 — תיקוני אבטחה",
+  "model": "Opus 5.5",
+  "scope": "S1–S7 מסבב הביקורת + הקשחה: תקרת גוף בזרימה, מקור IP לפי תצורה ותקרות גלובליות, מייל ללקוח בטקסט קבוע עם מכסות, קישור ליד לפרויקט רק עם טוקן, מזהים בטוחים, סינון CR/LF ו-bidi",
+  "output": "src/lib/server/**, src/app/api/** · 4 קובצי בדיקות אבטחה חדשים · כל ממצא שוחזר לפני ואחרי ב-curl · docs/PLATFORM.md › Deployment security",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
