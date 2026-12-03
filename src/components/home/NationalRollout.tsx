@@ -33,7 +33,7 @@ export function NationalRollout() {
       <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-8 md:py-36">
         <p className="text-sm font-medium text-amber-deep">פרויקטים בפריסה ארצית</p>
         <h2 id="rollout-title" className="mt-4 max-w-[16ch] text-h1 font-[820] tracking-[-0.035em]">
-          החלפנו את כל השילוט של דואר ישראל בארץ.
+          החלפנו את כל השילוט של דואר&nbsp;ישראל בארץ.
         </h2>
         <p className="mt-6 max-w-[40rem] text-lead text-iron">
           וגם פרויקטים של החלפת מיתוג ושילוט בפריסה ארצית עבור בזק, פלאפון ושקם אלקטריק. כשמותג מחליף פנים, כל חזית
