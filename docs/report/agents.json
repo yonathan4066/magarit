@@ -49,6 +49,34 @@
   "integrated": true
  },
  {
+  "name": "R1-CD — ביקורת קריאייטיב (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "ביקורת ויזואלית עצמאית על צילומי מסך ב-5 רוחבים: מותג, טיפוגרפיה, RTL, תנועה, WOW",
+  "output": "docs/reviews/round-1-creative.md · ציון 74/100 · 2 קריטיים, 10 מהותיים, 3 קלים",
+  "integrated": true
+ },
+ {
+  "name": "R1-UX — ביקורת UX/CRO ומסעות (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "5 מסעות מקצה לקצה בדסקטופ, מובייל touch ו-iPhone 13: צ׳אט, הדמיה, סיכום, הצעת מחיר, קטלוג, טפסים",
+  "output": "docs/reviews/round-1-ux.md + docs/screenshots/review-round-1/ux/ · ציון 72/100 · 1 קריטי (מובייל: צ׳יפים בשתי הקשות), 10 מהותיים",
+  "integrated": true
+ },
+ {
+  "name": "R1-A11Y/SEC — ביקורת נגישות ואבטחה (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "WCAG 2.2 AA / ת״י 5568 (מקלדת, פוקוס, קוראי מסך) ובדיקות חדירה מקומיות (DoS, rate-limit, XSS, CSS injection, SSRF, תבניות מייל)",
+  "output": "docs/reviews/round-1-a11y-security.md · נגישות 74/100, אבטחה 76/100 · 1 גבוה (S1), 0 קריטיים",
+  "integrated": true
+ },
+ {
+  "name": "W2 — תיקוני דף הבית ומיתוג",
+  "model": "Opus 5.5",
+  "scope": "כותרת שמתחלפת לפי המקטע (Island זעיר), אות מפורקת, לקוחות פעם אחת, יחידות מידה ב-RTL, text-wrap, גלריה, Daybreak, נגישות ה-Hero, CTA בכותרת במובייל",
+  "output": "src/components/home/**, src/components/site/** (HeaderTone.tsx חדש) · axe 0 · tsc/eslint/vitest 236 ✓ · 88 צילומי לפני/אחרי",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
