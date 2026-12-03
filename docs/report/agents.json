@@ -98,6 +98,13 @@
   "integrated": true
  },
  {
+  "name": "W4 — תיקוני מנוע השיחה",
+  "model": "Opus 5.5",
+  "scope": "המלצה מקצועית נשארת פתוחה עד מענה, סיווג קבצים שהועלו (לוגו/חזית/קובץ להדפסה), עקביות חומר, אישור הצעה כן (הדגמה מול נשלח), עיר ההתקנה, תור ראשון ≤2 משפטים, נציג פעם אחת, S4/S7 בסכמה",
+  "output": "src/lib/agent/** · 52 בדיקות יחידה חדשות (agent-review-fixes) · vitest 373/373",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
