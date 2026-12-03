@@ -140,6 +140,13 @@
   "integrated": true
  },
  {
+  "name": "W9 — תיקוני מנוע השיחה סבב 2",
+  "model": "Opus 5.5",
+  "scope": "M2 (שאלת השוואה לא נרשמת כבחירה — compare.ts ממקורות קיימים בלבד), M3 (לוגו לא ממלא את שדה הטקסט, צ׳יפ ״רק הלוגו״), M5 (רוחב×גובה ב-RTL עם בידוד LTR, לא בשדות המפרט), m1 (תשובה אחת אחרי הצעת מחיר במצב הדגמה), m2 (רשימת ״חסר״ אחת), m3 (שאלה אחת בכל תור)",
+  "output": "src/lib/agent/{nlu,engine,slots,schema,types,bidi,compare}.ts · tests/unit/agent-review2-fixes.test.ts (28 בדיקות) · vitest 446/446 · tsc 0 · eslint 0",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",

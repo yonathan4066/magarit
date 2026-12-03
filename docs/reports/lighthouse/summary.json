@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:3100",
-  "ranAt": "2026-12-03T23:32:02.318Z",
+  "ranAt": "2026-12-03T23:46:41.012Z",
   "results": [
     {
       "url": "/",
@@ -10,12 +10,13 @@
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
-      "LCP": "1.3 שנ'",
+      "LCP": "1.2 שנ'",
       "CLS": "0",
       "TBT": "110 אלפיות שנייה",
-      "FCP": "1.3 שנ'",
+      "FCP": "1.2 שנ'",
       "failing": [
         "max-potential-fid",
+        "interactive",
         "mainthread-work-breakdown",
         "unused-javascript",
         "legacy-javascript-insight",
@@ -32,8 +33,8 @@
       "seo": 100,
       "agentic-browsing": 100,
       "LCP": "0.3 שנ'",
-      "CLS": "0.002",
-      "TBT": "0 אלפיות שנייה",
+      "CLS": "0.003",
+      "TBT": "30 אלפיות שנייה",
       "FCP": "0.3 שנ'",
       "failing": [
         "unused-javascript",
@@ -52,7 +53,7 @@
       "agentic-browsing": 99,
       "LCP": "0.9 שנ'",
       "CLS": "0.055",
-      "TBT": "70 אלפיות שנייה",
+      "TBT": "90 אלפיות שנייה",
       "FCP": "0.9 שנ'",
       "failing": [
         "max-potential-fid",
@@ -72,7 +73,7 @@
       "agentic-browsing": 100,
       "LCP": "0.7 שנ'",
       "CLS": "0.015",
-      "TBT": "0 אלפיות שנייה",
+      "TBT": "20 אלפיות שנייה",
       "FCP": "0.3 שנ'",
       "failing": [
         "unused-javascript",
@@ -84,15 +85,15 @@
     {
       "url": "/signage",
       "formFactor": "mobile",
-      "performance": 100,
+      "performance": 99,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
-      "LCP": "0.9 שנ'",
-      "CLS": "0",
-      "TBT": "80 אלפיות שנייה",
-      "FCP": "0.9 שנ'",
+      "LCP": "1.1 שנ'",
+      "CLS": "0.003",
+      "TBT": "140 אלפיות שנייה",
+      "FCP": "1.1 שנ'",
       "failing": [
         "max-potential-fid",
         "unused-javascript",
@@ -125,14 +126,14 @@
     {
       "url": "/signage/illuminated-lightboxes",
       "formFactor": "mobile",
-      "performance": 99,
+      "performance": 98,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
       "LCP": "1.1 שנ'",
-      "CLS": "0",
-      "TBT": "120 אלפיות שנייה",
+      "CLS": "0.001",
+      "TBT": "170 אלפיות שנייה",
       "FCP": "1.1 שנ'",
       "failing": [
         "max-potential-fid",
@@ -151,7 +152,7 @@
       "seo": 100,
       "agentic-browsing": 100,
       "LCP": "0.3 שנ'",
-      "CLS": "0.001",
+      "CLS": "0.002",
       "TBT": "0 אלפיות שנייה",
       "FCP": "0.3 שנ'",
       "failing": [
@@ -164,13 +165,91 @@
     {
       "url": "/signage/p/front-lit-channel-letters",
       "formFactor": "mobile",
+      "performance": 98,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.003",
+      "TBT": "170 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/front-lit-channel-letters",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/standard-parking-sign",
+      "formFactor": "mobile",
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.002",
+      "TBT": "130 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/standard-parking-sign",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.2 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.2 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/guides/which-sign-for-a-store",
+      "formFactor": "mobile",
       "performance": 100,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
       "LCP": "0.9 שנ'",
-      "CLS": "0.001",
+      "CLS": "0.002",
       "TBT": "70 אלפיות שנייה",
       "FCP": "0.9 שנ'",
       "failing": [
@@ -182,7 +261,7 @@
       ]
     },
     {
-      "url": "/signage/p/front-lit-channel-letters",
+      "url": "/guides/which-sign-for-a-store",
       "formFactor": "desktop",
       "performance": 100,
       "accessibility": 100,
@@ -191,7 +270,7 @@
       "agentic-browsing": 100,
       "LCP": "0.3 שנ'",
       "CLS": "0",
-      "TBT": "0 אלפיות שנייה",
+      "TBT": "20 אלפיות שנייה",
       "FCP": "0.3 שנ'",
       "failing": [
         "unused-javascript",
@@ -201,95 +280,16 @@
       ]
     },
     {
-      "url": "/signage/p/standard-parking-sign",
+      "url": "/contact",
       "formFactor": "mobile",
-      "performance": 94,
+      "performance": 99,
       "accessibility": 100,
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
-      "LCP": "3.1 שנ'",
+      "LCP": "0.9 שנ'",
       "CLS": "0.001",
-      "TBT": "40 אלפיות שנייה",
-      "FCP": "0.9 שנ'",
-      "failing": [
-        "largest-contentful-paint",
-        "max-potential-fid",
-        "unused-javascript",
-        "legacy-javascript-insight",
-        "network-dependency-tree-insight",
-        "render-blocking-insight"
-      ]
-    },
-    {
-      "url": "/signage/p/standard-parking-sign",
-      "formFactor": "desktop",
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "agentic-browsing": 100,
-      "LCP": "0.3 שנ'",
-      "CLS": "0",
-      "TBT": "0 אלפיות שנייה",
-      "FCP": "0.3 שנ'",
-      "failing": [
-        "unused-javascript",
-        "legacy-javascript-insight",
-        "network-dependency-tree-insight",
-        "render-blocking-insight"
-      ]
-    },
-    {
-      "url": "/guides/which-sign-for-a-store",
-      "formFactor": "mobile",
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "agentic-browsing": 100,
-      "LCP": "0.9 שנ'",
-      "CLS": "0",
-      "TBT": "50 אלפיות שנייה",
-      "FCP": "0.9 שנ'",
-      "failing": [
-        "max-potential-fid",
-        "unused-javascript",
-        "legacy-javascript-insight",
-        "network-dependency-tree-insight",
-        "render-blocking-insight"
-      ]
-    },
-    {
-      "url": "/guides/which-sign-for-a-store",
-      "formFactor": "desktop",
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "agentic-browsing": 100,
-      "LCP": "0.3 שנ'",
-      "CLS": "0",
-      "TBT": "0 אלפיות שנייה",
-      "FCP": "0.3 שנ'",
-      "failing": [
-        "unused-javascript",
-        "legacy-javascript-insight",
-        "network-dependency-tree-insight",
-        "render-blocking-insight"
-      ]
-    },
-    {
-      "url": "/contact",
-      "formFactor": "mobile",
-      "performance": 100,
-      "accessibility": 100,
-      "best-practices": 100,
-      "seo": 100,
-      "agentic-browsing": 100,
-      "LCP": "0.9 שנ'",
-      "CLS": "0",
-      "TBT": "60 אלפיות שנייה",
+      "TBT": "140 אלפיות שנייה",
       "FCP": "0.9 שנ'",
       "failing": [
         "max-potential-fid",
@@ -307,10 +307,10 @@
       "best-practices": 100,
       "seo": 100,
       "agentic-browsing": 100,
-      "LCP": "0.3 שנ'",
+      "LCP": "0.2 שנ'",
       "CLS": "0",
-      "TBT": "0 אלפיות שנייה",
-      "FCP": "0.3 שנ'",
+      "TBT": "10 אלפיות שנייה",
+      "FCP": "0.2 שנ'",
       "failing": [
         "unused-javascript",
         "legacy-javascript-insight",

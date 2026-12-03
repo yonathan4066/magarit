@@ -1,7 +1,7 @@
 {
  "ESLint": {
   "ok": true,
-  "detail": "exit 0 · 0 problems · 10s"
+  "detail": "exit 0 · 0 problems · 14s"
  },
  "TypeScript (tsc --noEmit, strict)": {
   "ok": true,
@@ -9,10 +9,10 @@
  },
  "Unit tests (Vitest)": {
   "ok": true,
-  "detail": "exit 0 · 446/446 tests in 105 suites · failed 0 · 2s"
+  "detail": "exit 0 · 446/446 tests in 105 suites · failed 0 · 5s"
  },
  "Production build (next build)": {
   "ok": true,
-  "detail": "exit 0 · 50 top-level route entries · no warnings · 8s · ƒ  (Dynamic)  server-rendered on demand"
+  "detail": "exit 0 · 50 top-level route entries · no warnings · 22s · ƒ  (Dynamic)  server-rendered on demand"
  }
 }

@@ -88,6 +88,11 @@ export function ConsentBanner() {
     };
   }, [openSettings]);
 
+  // the pre-paint flag only matters while a decision exists; once there is none (cleared, version bump) the banner must show
+  useEffect(() => {
+    if (hydrated && !consent) document.documentElement.removeAttribute("data-consent");
+  }, [hydrated, consent]);
+
   useEffect(() => {
     if (consent?.analytics) track("page_view");
   }, [pathname, consent?.analytics]);
@@ -139,9 +144,13 @@ export function ConsentBanner() {
     if (!refocusBanner.current) restoreFocus();
   }, [restoreFocus]);
 
-  const showBanner = hydrated && !consent && !settingsOpen;
   const studio = !!pathname && pathname.startsWith("/studio");
   const project = !!pathname && pathname.startsWith("/project/");
+  // Content pages: the bottom card is server-rendered so it paints with the first frame instead of after hydration
+  // (it was the late LCP element on pages with a short h1). A visitor who already decided is covered by the inline
+  // <head> script (html[data-consent] hides [data-consent-ssr] before first paint). Studio / project keep their
+  // client-only strips: their position depends on the composer slot.
+  const showBanner = !consent && !settingsOpen && (hydrated || (!studio && !project));
   // Studio: a compact strip in the flow just above the composer (never over the first reply or the send button).
   // Project page: a compact strip at the bottom. Elsewhere: the bottom card (short — must never be the LCP element).
   const inSlot = studio && !!slot?.isConnected;
@@ -251,9 +260,10 @@ export function ConsentBanner() {
           role="region"
           aria-label="הגדרות פרטיות ועוגיות"
           dir="rtl"
+          data-consent-ssr=""
           className="fixed inset-x-3 bottom-[calc(12px+var(--safe-b))] z-[60] mx-auto max-w-[760px] rounded-[var(--radius-lg)] border border-line bg-chalk p-5 text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 md:p-6"
         >
-          {/* Kept deliberately short: this client-only banner must not become the page's LCP element (Lighthouse mobile). */}
+          {/* Server-rendered on content pages (paints with FCP) and kept short. */}
           <h2 className="text-base font-extrabold tracking-tight">פרטיות ועוגיות</h2>
           <p className="mt-1 text-sm leading-relaxed text-iron">
             עוגיות מדידה אנונימיות — רק באישורכם. האתר עובד גם בלי, ואין עוגיות שיווק ללא הסכמה.{" "}

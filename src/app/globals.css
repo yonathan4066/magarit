@@ -337,3 +337,8 @@
     background: #fff;
   }
 }
+
+/* consent: hide the server-rendered banner before first paint when a decision is already stored (see layout.tsx) */
+html[data-consent] [data-consent-ssr] {
+  display: none;
+}

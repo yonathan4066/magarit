@@ -60,6 +60,11 @@ const score = (n) => `<span class="score ${n >= 90 ? "good" : n >= 50 ? "mid" : 
 
 const lhRows = (lh.results || []).map((r) => `<tr><td>${esc(r.url)}</td><td>${r.formFactor === "mobile" ? "מובייל" : "דסקטופ"}</td><td>${score(r.performance)}</td><td>${score(r.accessibility)}</td><td>${score(r["best-practices"])}</td><td>${score(r.seo)}</td><td class="num">${esc(r.LCP)}</td><td class="num">${esc(r.CLS)}</td><td class="num">${esc(r.TBT)}</td></tr>`).join("");
 const homeMobile = (lh.results || []).find((r) => r.url === "/" && r.formFactor === "mobile");
+const axe = rd("docs/reports/a11y-axe.json", null);
+const axeChecks = axe ? Object.keys(axe).length : 0;
+const axeBad = axe ? Object.values(axe).filter((v) => (Array.isArray(v) ? v.length : v?.violations?.length)).length : null;
+const lhMobilePerf = (lh.results || []).filter((r) => r.formFactor === "mobile").map((r) => r.performance);
+const lhMin = lhMobilePerf.length ? Math.min(...lhMobilePerf) : null;
 
 const groupsOrder = [...new Set(reqs.map((r) => r.group))];
 const reqTables = groupsOrder.map((g) => {
@@ -128,6 +133,10 @@ footer{padding:40px 0;color:var(--steel);font-size:.85rem}
     <div class="kpi"><b class="${unitStats && !unitStats.failed ? "ok" : "bad"}">${unitStats ? `${unitStats.passed}/${unitStats.total}` : "—"}</b><span>בדיקות יחידה שעברו</span></div>
     <div class="kpi"><b class="${homeMobile && homeMobile.performance >= 90 ? "ok" : "warn"}">${homeMobile ? homeMobile.performance : "—"}</b><span>Lighthouse ביצועים (בית, מובייל)</span></div>
     <div class="kpi"><b class="${homeMobile && homeMobile.accessibility >= 95 ? "ok" : "warn"}">${homeMobile ? `${homeMobile.accessibility}·${homeMobile.seo}·${homeMobile["best-practices"]}` : "—"}</b><span>נגישות · SEO · BP</span></div>
+    <div class="kpi"><b class="${lhMin !== null && lhMin >= 90 ? "ok" : "warn"}"><bdi dir="ltr">${lhMin ?? "—"}–${lhMobilePerf.length ? Math.max(...lhMobilePerf) : "—"}</bdi></b><span>Lighthouse ביצועים מובייל — ${lhMobilePerf.length} עמודים</span></div>
+    <div class="kpi"><b class="${axeBad === 0 ? "ok" : "bad"}">${axeBad ?? "—"}</b><span>הפרות axe (WCAG 2.2 AA) ב-${axeChecks} בדיקות עמוד×רוחב</span></div>
+    <div class="kpi"><b class="${links && !(links.broken?.length ?? links.broken) ? "ok" : "bad"}">${links ? (links.broken?.length ?? links.broken) : "—"}</b><span>קישורים שבורים מתוך ${links?.checked ?? "—"}</span></div>
+    <div class="kpi"><b>${agents.length}</b><span>סוכנים — כולם שולבו</span></div>
   </div>
 </div></header>
 <nav class="toc" aria-label="תוכן הדוח"><div class="wrap"><ul>

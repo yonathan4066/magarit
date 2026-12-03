@@ -42,8 +42,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="he" dir="rtl">
+    <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
+        {/* Before first paint: a visitor who already decided on cookies never sees the server-rendered banner (CSP allows inline, D-021) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var c=JSON.parse(localStorage.getItem("magarit:consent")||"null");if(c&&c.v===1)document.documentElement.setAttribute("data-consent","1")}catch(e){}`,
+          }}
+        />
         <link rel="preload" href="/fonts/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <JsonLd data={organizationJsonLd()} />
       </head>

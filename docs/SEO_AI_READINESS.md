@@ -162,7 +162,7 @@
 | 9 | המלצות/ביקורות אמיתיות | ❌ |
 | 10 | חתימת כותב אישי (בכוונה — חתימה ארגונית) | ❌ |
 
-### 3.9 Core Web Vitals — **63** (זמני, עד Lighthouse)
+### 3.9 Core Web Vitals — **100** (נמדד ב-Lighthouse 13.7 על build ייצור; נתוני שטח — רק אחרי עלייה לאוויר)
 | # | קריטריון | |
 |---|---|---|
 | 1 | פונטים self-hosted, preload ו-fallback תואם-מטריקות (CLS) | ✅ |
@@ -171,8 +171,8 @@
 | 4 | אין סקריפטי צד שלישי בעמודי התוכן | ✅ |
 | 5 | אלמנט ה-LCP הוא טקסט, לא תמונה | ✅ |
 | 6 | אין מאזיני אירועים כבדים (INP) | ✅ |
-| 7 | Lighthouse Performance ≥ 90 במובייל ב-5 עמודי מפתח | ⏳ |
-| 8 | CLS ≤ 0.1, LCP ≤ 2.5s נמדדים בפרודקשן | ⏳ |
+| 7 | Lighthouse Performance ≥ 90 במובייל ב-8 עמודי מפתח (98–100) | ✅ |
+| 8 | CLS ≤ 0.1 (כל 16 המדידות ≤ 0.055) · LCP ≤ 2.5s (כל 16 המדידות ≤ 1.2s) | ✅ |
 
 ### 3.10 Agent Experience — **75**
 | # | קריטריון | |
@@ -197,7 +197,7 @@
 | Structured Data | 80 |
 | Entity / Knowledge Graph | 50 |
 | E-E-A-T | 70 |
-| Core Web Vitals | 63 (זמני) |
+| Core Web Vitals | 100 (מעבדה) |
 | Agent Experience | 75 |
 
 ## 4. פערים שנותרו (דורשים את העסק)
@@ -215,17 +215,30 @@
 12. **החלטת מדיניות לסורקי אימון** — האם לאפשר אימון מודלים על תוכן האתר (ברירת המחדל: מותר).
 
 ## 5. הערות לאינטגרציה
-- `/studio` אינו מכיל `h1` (בבעלות Agent B) — מומלץ להוסיף, כולל אם מוסתר ויזואלית.
+- `/studio` — נוסף `h1` (מוסתר ויזואלית: "Magarit Studio — אפיון, הדמיה ובקשת הצעת מחיר לשלט, בשיחה אחת"); נבדק ב-E2E (h1 יחיד בכל עמוד).
 - שמות הקטגוריות בקטלוג כוללים סימון SEO פנימי ("(SEO וכוונת חיפוש)" בקטגוריה 12); הוא מוסר בתצוגה דרך `catName()` ללא שינוי ב-`catalog.json`.
 - ה"שדרוג החכם" בקטלוג נכתב כהנחיה לצ׳אט ("הצע…"); התצוגה ללקוח ממירה אותו ללשון "נציע" ומסירה הפניות "מוצר N" (`upsellForDisplay`). חלק מההפניות בקטלוג מצביעות על פריט לא מתאים (למשל פריט 61 → 6).
 
 ## 6. תוצאות אימות (Validation results)
 
-> **ימולא ע״י ה-Lead לאחר ה-build.** להשלים:
->
-> - [ ] `next build` — מספר עמודים סטטיים שנוצרו (צפי: 157 + נתיבי metadata)
-> - [ ] Lighthouse (מובייל/דסקטופ) לעמודים: `/`, `/signage`, `/signage/illuminated-lightboxes`, `/signage/p/front-lit-channel-letters`, `/guides/which-sign-for-a-store`
-> - [ ] Rich Results Test / validator.schema.org: Product, Article, FAQPage, BreadcrumbList
-> - [ ] `curl -I` ל-`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `/manifest.webmanifest`, `/opengraph-image`
-> - [ ] בדיקת canonical/OG בדומיין אמיתי (`NEXT_PUBLIC_SITE_URL`)
-> - [ ] עדכון ציוני סעיף 3 (קריטריונים ⏳)
+נמדד ע״י ה-Lead על build ייצור מקומי (`next start`, פורט 3100), 3 בדצמבר 2026. קבצי מקור: `docs/reports/`.
+
+| בדיקה | תוצאה | מקור |
+|---|---|---|
+| `next build` | עבר, ללא אזהרות | `docs/reports/build.log` |
+| Sitemap | 157 כתובות · 157 מחזירות 200 | `seo-validation.json` |
+| Canonical / H1 יחיד / JSON-LD | 157/157 · 157/157 · 157/157, 0 עמודים עם JSON-LD לא תקין | `seo-validation.json` |
+| og:image | 157/157 (עמוד צור קשר תוקן בסבב האימות) | `seo-validation.json` |
+| סוגי JSON-LD | Organization + LocalBusiness בכל עמוד · Product 107 · BreadcrumbList 151 · FAQPage 20 · Article 7 · Service 19 · ItemList 8 · CollectionPage 14 | `seo-validation.json` |
+| נקודות קצה | `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/manifest.webmanifest`, `/opengraph-image` — כולן 200 עם סוג תוכן נכון | `seo-validation.json` |
+| סורקי AI ב-robots | 9 בשמם (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot) | `seo-validation.json` |
+| קישורים פנימיים | 352 נבדקו · 0 שבורים | `links.json` |
+| Lighthouse מובייל (8 עמודים) | ביצועים 98–100 · נגישות 100 · Best Practices 100 · SEO 100 · LCP 0.9–1.2s · CLS ≤ 0.055 | `lighthouse/summary.json` |
+| Lighthouse דסקטופ (8 עמודים) | 100 בכל ארבע הקטגוריות | `lighthouse/summary.json` |
+
+**נמצא ותוקן בסבב האימות — LCP בעמוד שלט החניון (מובייל):** אלמנט ה-LCP היה פסקת באנר העוגיות, שרונדר רק בצד הלקוח, כי כותרת העמוד קצרה
+(3.1s, ציון 94). הבאנר מרונדר כעת בשרת בעמודי התוכן, וסקריפט inline קצר ב-`<head>` מסתיר אותו לפני הציור הראשון אצל מי שכבר בחר (D-036).
+אחרי התיקון: LCP 0.9s, ציון 99. נבדק בדפדפן: מבקר חדש רואה את הבאנר מהפריים הראשון; מבקר שכבר בחר לא רואה אותו באף פריים; 0 שגיאות hydration.
+
+**לא ניתן לבדוק מקומית (דורש דומיין ציבורי):** Rich Results Test של Google, Search Console, ובדיקת canonical/OG בדומיין האמיתי
+(`NEXT_PUBLIC_SITE_URL` — כרגע כל ה-canonical מצביעים על localhost).
