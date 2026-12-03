@@ -7,6 +7,7 @@ import type { LeadDelivery } from "@/components/forms/LeadForm";
 import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { handoffLinks } from "./contact";
+import { projectRef } from "./labels";
 
 export interface QuoteSubmitted {
   leadId: string;
@@ -65,7 +66,7 @@ export function DeliveryNotice({
   const day = tone === "day";
   const abs = projectUrl && typeof window !== "undefined" ? new URL(projectUrl, window.location.origin).toString() : undefined;
   const l = handoffLinks(project, abs);
-  const ref = project?.id.slice(0, 8).toUpperCase();
+  const ref = project ? projectRef(project.id) : undefined;
 
   if (delivery === "sent")
     return (

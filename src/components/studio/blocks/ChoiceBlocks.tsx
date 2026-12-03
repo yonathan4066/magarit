@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { ArtSlot } from "../ArtSlot";
 import { LIGHTING_LABEL, STYLE_LABEL, safeColor } from "../labels";
 import { applyVariant, generateVariants } from "@/lib/visualizer/variants";
+import { isLight } from "@/lib/visualizer/color";
+import type { DesignVariant } from "@/lib/visualizer/types";
 import { track } from "@/components/composer/client-lib";
 import type { BlockCtx, BlockOf } from "./types";
 import { PrimaryButton, GhostButton, Recommended } from "./ui";
@@ -251,6 +253,21 @@ const SceneThumb = dynamic(() => import("../SceneThumb"), {
  * The same generator as the workspace "חלופות" panel: the customer's own text, colours and facade photo,
  * three genuinely different manufacturable options, each labelled by what differs.
  */
+/** "what differs" from the spec as described (variant 1) — style, light, colours; never a vague "option B" */
+function differsFrom(base: DesignVariant, v: DesignVariant): string {
+  if (v === base) return "המפרט כפי שנבנה בשיחה";
+  const out: string[] = [];
+  if (v.patch.style !== base.patch.style) out.push(STYLE_LABEL[v.patch.style]);
+  if (v.patch.lighting !== base.patch.lighting) out.push(LIGHTING_LABEL[v.patch.lighting]);
+  const c = v.patch.colors;
+  const b = base.patch.colors;
+  // colours only tell the difference within the same style (letters have no real background)
+  if (v.patch.style === base.patch.style && (c.foreground !== b.foreground || c.background !== b.background))
+    out.push(c.foreground === b.background && c.background === b.foreground ? "צבעים הפוכים" : isLight(c.background) ? "רקע בהיר" : "רקע כהה");
+  if (v.patch.material !== base.patch.material) out.push(v.patch.material);
+  return out.slice(0, 3).join(" · ") || v.description;
+}
+
 export function VariantsBlock({ block, ctx }: { block: BlockOf<"variants">; ctx: BlockCtx }) {
   const variants = useMemo(() => generateVariants(ctx.project).slice(0, Math.max(1, Math.min(block.count || 3, 3))), [ctx.project, block.count]);
   return (
@@ -258,7 +275,7 @@ export function VariantsBlock({ block, ctx }: { block: BlockOf<"variants">; ctx:
       {variants.map((v, i) => {
         const vp = applyVariant(ctx.project, v);
         const selected = ctx.project.variant === i;
-        const differs = [STYLE_LABEL[v.patch.style], LIGHTING_LABEL[v.patch.lighting]].join(" · ");
+        const differs = differsFrom(variants[0], v);
         return (
           <li key={v.id}>
             <button
@@ -283,7 +300,7 @@ export function VariantsBlock({ block, ctx }: { block: BlockOf<"variants">; ctx:
               )}
             >
               <span className="relative block aspect-video w-36 shrink-0 overflow-hidden bg-ink sm:w-full">
-                <SceneThumb project={vp} id={`${ctx.messageId.slice(-4)}v${i}`} className="absolute inset-0 h-full w-full" />
+                <SceneThumb project={vp} id={`${ctx.messageId.slice(-4)}v${i}`} focus="sign" className="absolute inset-0 h-full w-full" />
               </span>
               <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
                 <span className="text-[0.8125rem] text-steel">

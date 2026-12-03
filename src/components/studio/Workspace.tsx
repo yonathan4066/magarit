@@ -92,11 +92,14 @@ export function PricingStatus({
   pricingMethod,
   onRequestQuote,
   busy,
+  demo,
 }: {
   project: ProjectSpec;
   pricingMethod?: string;
   onRequestQuote: () => void;
   busy?: boolean;
+  /** the request was stored in demo mode — nobody was notified, so never say "received" */
+  demo?: boolean;
 }) {
   const requested = project.stage === "quote-requested";
   const missing = project.missing ?? [];
@@ -108,14 +111,16 @@ export function PricingStatus({
             מחיר
           </p>
           <p className="mt-1 text-[1.0625rem] font-medium text-chalk">
-            {requested ? "בקשת הצעת המחיר התקבלה" : "הצעת מחיר תוכן ע״י צוות מאגרית"}
+            {requested ? (demo ? "הבקשה נשמרה במצב הדגמה" : "בקשת הצעת המחיר נשלחה לצוות") : "הצעת מחיר תוכן ע״י צוות מאגרית"}
           </p>
         </div>
         <ShieldCheck className="mt-1 size-5 shrink-0 text-aluminium" strokeWidth={1.25} aria-hidden />
       </div>
       <p className="mt-2 text-[0.8125rem] leading-relaxed text-steel">
         {requested
-          ? "הצוות יעבור על המפרט ויחזור אליכם עם הצעה מסודרת. לא יבוצע חיוב וייצור ללא אישורכם."
+          ? demo
+            ? "שליחת מיילים אינה מחוברת בסביבה זו — הצוות לא קיבל הודעה. לבקשה אמיתית התקשרו או כתבו לנו בוואטסאפ."
+            : "הצוות יעבור על המפרט ויחזור אליכם עם הצעה מסודרת. לא יבוצע חיוב וייצור ללא אישורכם."
           : "אין כאן מחיר אוטומטי: כל הצעה נבנית לפי המפרט המלא ונבדקת ע״י איש מקצוע."}
       </p>
       {pricingMethod && (
@@ -197,6 +202,7 @@ export function Workspace({
   onPatchLocal,
   onRequestQuote,
   chatHasHandoff,
+  quoteDemo,
 }: {
   project: ProjectSpec;
   busy: boolean;
@@ -207,6 +213,7 @@ export function Workspace({
   onRequestQuote: () => void;
   /** the conversation already shows an expert/handoff card — don't repeat it here */
   chatHasHandoff?: boolean;
+  quoteDemo?: boolean;
 }) {
   const title = project.productName || (project.style ? STYLE_LABEL[project.style] : JOURNEY_LABEL[project.journey]);
   return (
@@ -234,7 +241,7 @@ export function Workspace({
           <SpecSheet project={project} onEdit={onEdit} busy={busy} />
         </section>
         <div className="flex flex-col gap-6">
-          <PricingStatus project={project} pricingMethod={pricingMethod} onRequestQuote={onRequestQuote} busy={busy} />
+          <PricingStatus project={project} pricingMethod={pricingMethod} onRequestQuote={onRequestQuote} busy={busy} demo={quoteDemo} />
           {saved && (
             <Link
               href={saved.url}
@@ -247,7 +254,7 @@ export function Workspace({
               <ArrowUpLeft className="size-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
             </Link>
           )}
-          {!chatHasHandoff && <HumanStrip project={project} saved={saved} />}
+          {(!chatHasHandoff || quoteDemo) && <HumanStrip project={project} saved={saved} />}
         </div>
       </div>
     </div>

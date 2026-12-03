@@ -11,7 +11,7 @@ import { SceneSvg } from "@/components/visualizer/SceneSvg";
 import { projectToScene } from "@/lib/visualizer/scene";
 import { SpecSheet } from "@/components/studio/SpecSheet";
 import { ApprovalPanel, ProjectQuote, ProjectToolbar } from "@/components/studio/project/ProjectClient";
-import { JOURNEY_LABEL, KIND_LABEL, ROUTE_LABEL, STYLE_LABEL, dims } from "@/components/studio/labels";
+import { JOURNEY_LABEL, KIND_LABEL, ROUTE_LABEL, STYLE_LABEL, dims, projectRef } from "@/components/studio/labels";
 import { cn } from "@/lib/utils";
 
 type Params = Promise<{ id: string }>;
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { id } = await params;
   const s = await getProject(id);
   return {
-    title: s ? `סיכום פרויקט ${id.slice(0, 8)}` : "פרויקט לא נמצא",
+    title: s ? `סיכום פרויקט ${projectRef(id)}` : "פרויקט לא נמצא",
     robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
     referrer: "no-referrer",
   };
@@ -95,7 +95,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
           <div className="text-end">
             <p className="eyebrow text-iron">סיכום פרויקט</p>
             <p className="mt-1 text-sm">
-              מס׳ <span className="num font-medium">{stored.id.slice(0, 8).toUpperCase()}</span>
+              מס׳ <span className="num font-medium">{projectRef(stored.id)}</span>
             </p>
             <p className="text-sm text-iron">
               נוצר {fmtDate(stored.createdAt)}

@@ -18,6 +18,7 @@ import { SpecSheet } from "./SpecSheet";
 import { scanBrand } from "./BrandCard";
 import { JOURNEY_LABEL, STYLE_LABEL } from "./labels";
 import type { BlockCtx } from "./blocks/types";
+import { DEMO_MARK } from "./blocks/InfoBlocks";
 import {
   PREV_KEY,
   archiveSession,
@@ -238,7 +239,6 @@ export function Studio({
     const hadVisual = prevSig.current !== "";
     prevSig.current = sig;
     if (hadVisual && tab !== "visual" && session?.messages.length) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisualPing(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -356,6 +356,8 @@ export function Studio({
     !!project &&
     (project.journey !== "general" || !!project.style || !!project.text || !!project.productId || transcriptBlocks.some((b) => VISUAL_BLOCKS.has(b.type)));
   const chatHasHandoff = transcriptBlocks.some((b) => b.type === "handoff");
+  /** a quote request stored in demo mode (nobody notified) — the workspace must not say "received" */
+  const quoteDemo = !!session && Object.values(session.answers).some((a) => a.includes(DEMO_MARK));
   const suggestions = useMemo(
     () => (session ? dedupeSuggestions(session.suggestions, lastMsg, session.answers) : []),
     [session, lastMsg],
@@ -455,14 +457,14 @@ export function Studio({
                   <section className="rounded-md border border-iron/60 bg-night px-4 py-2">
                     <SpecSheet project={project} onEdit={(a) => { onEdit(a); setTab("chat"); }} busy={pending} />
                   </section>
-                  <PricingStatus project={project} pricingMethod={pricingMethod} onRequestQuote={onRequestQuote} busy={pending} />
+                  <PricingStatus project={project} pricingMethod={pricingMethod} onRequestQuote={onRequestQuote} busy={pending} demo={quoteDemo} />
                   {session.saved && (
                     <Link href={session.saved.url} className="flex items-center justify-between rounded-md border border-iron/60 bg-night p-4 text-sm text-mist">
                       סיכום פרויקט להדפסה ושיתוף
                       <ArrowUpLeft className="size-4" aria-hidden />
                     </Link>
                   )}
-                  {!chatHasHandoff && <HumanStrip project={project} saved={session.saved} />}
+                  {(!chatHasHandoff || quoteDemo) && <HumanStrip project={project} saved={session.saved} />}
                 </div>
               )}
             </div>
@@ -562,6 +564,7 @@ export function Studio({
                       onPatchLocal={patchLocal}
                       onRequestQuote={onRequestQuote}
                       chatHasHandoff={chatHasHandoff}
+                      quoteDemo={quoteDemo}
                     />
                   </motion.section>
                 )}

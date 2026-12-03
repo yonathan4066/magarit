@@ -120,7 +120,7 @@ export function finishingLabel(p: ProjectSpec): string | undefined {
 /** A short plain-text summary (WhatsApp / email handoff). No prices — there are none. */
 export function projectSummaryText(p: ProjectSpec): string {
   const rows: string[] = [];
-  rows.push(`פרויקט ${p.id.slice(0, 8)} — ${p.productName || (p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey])}`);
+  rows.push(`פרויקט ${projectRef(p.id)} — ${p.productName || (p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey])}`);
   if (p.text) rows.push(`טקסט: ${p.text}${p.arrow && p.arrow !== "none" ? ` (חץ ${ARROW_LABEL[p.arrow]})` : ""}`);
   const d = dims(p);
   if (d) rows.push(`מידות: ${d}`);
@@ -155,3 +155,8 @@ export function relevantFields(p: Pick<ProjectSpec, "journey" | "style" | "light
 
 /** "לפי הקובץ המצורף" — text and colours are defined by the customer's print file. */
 export const BY_FILE = "לפי הקובץ המצורף";
+
+/** Short human project reference (letters & digits only — no stray "-" / "_" from the nanoid). */
+export function projectRef(id: string): string {
+  return id.replace(/[^a-z0-9]/gi, "").slice(0, 8).toUpperCase();
+}

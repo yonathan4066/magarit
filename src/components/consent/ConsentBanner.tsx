@@ -159,6 +159,10 @@ export function ConsentBanner() {
     </Link>
   );
 
+  // "אישור הכול" and "דחייה" carry exactly the same weight (no dark pattern)
+  const stripBtn = inSlot
+    ? "min-h-10 rounded-full border border-iron bg-carbon px-4 text-[0.8125rem] font-semibold text-chalk transition-colors hover:border-aluminium/70"
+    : "min-h-10 rounded-full border border-ink bg-ink px-4 text-[0.8125rem] font-bold text-chalk transition hover:bg-graphite";
   const strip =
     showBanner && (inSlot || docked) ? (
       <section
@@ -176,7 +180,7 @@ export function ConsentBanner() {
         }
       >
         <p className={`min-w-[12rem] flex-1 text-[0.8125rem] leading-snug ${inSlot ? "text-mist" : "text-iron"}`}>
-          <span className={`font-bold ${inSlot ? "text-chalk" : "text-ink"}`}>עוגיות:</span> מדידה אנונימית רק באישורכם — הסטודיו עובד גם בלי.{" "}
+          <span className={`font-bold ${inSlot ? "text-chalk" : "text-ink"}`}>עוגיות:</span> מדידה אנונימית רק באישורכם — {studio ? "הסטודיו" : "האתר"} עובד גם בלי.{" "}
           {inSlot ? (
             <Link href="/privacy" className="text-chalk underline decoration-iron underline-offset-4 hover:decoration-chalk">
               פרטיות
@@ -186,23 +190,12 @@ export function ConsentBanner() {
           )}
         </p>
         <div className="flex shrink-0 items-center gap-1.5">
-          {[
-            { label: "אישור הכול", on: () => decide(true, true) },
-            { label: "דחייה", on: () => decide(false, false) },
-          ].map((b) => (
-            <button
-              key={b.label}
-              type="button"
-              onClick={b.on}
-              className={
-                inSlot
-                  ? "min-h-10 rounded-full border border-iron bg-carbon px-4 text-[0.8125rem] font-semibold text-chalk transition-colors hover:border-aluminium/70"
-                  : "min-h-10 rounded-full border border-ink bg-ink px-4 text-[0.8125rem] font-bold text-chalk transition hover:bg-graphite"
-              }
-            >
-              {b.label}
-            </button>
-          ))}
+          <button type="button" onClick={() => decide(true, true)} className={stripBtn}>
+            אישור הכול
+          </button>
+          <button type="button" onClick={() => decide(false, false)} className={stripBtn}>
+            דחייה
+          </button>
           <button
             ref={settingsBtnRef}
             type="button"

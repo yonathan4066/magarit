@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowUpLeft, Check, CheckCircle2, Copy, Eye, Info, Loader2, Mail, MessageCircle, Phone, TriangleAlert } from "lucide-react";
+import { ArrowUpLeft, Check, CheckCircle2, Copy, Info, Loader2, Mail, MessageCircle, Phone, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { track } from "@/components/composer/client-lib";
 import { handoffLinks } from "../contact";
 import { SpecSheet } from "../SpecSheet";
+import { projectRef } from "../labels";
 import { DeliveryNotice, QuoteSlot } from "../QuoteSlot";
 import type { LeadDelivery } from "@/components/forms/LeadForm";
 import type { BlockCtx, BlockOf } from "./types";
@@ -22,7 +23,6 @@ const SceneThumb = dynamic(() => import("../SceneThumb"), {
 
 /** The first visual of the conversation (mobile): a 16:9 preview card in the stream — the WOW moment, one tap from the tab. */
 export function VisualPreviewCard({ ctx, title, caption }: { ctx: Pick<BlockCtx, "project" | "isMobile" | "showVisual">; title?: string; caption?: string }) {
-  const snap = ctx.project.visualizationUrl;
   return (
     <button
       type="button"
@@ -34,12 +34,8 @@ export function VisualPreviewCard({ ctx, title, caption }: { ctx: Pick<BlockCtx,
       className="group block w-full overflow-hidden rounded-md border border-iron/70 bg-graphite text-start transition-colors duration-300 hover:border-aluminium/50"
     >
       <span className="relative block aspect-video w-full overflow-hidden bg-ink">
-        {snap ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={snap} alt="" className="absolute inset-0 size-full object-cover" />
-        ) : (
-          <SceneThumb project={ctx.project} id={ctx.project.id.slice(0, 6)} className="absolute inset-0 h-full w-full" />
-        )}
+        {/* always the live scene (the customer's current text, colours and photo) — a stored snapshot may be stale */}
+        <SceneThumb project={ctx.project} id={ctx.project.id.slice(0, 6)} className="absolute inset-0 h-full w-full" />
         <span className="absolute top-2 start-2 rounded-xs bg-ink/80 px-1.5 py-0.5 text-[0.6875rem] font-medium text-mist">הדמיה רעיונית</span>
       </span>
       <span className="flex items-center gap-3 px-3.5 py-2.5">
@@ -67,12 +63,7 @@ export function VisualizationBlock({ block, ctx }: { block: BlockOf<"visualizati
       className="group flex w-full items-center gap-4 rounded-md border border-iron/70 bg-graphite p-3 text-start transition-colors duration-300 hover:border-aluminium/50"
     >
       <span className="relative grid h-14 w-[5.5rem] shrink-0 place-items-center overflow-hidden rounded-sm bg-ink">
-        {ctx.project.visualizationUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={ctx.project.visualizationUrl} alt="" className="size-full object-cover" />
-        ) : (
-          <Eye className="size-5 text-amber" strokeWidth={1.5} aria-hidden />
-        )}
+        <SceneThumb project={ctx.project} id={`r${ctx.messageId.slice(-5)}`} focus="sign" className="absolute inset-0 h-full w-full" />
         <span aria-hidden className="absolute inset-0 rounded-sm ring-1 ring-inset ring-amber/30" />
       </span>
       <span className="min-w-0 flex-1">
@@ -153,7 +144,7 @@ export function SummaryBlock({ ctx }: { block: BlockOf<"summary">; ctx: BlockCtx
     <div className="overflow-hidden rounded-md border border-iron/70 bg-graphite">
       <div className="flex items-center justify-between border-b border-iron/50 px-4 py-3">
         <span className="text-[0.8125rem] text-steel">
-          פרויקט <span className="num text-mist">{ctx.project.id.slice(0, 8)}</span>
+          פרויקט <span className="num text-mist">{projectRef(ctx.project.id)}</span>
         </span>
         <span className="rounded-xs border border-iron px-1.5 py-0.5 text-[0.6875rem] text-aluminium">הדמיה רעיונית · טיוטה</span>
       </div>
@@ -228,7 +219,7 @@ export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: 
   );
 }
 
-const DEMO_MARK = "(מצב הדגמה)";
+export const DEMO_MARK = "(מצב הדגמה)";
 
 /* ───────── human handoff ───────── */
 
