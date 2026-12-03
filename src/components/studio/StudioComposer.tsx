@@ -28,12 +28,16 @@ interface Props {
   suggestions: string[];
   isMobile: boolean;
   onSend: (text: string, attachments: Attachment[]) => void;
+  /** focus/blur of the textarea only (chips & tool buttons never count — they must not shift the layout mid-tap) */
+  onTextFocus?: (focused: boolean) => void;
+  /** pre-conversation stage: the resting amber hairline of the home hero composer */
+  hero?: boolean;
   className?: string;
 }
 
 const MAX_REC_S = 120;
 
-export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, onSend, className }, ref) {
+export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, onSend, onTextFocus, hero, className }, ref) {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -162,16 +166,24 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
   return (
     <div className={cn("flex flex-col gap-2.5", className)}>
       {suggestions.length > 0 && !busy && (
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="תשובות מהירות">
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="תשובות מהירות">
           {suggestions.slice(0, 6).map((s) => (
             <li key={s} className="shrink-0">
               <button
                 type="button"
-                onClick={() => {
+                // a pointer tap must not move focus: on phones that closes the keyboard / shows the tab bar,
+                // the layout jumps between pointerdown and pointerup and the first tap is lost
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={(e) => {
+                  const fromKeyboard = e.detail === 0;
                   track("suggestion_clicked", { position: suggestions.indexOf(s) });
                   send(s);
+                  // chips unmount while the advisor answers — keep focus in the composer (no drop to <body>);
+                  // on a phone a tap closes the keyboard instead, so the answer has the whole screen
+                  if (!isMobile || fromKeyboard) requestAnimationFrame(() => taRef.current?.focus({ preventScroll: true }));
+                  else taRef.current?.blur();
                 }}
-                className="rounded-full border border-iron/80 bg-night px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-aluminium transition-colors duration-300 hover:border-amber/50 hover:text-chalk"
+                className="min-h-9 rounded-full border border-iron/80 bg-night px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-aluminium transition-colors duration-300 [touch-action:manipulation] hover:border-amber/50 hover:text-chalk"
               >
                 {s}
               </button>
@@ -187,8 +199,12 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
             send();
           }}
           className={cn(
-            "rounded-[24px] border border-iron/80 bg-graphite transition-[border-color,box-shadow] duration-500 ease-out-expo",
-            "focus-within:border-amber/45 focus-within:shadow-[0_0_0_1px_rgb(255_181_71/0.18),0_20px_60px_-30px_rgb(255_181_71/0.35)]",
+            "rounded-[24px] border bg-graphite transition-[border-color,box-shadow] duration-500 ease-out-expo",
+            hero
+              ? "border-amber/45 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9),0_0_60px_-28px_rgb(255_181_71/0.35)]"
+              : "border-iron/80",
+            // focused: a solid 2px amber edge (border + 1px ring) — unmistakable, not just a tint
+            "has-[textarea:focus]:border-amber has-[textarea:focus]:shadow-[0_0_0_1px_var(--color-amber),0_20px_60px_-30px_rgb(255_181_71/0.45)]",
           )}
         >
           {items.length > 0 && (
@@ -258,6 +274,8 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
                 maxLength={2000}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={onKey}
+                onFocus={() => onTextFocus?.(true)}
+                onBlur={() => onTextFocus?.(false)}
                 placeholder={busy ? "היועץ עונה…" : isMobile ? "כתבו או צרפו תמונה…" : "כתבו, הדביקו קישור לאתר, או צרפו תמונה…"}
                 enterKeyHint="send"
                 className="block max-h-[200px] min-h-[3.25rem] w-full resize-none bg-transparent px-5 pt-3.5 pb-1 text-base leading-relaxed text-chalk caret-amber outline-none placeholder:text-steel"

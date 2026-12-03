@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  * Local digital design approval — NOT a certified electronic signature (see disclaimer).
  */
 export async function POST(req: Request) {
-  const blocked = guard(req, "approvals", 10, 60_000);
+  const blocked = await guard(req, "approvals", 10, 60_000);
   if (blocked) return blocked;
   const [body, err] = await parseJson(req, approvalInput, 8_000);
   if (err) return err;

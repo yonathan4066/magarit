@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { MotionConfig } from "motion/react";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react";
 import { ArrowUpLeft, History } from "lucide-react";
-import type { Attachment, OrderRoute, ProjectSpec, UserAction } from "@/lib/agent/types";
+import type { Attachment, ChatMessage, OrderRoute, ProjectSpec, UIBlock, UserAction } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { readHandoff, track } from "@/components/composer/client-lib";
 import { saveProjectClient } from "@/components/forms/project-client";
-import { Conversation } from "./Conversation";
+import { ConsentSlot } from "@/components/consent/ConsentSlot";
+import { Conversation, StageIntro, StarterChips } from "./Conversation";
 import { StudioComposer, type ComposerHandle } from "./StudioComposer";
 import { StudioHeader } from "./StudioHeader";
 import { HumanStrip, PricingStatus, StageStepper, VisualPanel, Workspace } from "./Workspace";
@@ -50,6 +51,89 @@ function useIsMobile() {
   );
 }
 
+/**
+ * The on-screen keyboard is "really open" when the visual viewport is well below the tallest height seen
+ * at this width (works with interactive-widget=resizes-content and on iOS). Focus alone is not enough:
+ * a focused textarea without a keyboard (hardware keyboard, emulators) must not hide the tab bar.
+ */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let width = vv.width;
+    let tallest = vv.height;
+    const check = () => {
+      if (Math.abs(vv.width - width) > 2) {
+        width = vv.width;
+        tallest = vv.height;
+      }
+      tallest = Math.max(tallest, vv.height);
+      setOpen(vv.height < tallest * 0.78);
+    };
+    vv.addEventListener("resize", check);
+    return () => vv.removeEventListener("resize", check);
+  }, []);
+  return open;
+}
+
+export const QUOTE_CHIP = "לשלוח בקשה להצעת מחיר";
+
+/** The live (unsent) quote form in the chat, if any. */
+function liveQuoteInput(): HTMLInputElement | null {
+  const forms = document.querySelectorAll<HTMLElement>('section[data-block-type="quote-form"][data-answered="false"]');
+  return forms[forms.length - 1]?.querySelector<HTMLInputElement>('input[name="name"]') ?? null;
+}
+
+const VISUAL_BLOCKS = new Set<UIBlock["type"]>(["visualization", "variants", "summary", "quote-form"]);
+
+/** Quick replies that only repeat a button of the live block above them are noise — drop them. */
+function dedupeSuggestions(suggestions: string[], last: ChatMessage | undefined, answers: Record<string, string>): string[] {
+  if (!last || last.role !== "assistant" || !last.ui?.length) return suggestions;
+  const live = last.ui.filter((b) => !answers[`${last.id}:${b.id}`]);
+  const labels = new Set<string>();
+  let optionalUpload = false;
+  for (const b of live) {
+    if (b.type === "choices" || b.type === "material-picker") b.options.forEach((o) => labels.add(o.label.trim()));
+    if (b.type === "recommendation") {
+      labels.add(b.accept.label.trim());
+      labels.add((b.decline?.label || "לא, תודה").trim());
+    }
+    if (b.type === "upload-request" && b.optional) optionalUpload = true;
+  }
+  return suggestions.filter((s) => !labels.has(s.trim()) && !(optionalUpload && /^אין לי/.test(s.trim())));
+}
+
+/** A13: what the screen reader hears after a turn — the gist, plus what is waiting below. */
+function announcement(m: ChatMessage | undefined): string {
+  if (!m || m.role !== "assistant") return "";
+  const text = (m.text ?? "").replace(/\*\*/g, "").trim();
+  const first = text.split(/(?<=[.!?])\s|\n/)[0] ?? "";
+  const parts: string[] = [first.length < text.length ? `${first} · ההודעה המלאה בשיחה` : first];
+  for (const b of m.ui ?? []) {
+    if (b.type === "choices" || b.type === "material-picker") parts.push(`${b.options.length} אפשרויות לבחירה למטה`);
+    else if (b.type === "variants") parts.push("חלופות עיצוב לבחירה למטה");
+    else if (b.type === "dimensions") parts.push("שדות מידות ממתינים למטה");
+    else if (b.type === "quantity") parts.push("בחירת כמות ממתינה למטה");
+    else if (b.type === "text-content") parts.push("שדה טקסט לשלט ממתין למטה");
+    else if (b.type === "color-picker") parts.push("בחירת צבעים ממתינה למטה");
+    else if (b.type === "upload-request") parts.push("אפשר לצרף קובץ למטה");
+    else if (b.type === "recommendation") parts.push("המלצה לאישור למטה");
+    else if (b.type === "visualization") parts.push("ההדמיה עודכנה");
+    else if (b.type === "summary") parts.push("סיכום הפרויקט מוכן");
+    else if (b.type === "quote-form") parts.push("טופס בקשת הצעת מחיר ממתין למטה");
+    else if (b.type === "handoff") parts.push("אפשרות לשיחה עם נציג");
+  }
+  return parts.filter(Boolean).join(". ");
+}
+
+/** What the visualizer draws — a change while the user is on another tab earns the dot badge. */
+function visualSignature(p: ProjectSpec) {
+  return JSON.stringify([p.style, p.text, p.subtext, p.arrow, p.widthCm, p.heightCm, p.material, p.lighting, p.colors, p.variant, p.productId, p.attachments.length]);
+}
+
+const LAYOUT_T = { layout: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const } };
+
 export function Studio({
   initialProduct,
   initialQuery,
@@ -67,8 +151,10 @@ export function Studio({
   const [hasPrev, setHasPrev] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [visualPing, setVisualPing] = useState(false);
-  const [composerFocus, setComposerFocus] = useState(false);
+  const [textFocus, setTextFocus] = useState(false);
+  const keyboardOpen = useKeyboardOpen();
   const composerRef = useRef<ComposerHandle>(null);
+  const newRef = useRef<HTMLButtonElement>(null);
   const didInit = useRef(false);
 
   /* ── bootstrap: handoff (hero) › ?q › ?product › saved session › fresh ──
@@ -144,15 +230,26 @@ export function Studio({
     return () => clearTimeout(t);
   }, [session, pending, save]);
 
-  /* ── new visualization → nudge the mobile tab ── */
+  /* ── the visual changed while the user is elsewhere → dot badge on the mobile "הדמיה" tab ── */
   const lastMsg = session?.messages[session.messages.length - 1];
+  const sig = session ? visualSignature(session.project) : "";
+  const prevSig = useRef(sig);
   useEffect(() => {
-    if (lastMsg?.role === "assistant" && lastMsg.ui?.some((b) => b.type === "visualization" || b.type === "variants") && tab !== "visual") {
+    if (sig === prevSig.current) return;
+    const hadVisual = prevSig.current !== "";
+    prevSig.current = sig;
+    if (hadVisual && tab !== "visual" && session?.messages.length) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setVisualPing(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastMsg?.id]);
+  }, [sig]);
+
+  /* ── focus state resets: a send or a finished turn must never leave the UI thinking the keyboard is up ── */
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTextFocus(document.activeElement?.id === "studio-input");
+  }, [pending]);
 
   const showVisual = useCallback(() => {
     if (isMobile) {
@@ -181,8 +278,25 @@ export function Studio({
     [pending, project, isMobile, session?.saved, session?.messages, send, showVisual, save],
   );
 
+  /** A live quote form is already on screen → bring it to the user instead of asking the advisor again. */
+  const focusQuoteForm = useCallback(() => {
+    const input = liveQuoteInput();
+    if (!input) return false;
+    if (isMobile) setTab("chat");
+    requestAnimationFrame(() => {
+      const target = liveQuoteInput() ?? input;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.closest("section")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      target.focus({ preventScroll: true });
+    });
+    track("quote_form_viewed", { where: "chip-focus" });
+    return true;
+  }, [isMobile]);
+
   const onSend = useCallback(
     (text: string, attachments: Attachment[]) => {
+      if (text.trim() === QUOTE_CHIP && !attachments.length && focusQuoteForm()) return;
+      setTextFocus(false);
       if (session && !session.messages.some((m) => m.role === "user")) track("chat_started", { source: "studio" });
       const id = send({ text, attachments });
       const url = text ? findUrl(text) : null;
@@ -190,7 +304,7 @@ export function Studio({
         void scanBrand(url).then((b) => commit((s) => ({ ...s, brands: { ...s.brands, [id]: b } })));
       }
     },
-    [send, commit, session],
+    [send, commit, session, focusQuoteForm],
   );
 
   const onUseBrand = useCallback(
@@ -211,9 +325,10 @@ export function Studio({
 
   const onEdit = useCallback((a: UserAction) => send({ action: a }), [send]);
   const onRequestQuote = useCallback(() => {
+    if (focusQuoteForm()) return;
     send({ text: "אני רוצה לקבל הצעת מחיר" });
     if (isMobile) setTab("chat");
-  }, [send, isMobile]);
+  }, [send, isMobile, focusQuoteForm]);
 
   const startNew = () => {
     if (session) archiveSession(session);
@@ -222,7 +337,12 @@ export function Studio({
     setRestored(false);
     setConfirmNew(false);
     setTab("chat");
+    setVisualPing(false);
     setTimeout(() => composerRef.current?.focus(), 50);
+  };
+  const cancelNew = () => {
+    setConfirmNew(false);
+    requestAnimationFrame(() => newRef.current?.focus());
   };
 
   const restorePrev = () => {
@@ -236,10 +356,23 @@ export function Studio({
 
   const started = !!session && session.messages.length > 0;
   const pricingMethod = project?.productId ? pricingMethods[project.productId] : undefined;
+  const transcriptBlocks = session?.messages.flatMap((m) => m.ui ?? []) ?? [];
+  /** desktop: the workspace earns its place with the first real spec or visual */
+  const split =
+    started &&
+    !!project &&
+    (project.journey !== "general" || !!project.style || !!project.text || !!project.productId || transcriptBlocks.some((b) => VISUAL_BLOCKS.has(b.type)));
+  const chatHasHandoff = transcriptBlocks.some((b) => b.type === "handoff");
+  const suggestions = useMemo(
+    () => (session ? dedupeSuggestions(session.suggestions, lastMsg, session.answers) : []),
+    [session, lastMsg],
+  );
+  const lastAssistant = session ? [...session.messages].reverse().find((m) => m.role === "assistant") : undefined;
+  const live = pending ? "היועץ מקליד…" : announcement(lastAssistant);
 
   if (!session || !project) {
     return (
-      <div className="flex h-dvh flex-col">
+      <div className="flex h-dvh flex-col bg-ink">
         <StudioHeader started={false} onNew={() => undefined} />
         <div className="flex-1" />
       </div>
@@ -263,19 +396,26 @@ export function Studio({
   );
 
   const composer = (
-    <div onFocus={() => setComposerFocus(true)} onBlur={() => setComposerFocus(false)}>
-      <StudioComposer ref={composerRef} busy={pending} suggestions={session.suggestions} isMobile={isMobile} onSend={onSend} />
-    </div>
+    <StudioComposer
+      ref={composerRef}
+      busy={pending}
+      suggestions={suggestions}
+      isMobile={isMobile}
+      onSend={onSend}
+      onTextFocus={setTextFocus}
+      hero={!isMobile && !started}
+    />
   );
 
   const transparency = (
-    <p className="mt-2 text-center text-[0.6875rem] leading-snug text-steel">
+    <p className="mt-2 text-center text-[0.75rem] leading-snug text-steel">
       עוזר AI · כל מפרט נבדק ע״י צוות מאגרית לפני ייצור ·{" "}
       <Link href="/ai-transparency" className="underline decoration-iron underline-offset-2 hover:text-mist">
         איך זה עובד
       </Link>
     </p>
   );
+  const hideNav = keyboardOpen && tab === "chat";
 
   const prevBar =
     hasPrev && (!started || session.messages.length <= 2) ? (
@@ -292,7 +432,7 @@ export function Studio({
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex h-dvh flex-col overflow-hidden bg-ink">
-        <StudioHeader project={project} started={started} onNew={() => setConfirmNew(true)} />
+        <StudioHeader project={project} started={started} onNew={() => setConfirmNew(true)} newRef={newRef} />
         {prevBar}
 
         {isMobile ? (
@@ -330,18 +470,19 @@ export function Studio({
                       <ArrowUpLeft className="size-4" aria-hidden />
                     </Link>
                   )}
-                  <HumanStrip project={project} saved={session.saved} />
+                  {!chatHasHandoff && <HumanStrip project={project} saved={session.saved} />}
                 </div>
               )}
             </div>
             <div className="shrink-0 border-t border-iron/50 bg-ink/95 px-3 pt-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+              <ConsentSlot />
               {tab === "chat" && (
                 <div className="pb-2">
                   {composer}
-                  {!composerFocus && !started && transparency}
+                  {!textFocus && !started && transparency}
                 </div>
               )}
-              {!(composerFocus && tab === "chat") && (
+              {!hideNav && (
                 <nav aria-label="תצוגות הסטודיו" className="grid grid-cols-3 gap-1 rounded-full border border-iron/60 bg-night p-1">
                   {(
                     [
@@ -371,7 +512,10 @@ export function Studio({
                     >
                       {label}
                       {id === "visual" && visualPing && tab !== "visual" && (
-                        <span aria-label="הדמיה חדשה" className="absolute top-2 end-[22%] size-1.5 rounded-full bg-amber shadow-[0_0_8px_rgb(255_181_71/0.9)]" />
+                        <>
+                          <span aria-hidden className="absolute top-2 end-[22%] size-2 rounded-full bg-amber shadow-[0_0_8px_rgb(255_181_71/0.9)]" />
+                          <span className="sr-only"> (עודכנה)</span>
+                        </>
                       )}
                     </button>
                   ))}
@@ -380,58 +524,109 @@ export function Studio({
             </div>
           </>
         ) : (
-          /* ───────────── desktop: conversation (≈40%) + workspace (≈60%) ───────────── */
-          <div className="grid min-h-0 flex-1 grid-cols-[minmax(400px,40%)_1fr]">
-            <section aria-label="שיחה עם יועץ השילוט" className="flex min-h-0 flex-col border-e border-iron/50 bg-night">
-              <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-8 xl:px-10">{conversation}</div>
-              <div className="px-5 pt-2 pb-4 xl:px-8">
-                {composer}
-                {transparency}
-              </div>
-            </section>
-            <section aria-label="סביבת העבודה" className="min-h-0 overflow-y-auto">
-              <Workspace
-                project={project}
-                busy={pending}
-                saved={session.saved}
-                pricingMethod={pricingMethod}
-                onEdit={onEdit}
-                onPatchLocal={patchLocal}
-                onRequestQuote={onRequestQuote}
-              />
-            </section>
-          </div>
+          /* ───────────── desktop: a centred night stage → conversation (≈40%) + workspace (≈60%) ─────────────
+             The composer and the conversation keep their place in the tree, so `layout` glides them from the
+             centred stage into the split; MotionConfig reducedMotion="user" turns the glide off. */
+          <LayoutGroup>
+            <div className="flex min-h-0 flex-1">
+              <motion.section
+                layout
+                transition={LAYOUT_T}
+                aria-label="שיחה עם יועץ השילוט"
+                className={cn("flex min-h-0 flex-col bg-night", split ? "w-[40%] min-w-[400px] shrink-0 border-e border-iron/50" : "w-full")}
+              >
+                <motion.div layout="position" layoutScroll transition={LAYOUT_T} className={cn("min-h-0 flex-1 overflow-y-auto px-6 xl:px-10", started ? "pt-8" : "pt-10")}>
+                  <div className={cn("mx-auto flex min-h-full w-full flex-col", !split && "max-w-[680px]")}>
+                    {started ? conversation : <StageIntro className="mt-auto pb-9" />}
+                  </div>
+                </motion.div>
+                <motion.div layout="position" transition={LAYOUT_T} className="px-5 pt-2 pb-4 xl:px-8">
+                  <div className={cn("mx-auto w-full", !split && "max-w-[680px]")}>
+                    <ConsentSlot />
+                    {composer}
+                    {!started && <StarterChips onStarter={(t) => onSend(t, [])} className="mt-5 justify-center" />}
+                    <div className={cn(!started && "mt-4")}>{transparency}</div>
+                  </div>
+                </motion.div>
+                {!started && <div aria-hidden className="flex-[0.85]" />}
+              </motion.section>
+              <AnimatePresence initial={false}>
+                {split && (
+                  <motion.section
+                    key="workspace"
+                    aria-label="סביבת העבודה"
+                    initial={{ opacity: 0, x: -32 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.12 }}
+                    className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+                  >
+                    <Workspace
+                      project={project}
+                      busy={pending}
+                      saved={session.saved}
+                      pricingMethod={pricingMethod}
+                      onEdit={onEdit}
+                      onPatchLocal={patchLocal}
+                      onRequestQuote={onRequestQuote}
+                      chatHasHandoff={chatHasHandoff}
+                    />
+                  </motion.section>
+                )}
+              </AnimatePresence>
+            </div>
+          </LayoutGroup>
         )}
 
-        {confirmNew && (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-ink/70 p-4" role="presentation" onClick={() => setConfirmNew(false)}>
-            <div
-              role="alertdialog"
-              aria-modal="true"
-              aria-labelledby="new-h"
-              aria-describedby="new-d"
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.key === "Escape" && setConfirmNew(false)}
-              className="w-full max-w-sm rounded-md border border-iron bg-graphite p-6"
-            >
-              <h2 id="new-h" className="text-lg font-semibold text-chalk">
-                להתחיל פרויקט חדש?
-              </h2>
-              <p id="new-d" className="mt-2 text-sm leading-relaxed text-steel">
-                השיחה הנוכחית תישמר בצד, ותוכלו לחזור אליה מהקישור ״שיחה קודמת״.{session.saved ? " הסיכום השמור נשאר זמין בקישור שלו." : ""}
-              </p>
-              <div className="mt-5 flex justify-end gap-2">
-                <button type="button" autoFocus onClick={() => setConfirmNew(false)} className="h-10 rounded-full border border-iron px-5 text-sm text-mist hover:text-chalk">
-                  ביטול
-                </button>
-                <button type="button" onClick={startNew} className="h-10 rounded-full bg-amber px-5 text-sm font-medium text-ink hover:bg-amber-soft">
-                  פרויקט חדש
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* A13: one polite live region at the root — never inside a hidden mobile tab */}
+        <div aria-live="polite" aria-atomic="true" className="sr-only">
+          {live}
+        </div>
+
+        {confirmNew && <ConfirmNewDialog savedNote={!!session.saved} onCancel={cancelNew} onConfirm={startNew} />}
       </div>
     </MotionConfig>
+  );
+}
+
+/** A2: a real modal — native <dialog> (focus trap, Escape, inert page), focus back to the trigger on cancel. */
+function ConfirmNewDialog({ savedNote, onCancel, onConfirm }: { savedNote: boolean; onCancel: () => void; onConfirm: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+    return () => d?.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      dir="rtl"
+      role="alertdialog"
+      aria-labelledby="new-h"
+      aria-describedby="new-d"
+      onCancel={(e) => {
+        e.preventDefault();
+        onCancel();
+      }}
+      onClick={(e) => e.target === e.currentTarget && onCancel()}
+      className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-md border border-iron bg-graphite p-0 text-chalk backdrop:bg-ink/70"
+    >
+      <div className="p-6">
+        <h2 id="new-h" className="text-lg font-semibold text-chalk">
+          להתחיל פרויקט חדש?
+        </h2>
+        <p id="new-d" className="mt-2 text-sm leading-relaxed text-steel">
+          השיחה הנוכחית תישמר בצד, ותוכלו לחזור אליה מהקישור ״שיחה קודמת״.{savedNote ? " הסיכום השמור נשאר זמין בקישור שלו." : ""}
+        </p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" autoFocus onClick={onCancel} className="h-10 rounded-full border border-iron px-5 text-sm text-mist hover:text-chalk">
+            ביטול
+          </button>
+          <button type="button" onClick={onConfirm} className="h-10 rounded-full bg-amber px-5 text-sm font-medium text-ink hover:bg-amber-soft">
+            פרויקט חדש
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

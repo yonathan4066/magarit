@@ -10,32 +10,42 @@ import { displayIsraeliPhone, normalizeIsraeliPhone } from "@/components/forms/p
 
 export { normalizeIsraeliPhone, displayIsraeliPhone };
 
-const noControl = (s: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s);
+/**
+ * Control characters, plus the bidi embedding/override/isolate controls (U+202A–U+202E, U+2066–U+2069) that can
+ * reverse text in admin and email ("Trojan Source"-style spoofing). LRM/RLM (U+200E/U+200F) stay allowed — Hebrew
+ * text legitimately uses them. CR/LF are allowed only in multi-line fields (see singleLine).
+ */
+const CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+const noControl = (s: string) => !CONTROL_RE.test(s);
+/** Single-line fields (name, company, phone, email) end up in email subjects / headers: no line breaks at all. */
+const singleLine = (s: string) => !/[\r\n\u0085\u2028\u2029]/.test(s);
+const stripControls = (s: string) => s.replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, "");
+const BAD_CHARS = "תווים לא חוקיים";
 
 /* ─────────────── Input schema ─────────────── */
 
 export const leadInputSchema = z
   .object({
     kind: z.enum(["contact", "quote"]),
-    name: z.string().trim().min(2, "נא להזין שם (לפחות 2 תווים)").max(80, "השם ארוך מדי").refine(noControl, "תווים לא חוקיים").refine((s) => !/[<>]/.test(s), "תווים לא חוקיים בשם"),
+    name: z.string().trim().min(2, "נא להזין שם (לפחות 2 תווים)").max(80, "השם ארוך מדי").refine(noControl, BAD_CHARS).refine(singleLine, "השם צריך להיות בשורה אחת").refine((s) => !/[<>]/.test(s), "תווים לא חוקיים בשם"),
     phone: z
       .string()
       .trim()
       .max(30)
-      .refine((s) => normalizeIsraeliPhone(s) !== null, "מספר טלפון ישראלי לא תקין (לדוגמה 050-1234567)"),
-    email: z.union([z.literal(""), z.email("כתובת דוא״ל לא תקינה").max(254)]).optional(),
-    company: z.string().trim().max(120).refine(noControl).optional(),
-    message: z.string().trim().max(2000, "ההודעה ארוכה מדי (עד 2000 תווים)").refine(noControl).optional(),
+      .refine((s) => singleLine(s) && noControl(s) && normalizeIsraeliPhone(s) !== null, "מספר טלפון ישראלי לא תקין (לדוגמה 050-1234567)"),
+    email: z.union([z.literal(""), z.email("כתובת דוא״ל לא תקינה").max(254).refine((s) => singleLine(s) && noControl(s), "כתובת דוא״ל לא תקינה")]).optional(),
+    company: z.string().trim().max(120, "שם החברה ארוך מדי").refine(noControl, BAD_CHARS).refine(singleLine, "שם החברה צריך להיות בשורה אחת").optional(),
+    message: z.string().trim().max(2000, "ההודעה ארוכה מדי (עד 2000 תווים)").refine(noControl, "תווים לא חוקיים בהודעה").optional(),
     projectId: z.string().regex(/^[A-Za-z0-9_-]{10,40}$/).optional(),
     consentMarketing: z.boolean().optional().default(false),
     utm: z
-      .record(z.string().regex(/^[a-z0-9_]{1,40}$/), z.string().max(200))
+      .record(z.string().regex(/^[a-z0-9_]{1,40}$/), z.string().max(200).transform(stripControls))
       .optional()
-      .refine((r) => !r || Object.keys(r).length <= 12, "too many utm keys"),
+      .refine((r) => !r || Object.keys(r).length <= 12, "יותר מדי פרמטרי מעקב"),
     /** honeypot — must stay empty */
     website: z.string().max(200).optional(),
-    /** ms epoch when the form was first rendered (min fill time) */
-    startedAt: z.number().int().nonnegative().optional(),
+    /** ms epoch when the form was first rendered (min fill time). REQUIRED: LeadForm always sends it (S3). */
+    startedAt: z.number({ error: "הטופס לא נטען כראוי — רעננו את הדף ונסו שוב." }).int().nonnegative(),
     /** client idempotency key — a retry after a failed delivery reuses the same lead */
     requestId: z.string().regex(/^[A-Za-z0-9_-]{10,40}$/).optional(),
     /** page the form was submitted from (path only) */
@@ -50,7 +60,7 @@ export type LeadInput = z.infer<typeof leadInputSchema>;
 
 /** Anti-spam verdict: honeypot filled or submitted faster than a human could. */
 export const MIN_FILL_MS = 2500;
-export function spamVerdict(input: Pick<LeadInput, "website" | "startedAt">, now = Date.now()): "ok" | "honeypot" | "too-fast" {
+export function spamVerdict(input: { website?: string; startedAt?: number }, now = Date.now()): "ok" | "honeypot" | "too-fast" {
   if (input.website && input.website.trim() !== "") return "honeypot";
   if (typeof input.startedAt === "number" && input.startedAt <= now && now - input.startedAt < 24 * 3600_000 && now - input.startedAt < MIN_FILL_MS) return "too-fast";
   return "ok";

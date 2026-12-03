@@ -17,7 +17,8 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   if (await isAdmin()) redirect("/admin");
   const { e } = await searchParams;
   const enabled = adminEnabled();
-  const error = e ? (ERRORS[e] ?? ERRORS["1"]) : null;
+  // own keys only: "?e=constructor" / "?e=toString" must not resolve to Object.prototype members (S6)
+  const error = e ? (typeof e === "string" && Object.hasOwn(ERRORS, e) ? ERRORS[e] : ERRORS["1"]) : null;
   return (
     <main id="main" className="grid min-h-dvh place-items-center bg-paper px-5 py-16 text-ink">
       <div className="w-full max-w-[420px]">

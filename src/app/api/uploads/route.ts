@@ -18,7 +18,7 @@ const MULTIPART_OVERHEAD = 64 * 1024;
  * → { ok: true, attachment } | { ok: false, error }
  */
 export async function POST(req: Request) {
-  const blocked = guard(req, "uploads", 20, 60_000);
+  const blocked = await guard(req, "uploads", 20, 60_000, { globalLimit: 300 });
   if (blocked) return blocked;
 
   const ct = req.headers.get("content-type") || "";

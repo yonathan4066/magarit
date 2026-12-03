@@ -4,12 +4,13 @@ import { useId, useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import type { Arrow } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
-import { ARROW_GLYPH, ARROW_LABEL, isoLtr } from "../labels";
+import { STYLE_DEFAULTS, inferStyle } from "@/lib/visualizer/scene";
+import { ARROW_GLYPH, ARROW_LABEL, isoLtr, safeColor } from "../labels";
 import type { BlockCtx, BlockOf } from "./types";
 import { PrimaryButton } from "./ui";
 
 const field =
-  "h-12 w-full rounded-sm border border-iron bg-ink/60 px-3 text-lg text-chalk outline-none transition-colors duration-300 placeholder:text-iron focus:border-amber/60";
+  "h-12 w-full rounded-sm border border-iron bg-ink/60 px-3 text-lg text-chalk outline-none transition-colors duration-300 placeholder:text-steel focus:border-amber/60";
 
 /* ───────── dimensions: width × height with a live proportion drawing ───────── */
 
@@ -35,7 +36,11 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
   const warn = !problem && ratio > 12 ? "יחס חריג בין רוחב לגובה — שווה לוודא שהמידות נכונות." : null;
   const looksLikeMeters = !problem && wn < 15 && hn < 15 && min < 15;
 
+  // placeholders echo the size the visualizer assumes until real numbers arrive — one story across chat & preview
+  const ex = STYLE_DEFAULTS[inferStyle(ctx.project)];
+
   const submit = () => {
+    if (ctx.busy) return;
     setTouched(true);
     if (problem) return;
     ctx.act({ blockId: block.id, type: "submit", patch: { widthCm: wn, heightCm: hn }, label: `${isoLtr(`${wn} × ${hn}`)} ס״מ` });
@@ -56,12 +61,12 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
           <input
             id={`${id}-w`}
             inputMode="decimal"
-            dir="ltr"
+            dir="rtl"
             value={w}
             onChange={(e) => setW(e.target.value.replace(/[^\d.]/g, ""))}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="100"
-            className={cn(field, "num w-full text-center")}
+            placeholder={`למשל ${ex.w}`}
+            className={cn(field, "w-full text-center tabular-nums")}
             aria-invalid={touched && !!problem}
           />
         </label>
@@ -70,12 +75,12 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
           <input
             id={`${id}-h`}
             inputMode="decimal"
-            dir="ltr"
+            dir="rtl"
             value={h}
             onChange={(e) => setH(e.target.value.replace(/[^\d.]/g, ""))}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder="50"
-            className={cn(field, "num w-full text-center")}
+            placeholder={`למשל ${ex.h}`}
+            className={cn(field, "w-full text-center tabular-nums")}
             aria-invalid={touched && !!problem}
           />
         </label>
@@ -90,8 +95,8 @@ export function DimensionsBlock({ block, ctx }: { block: BlockOf<"dimensions">; 
             <g stroke="currentColor" strokeWidth="0.75">
               <path d={`M0 -14 V-6 M${rw} -14 V-6 M0 -10 H${rw}`} />
             </g>
-            <text x={rw / 2} y={-16} textAnchor="middle" fontSize="10" fill="#d9d7d2" direction="ltr">
-              {wn > 0 ? `${wn} cm` : "רוחב"}
+            <text x={rw / 2} y={-16} textAnchor="middle" fontSize="10" fill="#d9d7d2" direction="rtl">
+              {wn > 0 ? `${wn} ס״מ` : "רוחב"}
             </text>
             {/* height line (right side, RTL start) */}
             <g stroke="currentColor" strokeWidth="0.75">
@@ -193,7 +198,7 @@ export function QuantityBlock({ block, ctx }: { block: BlockOf<"quantity">; ctx:
         <PrimaryButton
           data-testid="qty-submit"
           disabled={ctx.busy}
-          onClick={() => ctx.act({ blockId: block.id, type: "submit", patch: { quantity: n }, label: n === 1 ? "יחידה אחת" : `${n} יחידות` })}
+          onClick={() => !ctx.busy && ctx.act({ blockId: block.id, type: "submit", patch: { quantity: n }, label: n === 1 ? "יחידה אחת" : `${n} יחידות` })}
         >
           אישור כמות
         </PrimaryButton>
@@ -213,7 +218,7 @@ export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content"
   const [arrow, setArrow] = useState<Arrow>(block.arrow ?? ctx.project.arrow ?? "none");
   const ok = text.trim().length > 0;
   const submit = () => {
-    if (!ok) return;
+    if (!ok || ctx.busy) return;
     const t = text.trim();
     ctx.act({
       blockId: block.id,
@@ -240,13 +245,12 @@ export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content"
       {block.allowArrow && (
         <fieldset>
           <legend className="mb-2 text-[0.8125rem] text-steel">חץ הכוונה</legend>
-          <div className="grid grid-cols-7 gap-1.5" role="radiogroup">
+          <div className="grid grid-cols-7 gap-1.5">
             {ARROWS.map((a) => (
               <button
                 key={a}
                 type="button"
-                role="radio"
-                aria-checked={arrow === a}
+                aria-pressed={arrow === a}
                 aria-label={ARROW_LABEL[a]}
                 title={ARROW_LABEL[a]}
                 onClick={() => setArrow(a)}
@@ -308,13 +312,12 @@ export function ColorBlock({ block, ctx }: { block: BlockOf<"color-picker">; ctx
       <legend className="mb-2 text-[0.8125rem] text-steel">
         {label}: <span className="text-mist">{name(value)}</span>
       </legend>
-      <div className="flex flex-wrap gap-2" role="radiogroup">
+      <div className="flex flex-wrap gap-2">
         {pal.map((p) => (
           <button
             key={p.value + p.name}
             type="button"
-            role="radio"
-            aria-checked={value === p.value}
+            aria-pressed={value === p.value}
             aria-label={p.name}
             title={p.name}
             onClick={() => set(p.value)}
@@ -322,7 +325,7 @@ export function ColorBlock({ block, ctx }: { block: BlockOf<"color-picker">; ctx
               "size-9 rounded-full ring-1 ring-white/15 transition-[box-shadow,transform] duration-300",
               value === p.value && "scale-105 ring-2 ring-amber ring-offset-2 ring-offset-graphite",
             )}
-            style={{ background: p.value }}
+            style={{ background: safeColor(p.value) }}
           />
         ))}
       </div>
@@ -332,8 +335,8 @@ export function ColorBlock({ block, ctx }: { block: BlockOf<"color-picker">; ctx
     <div className="grid gap-4">
       {row("רקע", bg, setBg)}
       {row("טקסט / אותיות", fg, setFg)}
-      <div className="grid place-items-center rounded-sm px-4 py-6 ring-1 ring-white/10" style={{ background: bg }} aria-hidden>
-        <span className="text-2xl font-[850] tracking-tight" style={{ color: fg }}>
+      <div className="grid place-items-center rounded-sm px-4 py-6 ring-1 ring-white/10" style={{ background: safeColor(bg) }} aria-hidden>
+        <span className="text-2xl font-[850] tracking-tight" style={{ color: safeColor(fg) }}>
           {ctx.project.text || "השלט שלכם"}
         </span>
       </div>
@@ -342,6 +345,7 @@ export function ColorBlock({ block, ctx }: { block: BlockOf<"color-picker">; ctx
         <PrimaryButton
           disabled={ctx.busy}
           onClick={() =>
+            !ctx.busy &&
             ctx.act({
               blockId: block.id,
               type: "submit",

@@ -118,9 +118,7 @@ export function Conversation({ messages, answers, brands, pending, error, restor
         </div>
       )}
 
-      <div aria-live="polite" className="sr-only">
-        {pending ? "היועץ מקליד…" : lastAssistant?.text ?? ""}
-      </div>
+      {/* the polite live region lives at the Studio root (never inside a hidden mobile tab) — see Studio.tsx */}
       <div ref={endRef} />
     </div>
   );
@@ -197,10 +195,55 @@ function bold(s: string) {
   );
 }
 
+/** Hebrew eyebrow of the advisor — "Magarit Studio" stays the product name (normal case), never a shouted Latin label. */
+export function AdvisorEyebrow({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex items-center gap-2 text-[0.8125rem] text-steel", className)}>
+      <span aria-hidden className="size-1.5 rounded-full bg-amber shadow-[0_0_8px_rgb(255_181_71/0.8)]" />
+      יועץ השילוט של מאגרית · AI
+    </p>
+  );
+}
+
+export function StarterChips({ onStarter, className }: { onStarter: (t: string) => void; className?: string }) {
+  return (
+    <ul className={cn("flex flex-wrap gap-2", className)} aria-label="התחלות מוכנות">
+      {STARTER_PROMPTS.map((p) => (
+        <li key={p}>
+          <button
+            type="button"
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => onStarter(p)}
+            className="min-h-10 rounded-full border border-iron/80 px-4 py-2 text-sm text-aluminium transition-colors duration-300 [touch-action:manipulation] hover:border-amber/50 hover:text-chalk"
+          >
+            {p}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Desktop pre-conversation stage: the lit headline above a centred composer (Studio renders composer + chips). */
+export function StageIntro({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex flex-col items-center text-center", className)}>
+      <AdvisorEyebrow />
+      {/* h2: the page's single h1 is server-rendered in app/studio/page.tsx (SEO: present without JS) */}
+      <h2 className="mt-5 text-[clamp(2.4rem,1.6rem+2.4vw,3.6rem)] leading-[1.04] font-[800] tracking-[-0.035em] text-chalk">
+        איזה שלט תרצו <span className="lit">ליצור היום?</span>
+      </h2>
+      <p className="mt-5 max-w-[34rem] text-[1rem] leading-relaxed text-steel">
+        ספרו במילים שלכם, צרפו תמונה של החזית או לוגו — ונבנה יחד מפרט, הדמיה רעיונית ובקשה להצעת מחיר. בלי הרשמה.
+      </p>
+    </div>
+  );
+}
+
 function EmptyState({ onStarter, className }: { onStarter: (t: string) => void; className?: string }) {
   return (
     <div className={cn("flex min-h-full flex-col justify-end pb-6 lg:justify-center", className)}>
-      <p className="eyebrow text-steel">Magarit Studio</p>
+      <AdvisorEyebrow />
       {/* h2: the page's single h1 is server-rendered in app/studio/page.tsx (SEO: present without JS) */}
       <h2 className="mt-3 text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-[1.08] font-[800] tracking-[-0.03em] text-chalk">
         איזה שלט תרצו
@@ -210,19 +253,7 @@ function EmptyState({ onStarter, className }: { onStarter: (t: string) => void; 
       <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-steel">
         ספרו במילים שלכם, צרפו תמונה של החזית או לוגו — ונבנה יחד מפרט, הדמיה ובקשה להצעת מחיר. בלי הרשמה.
       </p>
-      <ul className="mt-7 flex flex-wrap gap-2">
-        {STARTER_PROMPTS.map((p) => (
-          <li key={p}>
-            <button
-              type="button"
-              onClick={() => onStarter(p)}
-              className="rounded-full border border-iron/80 px-4 py-2 text-sm text-aluminium transition-colors duration-300 hover:border-amber/50 hover:text-chalk"
-            >
-              {p}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <StarterChips onStarter={onStarter} className="mt-7" />
     </div>
   );
 }

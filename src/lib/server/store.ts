@@ -30,6 +30,19 @@ async function readJson<T>(file: string, fallback: T): Promise<T> {
   }
 }
 
+/**
+ * Load a collection file as a NULL-PROTOTYPE map: ids such as "constructor" or "hasOwnProperty" (valid per ID_RE)
+ * must never resolve to Object.prototype members, and no key can reach a prototype setter.
+ */
+async function readMap<T>(file: string): Promise<Record<string, T>> {
+  const parsed = await readJson<unknown>(file, null);
+  const map = Object.create(null) as Record<string, T>;
+  if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) for (const [k, v] of Object.entries(parsed)) map[k] = v as T;
+  return map;
+}
+
+const own = <T>(map: Record<string, T>, id: string): T | undefined => (Object.hasOwn(map, id) ? map[id] : undefined);
+
 async function writeJsonAtomic(file: string, value: unknown): Promise<void> {
   await ensureDir(path.dirname(file));
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
@@ -43,16 +56,16 @@ export function collection<T extends { id: string }>(name: string) {
   return {
     file,
     async all(): Promise<T[]> {
-      const map = await readJson<Record<string, T>>(file, {});
+      const map = await readMap<T>(file);
       return Object.values(map);
     },
     async get(id: string): Promise<T | undefined> {
-      const map = await readJson<Record<string, T>>(file, {});
-      return map[id];
+      const map = await readMap<T>(file);
+      return own(map, id);
     },
     async put(record: T): Promise<T> {
       return withLock(file, async () => {
-        const map = await readJson<Record<string, T>>(file, {});
+        const map = await readMap<T>(file);
         map[record.id] = record;
         await writeJsonAtomic(file, map);
         return record;
@@ -60,8 +73,8 @@ export function collection<T extends { id: string }>(name: string) {
     },
     async update(id: string, patch: (prev: T | undefined) => T): Promise<T> {
       return withLock(file, async () => {
-        const map = await readJson<Record<string, T>>(file, {});
-        const next = patch(map[id]);
+        const map = await readMap<T>(file);
+        const next = patch(own(map, id));
         map[id] = next;
         await writeJsonAtomic(file, map);
         return next;
@@ -69,8 +82,8 @@ export function collection<T extends { id: string }>(name: string) {
     },
     async remove(id: string): Promise<boolean> {
       return withLock(file, async () => {
-        const map = await readJson<Record<string, T>>(file, {});
-        if (!(id in map)) return false;
+        const map = await readMap<T>(file);
+        if (!Object.hasOwn(map, id)) return false;
         delete map[id];
         await writeJsonAtomic(file, map);
         return true;

@@ -7,17 +7,23 @@
  *   1. Deterministic local engine (NLU → catalog retrieval → slot policy → business rules) — ALWAYS available ("local-rules").
  *   2. Optional LLM adapter (Claude) for language understanding + wording. Its output is schema-validated and merged into the
  *      same deterministic pipeline; pricing, routing and handoff stay in code. Any LLM error/timeout → local fallback.
+ *
+ * Turn policy (review round 1, UX #12 / creative #3):
+ *   - one primary action per turn (+ at most one related block); a new professional recommendation is asked ALONE,
+ *     right below its lead-in sentence, and stays open until answered (re-offered before the summary);
+ *   - the first assistant turn is at most two short sentences;
+ *   - the expert hand-off card appears once (at the summary, at once for chains, or whenever the customer asks);
+ *   - quick replies never duplicate a button of the same turn.
  */
 import { nanoid } from "nanoid";
 import { getProduct, routeLabels, type Product } from "@/lib/catalog";
 import { business, nationalProjects } from "@/lib/site";
 import { getPricingProvider, type PricingProvider } from "@/lib/pricing";
-import { extract, fmtDims, type Extraction } from "./nlu";
+import { extract, fmtDims, normalize, type Extraction } from "./nlu";
 import { BANNER_BLOCKOUT_PRODUCT, BANNER_MESH_PRODUCT, CHAIN_PRODUCTS, PRIVATE_PARKING_PRODUCT, STYLE_PRODUCT, productFor, searchCatalog } from "./retrieval";
-import { specPatchSchema, type SpecPatch } from "./schema";
-import { BLOCK_TO_SLOT, PAIRS, askFor, dimRange, slotsFor, styleForProduct, type Ask, type SlotKey } from "./slots";
-import { printFileRequirements } from "./knowledge";
-import type { ChatMessage, ChatRequest, ChatResponse, Journey, ProjectSpec, SignStyle, UIBlock } from "./types";
+import { coerceColors, specPatchSchema, type SpecPatch } from "./schema";
+import { BLOCK_TO_SLOT, CITY_LINE, PAIRS, PAIR_SHORT, askFor, cityBlock, dimRange, hasPrintFile, slotsFor, styleForProduct, type Ask, type SlotKey } from "./slots";
+import type { Attachment, AttachmentKind, ChatMessage, ChatRequest, ChatResponse, Journey, ProjectSpec, SignStyle, UIBlock, UserAction } from "./types";
 
 /* ───────────────────────────── public API ───────────────────────────── */
 
@@ -93,7 +99,10 @@ export async function runTurn(req: ChatRequest, deps: EngineDeps = {}): Promise<
     const res = merged.response;
     const msg = res.messages[0];
     if (msg && out.text && isSafeAssistantText(out.text) && sameList(merged.asked, local.asked)) {
-      msg.text = out.text.trim();
+      const t = out.text.trim();
+      // first turn: keep the AI disclosure and the two-sentence cap — LLM wording only as the single second sentence
+      if (!merged.firstTurn) msg.text = t;
+      else if (sentenceCount(t) <= 1) msg.text = `${TRANSPARENCY}\n${t}`;
     }
     const extra = (out.extraBlocks ?? []).filter((b) => b.type === "comparison" || b.type === "notice").slice(0, 1);
     if (msg && extra.length) msg.ui = [...(msg.ui ?? []), ...extra];
@@ -115,6 +124,14 @@ export function isSafeAssistantText(text: string): boolean {
   return true;
 }
 
+/** Sentences in an assistant text: split after . ! ? (followed by whitespace) and on line breaks. */
+export function sentenceCount(text: string): number {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean).length;
+}
+
 /* ───────────────────────────── planner (pure, deterministic) ───────────────────────────── */
 
 interface PlanOpts {
@@ -131,6 +148,8 @@ interface Plan {
   askPrompt: string;
   /** turn is fully determined by rules (no LLM wording needed) */
   terminal?: boolean;
+  /** first assistant turn of the conversation (≤ 2 sentences, AI disclosure) */
+  firstTurn?: boolean;
 }
 
 const STYLE_LABEL: Record<SignStyle, string> = {
@@ -146,6 +165,18 @@ const STYLE_LABEL: Record<SignStyle, string> = {
 };
 const ARROW_LABEL: Record<string, string> = { left: "חץ שמאלה", right: "חץ ימינה", up: "חץ ישר", down: "חץ למטה", "up-left": "חץ אלכסוני שמאלה", "up-right": "חץ אלכסוני ימינה", none: "בלי חץ" };
 const JOURNEY_LABEL: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית", parking: "שילוט לחניון", general: "שילוט" };
+/** short subject that opens the first turn when nothing concrete was understood yet */
+const FIRST_HEAD: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית מודפסת", parking: "שילוט לחניון", general: "" };
+
+/** One sentence: AI disclosure + human review (C12/A5). */
+export const TRANSPARENCY = "אני עוזר AI של מאגרית מימד — כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.";
+const GREETING = "שלום, אני עוזר AI של מאגרית מימד — כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.";
+/** The quick reply under the summary — kept verbatim (the UI also handles it client-side). */
+export const QUOTE_CTA = "לשלוח בקשה להצעת מחיר";
+export const FILE_KIND_QUESTION = "קיבלתי — זה לוגו, תמונת חזית או קובץ להדפסה?";
+const REC_LEAD = "יש לי המלצה מקצועית אחת:";
+const REC_REOFFER = "לפני שנסכם — נשארה פתוחה ההמלצה הזו:";
+const MEASURE_REASON = "הפרויקט מחייב מדידה בשטח והתאמה הנדסית";
 
 function hasUserInput(req: ChatRequest) {
   return !!(req.message?.text?.trim() || req.message?.attachments?.length || req.action);
@@ -176,7 +207,7 @@ function stripUndef(o: object) {
 /** client-supplied patches may only touch spec fields (never ids, engine memory, missing/needsHuman or pricing) */
 function sanitizeClientPatch(raw: Partial<ProjectSpec> | undefined): Partial<ProjectSpec> {
   if (!raw) return {};
-  const parsed = specPatchSchema.partial().safeParse(raw);
+  const parsed = specPatchSchema.partial().safeParse(coerceColors(raw));
   const patch: Partial<ProjectSpec> = parsed.success ? (parsed.data as Partial<ProjectSpec>) : {};
   if (raw.stage === "quote-requested") patch.stage = "quote-requested";
   if (typeof raw.variant === "number" && raw.variant >= 0 && raw.variant < 50) patch.variant = raw.variant;
@@ -188,13 +219,24 @@ interface Ctx {
   p: ProjectSpec;
   shown: Set<string>;
   deferred: Set<string>;
+  /** "<rec-id>:accepted" | "<rec-id>:declined" — a recommendation is live until it is in here */
+  answered: Set<string>;
+  firstTurn: boolean;
   lead: string[]; // first lines (journey switch etc.)
   lines: string[]; // explanatory lines before the question
-  pre: UIBlock[]; // blocks before questions (notices, recommendations, viz)
-  post: UIBlock[]; // blocks after questions (handoff, quote form)
+  pre: UIBlock[]; // blocks before questions (notices, viz, clarification questions)
+  post: UIBlock[]; // blocks after questions (handoff)
   suggestions: string[];
   facts: string[];
   corrected: boolean;
+  /** one-sentence acknowledgement of the files received this turn (no final period) */
+  fileAck?: string;
+  /** a received file could not be classified → the turn asks "logo / storefront / print file?" */
+  fileKindQuestion?: boolean;
+  /** a clarification question that must be answered before anything else (conflicting / implausible size) */
+  question?: string;
+  /** first-turn core sentence for special cases (chain) */
+  core?: string;
 }
 
 export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
@@ -203,10 +245,13 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   p.attachments = Array.isArray(p.attachments) ? p.attachments : [];
   const es = p.engineState ?? {};
   const before = clone(p);
+  const lastAsked = es.lastAsked ?? [];
   const ctx: Ctx = {
     p,
     shown: new Set(es.shown ?? []),
     deferred: new Set(es.deferred ?? []),
+    answered: new Set(es.answered ?? legacyAnswered(es)),
+    firstTurn: !req.history.some((m) => m.role === "assistant") && !es.turns, // resumed project (history lost) → no re-greeting
     lead: [],
     lines: [],
     pre: [],
@@ -215,25 +260,48 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     facts: [],
     corrected: false,
   };
-  const lastAsked = es.lastAsked ?? [];
-  const firstTurn = !req.history.some((m) => m.role === "assistant") && !es.turns; // resumed project (history lost) → no re-greeting
+  const firstTurn = ctx.firstTurn;
   const action = req.action;
   let showComparison = false;
   let explicitHandoff = false;
   let wantsQuoteForm = false;
 
+  /* ── 0. the summary's quick reply typed/sent again while the quote form is already on screen ── */
+  const rawText = (req.message?.text ?? "").trim();
+  if (!action && !req.message?.attachments?.length && rawText.replace(/[.!]+$/, "") === QUOTE_CTA && quoteFormShown(req, ctx.shown)) {
+    const line = p.stage === "quote-requested" ? "כבר מילאתם את הטופס להצעת מחיר — אפשר להמשיך לעדכן כאן פרטים." : "הטופס להצעת מחיר נמצא כאן למטה — נשאר רק למלא פרטי קשר.";
+    return finishPlan(req, p, ctx, line, [], ["לשנות פרט"], now, lastAsked, { terminal: true });
+  }
+
   /* ── 1. structured action from the UI ── */
+  let fileKindChoice: AttachmentKind | undefined;
   if (action) {
     const patch = sanitizeClientPatch(action.patch);
     if (action.blockId === "quote-form" && (action.type === "submit" || patch.stage === "quote-requested")) {
-      return quoteRequested(req, mergePatch(p, { ...patch, stage: "quote-requested" }), ctx, opts, now);
+      return quoteRequested(req, mergePatch(p, { ...patch, stage: "quote-requested" }), ctx, opts, now, deliveryOf(action));
     }
-    if (action.type === "skip" || action.type === "decline") {
+    if (action.blockId === "install-city") {
+      // the city input reuses the text-content block, whose patch is { text } — never let it overwrite the sign text
+      const city = cleanCity(patch.text ?? patch.installation?.city ?? "");
+      delete patch.text;
+      delete patch.arrow;
+      if (city) patch.installation = { ...(patch.installation ?? {}), city };
+      else ctx.deferred.add("installCity");
+    }
+    if (action.blockId === "file-kind" && FILE_KINDS.includes(action.optionId as AttachmentKind)) fileKindChoice = action.optionId as AttachmentKind;
+    if (action.blockId.startsWith("rec-")) {
+      // look the recommendation up BEFORE the patch moves the product (e.g. 2 → 3), then apply its canonical patch
+      const accepted = action.type !== "skip" && action.type !== "decline";
+      const rec = recommendationById(action.blockId, p);
+      markAnswered(ctx, action.blockId, accepted);
+      if (rec && accepted) {
+        Object.assign(patch, sanitizeClientPatch(rec.accept.patch));
+        ctx.facts.push(rec.acceptedFact);
+      } else if (rec?.declinePatch) Object.assign(patch, onlyMissing(p, rec.declinePatch));
+    } else if (action.type === "skip" || action.type === "decline") {
       const slotKey = BLOCK_TO_SLOT[action.blockId];
       if (slotKey) ctx.deferred.add(slotKey);
-      if (action.blockId.startsWith("rec-")) ctx.shown.add(action.blockId);
     } else {
-      if (action.blockId.startsWith("rec-")) ctx.shown.add(action.blockId);
       if (action.blockId === "handoff") explicitHandoff = true;
       if ((action.blockId === "style" || action.blockId === "journey" || action.blockId === "goal") && action.optionId === "unknown") showComparison = true;
       if (action.blockId === "summary") wantsQuoteForm = true;
@@ -247,19 +315,19 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     if (patch.style && !patch.productId && p.journey === "store-sign") p.productId = STYLE_PRODUCT[patch.style];
   }
 
-  /* ── 2. attachments ── */
+  /* ── 2. attachments: classify untyped uploads, acknowledge each, write the kind back ── */
   const incoming = req.message?.attachments ?? [];
+  const typedByBlock = !!action && UPLOAD_BLOCKS.has(action.blockId);
   const transcripts: string[] = [];
-  for (const a of incoming) {
-    if (!p.attachments.some((x) => x.id === a.id)) p.attachments.push(a);
+  const received: Attachment[] = [];
+  for (const a0 of incoming) {
+    const kind = a0.kind === "other" || (!typedByBlock && RECLASSIFY.has(a0.kind)) ? classifyAttachment(a0, rawText, incoming.length) : a0.kind;
+    const a: Attachment = { ...a0, kind };
+    const i = p.attachments.findIndex((x) => x.id === a.id);
+    if (i >= 0) p.attachments[i] = a;
+    else p.attachments.push(a);
+    received.push(a);
     if (a.transcript) transcripts.push(a.transcript);
-    if (a.kind === "storefront-photo" || a.kind === "site-photo") ctx.lines.push(a.kind === "storefront-photo" ? "קיבלתי את תמונת החזית — ההדמיה תוצג עליה." : "קיבלתי את תמונת המיקום.");
-    if (a.kind === "logo") ctx.lines.push("קיבלתי את הלוגו.");
-    if (a.kind === "brand-book") p = mergePatch(p, { design: { hasBrandBook: true } });
-    if (a.kind === "design-file") {
-      p = mergePatch(p, { design: { hasPrintReadyFile: true } });
-      ctx.lines.push(`קיבלתי את הקובץ. ${printFileRequirements.reviewNote}`);
-    }
     if (a.warnings?.length) {
       ctx.pre.push({
         type: "notice",
@@ -269,7 +337,19 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       });
     }
   }
-  if (incoming.length && incoming.every((a) => a.kind === "voice-note") && transcripts.length) ctx.lines.push("תמללתי את ההודעה הקולית.");
+  // answer to "זה לוגו, תמונת חזית או קובץ להדפסה?" (one-tap or free text) → write the kind back
+  if (!fileKindChoice && lastAsked.includes("file-kind") && rawText) fileKindChoice = fileKindFromText(rawText);
+  if (fileKindChoice) {
+    p.attachments = p.attachments.map((a) => {
+      if (a.kind !== "other") return a;
+      const b = { ...a, kind: fileKindChoice! };
+      received.push(b);
+      return b;
+    });
+  }
+  ctx.p = p;
+  applyFileEffects(ctx, received);
+  p = ctx.p;
 
   /* ── 3. language understanding ── */
   const text = [req.message?.text ?? "", ...transcripts].join(" ").trim();
@@ -278,7 +358,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   if (ex.intents.restart && text) {
     const fresh: ProjectSpec = { id: p.id, createdAt: p.createdAt, updatedAt: now, journey: "general", stage: "discover", attachments: [] };
-    return discovery(req, fresh, { ...ctx, p: fresh, shown: new Set(), deferred: new Set() }, opts, now, "מתחילים מחדש. ספרו לי מה תרצו לשלט — במילים שלכם.");
+    return discovery(req, fresh, { ...ctx, p: fresh, shown: new Set(), deferred: new Set(), answered: new Set(), fileAck: undefined, fileKindQuestion: false, pre: [] }, opts, now, "מתחילים מחדש — ספרו לי מה תרצו לשלט, במילים שלכם.");
   }
 
   if (ex.intents.outOfScope) return outOfScope(req, p, ctx, opts, now, ex.intents.outOfScope);
@@ -300,7 +380,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   p = ctx.p;
 
   if (opts.llmPatch) {
-    const llm = specPatchSchema.safeParse(opts.llmPatch);
+    const llm = specPatchSchema.safeParse(coerceColors(opts.llmPatch));
     if (llm.success) {
       const patch = { ...llm.data } as Partial<ProjectSpec>;
       if (patch.widthCm && patch.heightCm && !dimsSane(p, patch.widthCm, patch.heightCm)) {
@@ -314,17 +394,19 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     }
   }
 
-  // yes/no to a pending recommendation
+  // yes/no to the recommendation we just asked
   const pendingRec = lastAsked.find((k) => k.startsWith("rec:"));
   if (pendingRec && (ex.intents.yes || ex.intents.no)) {
     const recId = pendingRec.slice(4);
-    const rec = recommendationById(recId, p, productOf(p));
-    ctx.shown.add(recId);
+    const rec = recommendationById(recId, p);
+    markAnswered(ctx, recId, !!ex.intents.yes);
     if (rec && ex.intents.yes) {
       p = mergePatch(p, rec.accept.patch);
       ctx.facts.push(rec.acceptedFact);
-    }
+    } else if (rec?.declinePatch) p = mergePatch(p, onlyMissing(p, rec.declinePatch));
   }
+  // an optional photo request the customer answered around (gave other details instead) is not repeated
+  if (lastAsked.includes("photo") && !received.length && action?.blockId !== "photo" && specChanged(before, p)) ctx.deferred.add("photo");
   ctx.p = p;
 
   if (ex.intents.handoff || explicitHandoff || opts.llmHandoff) explicitHandoff = true;
@@ -356,17 +438,18 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       p.needsHuman = true;
       p.humanReason = "ביקשתם לדבר עם נציג";
       ctx.post.push(handoffBlock(p.humanReason));
+      ctx.shown.add("handoff-shown");
     }
     const lead = explicitHandoff
-      ? `בשמחה — אפשר להשאיר פרטים ונציג מאגרית יחזור אליכם, או להתקשר ישירות: ${business.phone.display}. בינתיים, ספרו לי במה מדובר כדי שהנציג יגיע מוכן:`
+      ? `בשמחה — אפשר להשאיר פרטים ונציג מאגרית יחזור אליכם, או להתקשר ישירות ל-${business.phone.display}; בינתיים ספרו לי במה מדובר, כדי שהנציג יגיע מוכן:`
       : ex.intents.unknownNeed || showComparison
-        ? "בואו נמצא יחד את הפתרון. מה השלט צריך לעשות בשבילכם?"
+        ? "בואו נמצא יחד את הפתרון — מה השלט צריך לעשות בשבילכם?"
         : ex.intents.visualization
-          ? "אשמח להראות הדמיה. קודם — איזה שלט נדמיין?"
+          ? "אשמח להראות הדמיה — איזה שלט נדמיין?"
           : ex.intents.quote
-            ? "כדי להכין הצעת מחיר מדויקת, נבין קודם מה צריך — זה לוקח כמה שאלות קצרות. במה מדובר?"
+            ? "כדי להכין הצעת מחיר מדויקת נבין קודם מה צריך, בכמה שאלות קצרות — במה מדובר?"
             : text && !ex.intents.greeting && !firstTurn
-              ? "לא בטוח שהבנתי עד הסוף. במה מדובר?"
+              ? "לא בטוח שהבנתי עד הסוף — במה מדובר?"
               : undefined;
     const showCandidates = !ex.intents.quote && !ex.intents.visualization && !ex.intents.greeting && (hits[0]?.score ?? 0) >= 2;
     return discovery(req, p, ctx, opts, now, lead, ex.intents.unknownNeed || showComparison || !!ex.businessType, showCandidates ? candidates : [], ex);
@@ -374,9 +457,12 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   /* ── 5. segment ── */
   const segment = detectSegment(p, ex, es.segment);
+  let chainTurn = false;
   if (segment === "chain" && !ctx.shown.has("chain")) {
     ctx.shown.add("chain");
+    chainTurn = true;
     const ref = nationalProjects.slice(0, 1).map((x) => `${x.summary.replace("החלפת", "החלפנו את")} של ${x.client}`)[0];
+    ctx.core = `פרויקט רב-סניפי מתחיל בסקר שטח ומנוהל ע״י מומחה — למשל, ${ref ?? "הסבות מיתוג ארציות"}.`;
     ctx.lines.push(
       `פרויקטים רב-סניפיים הם תחום שבו למאגרית ניסיון מוכח — למשל ${ref ?? "הסבות מיתוג ארציות"}, ופרויקטים בפריסה ארצית גם עבור ${nationalProjects.slice(1).map((x) => x.client).join(", ")}. פרויקט כזה מתחיל בסקר שטח ומנוהל ע״י מומחה.`,
     );
@@ -385,14 +471,15 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       id: "chain-service",
       title: "שירותים לרשתות",
       layout: "cards",
-      options: CHAIN_PRODUCTS.map((id) => getProduct(id)).filter((x): x is Product => !!x).map((x) => ({ id: String(x.id), label: x.nameHe, visual: "unknown" as const, patch: { productId: x.id } })),
+      options: CHAIN_PRODUCTS.map((id) => getProduct(id)).filter((x): x is Product => !!x).map((x) => ({ id: String(x.id), label: productLabel(x.nameHe), visual: "unknown" as const, patch: { productId: x.id } })),
     });
   }
-  if (segment === "designer" && !ctx.shown.has("designer")) {
+  // segment notes are context, not questions — they wait for the second turn (first turn ≤ 2 sentences)
+  if (!firstTurn && segment === "designer" && !ctx.shown.has("designer")) {
     ctx.shown.add("designer");
-    ctx.lines.push("אם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.");
+    if (!hasPrintFile(p)) ctx.lines.push("אם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.");
   }
-  if (segment === "procurement" && !ctx.shown.has("procurement")) {
+  if (!firstTurn && segment === "procurement" && !ctx.shown.has("procurement")) {
     ctx.shown.add("procurement");
     ctx.lines.push("אסכם עבורכם מפרט מסודר שאפשר להעביר לאישור פנימי; הצעה רשמית נשלחת ע״י צוות מאגרית.");
   }
@@ -402,31 +489,26 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (explicitHandoff) reasons.unshift("ביקשתם לדבר עם נציג");
   if (ctx.shown.has("handoff-requested") && !reasons.includes("ביקשתם לדבר עם נציג")) reasons.unshift("ביקשתם לדבר עם נציג");
   if (explicitHandoff) ctx.shown.add("handoff-requested");
-  const wasHuman = !!before.needsHuman;
+  const prevReasons = (before.humanReason ?? "").split(" · ").filter(Boolean);
   p.needsHuman = reasons.length > 0;
-  p.humanReason = reasons.length ? reasons.join(" · ") : undefined;
+  p.humanReason = reasons.length ? uniq(reasons).join(" · ") : undefined;
+  // the card: on request (always), at once for chains, otherwise once — next to the summary
+  let handoffNow = explicitHandoff || (p.needsHuman && segment === "chain" && !ctx.shown.has("handoff-shown"));
+  let handoffLine: string | undefined;
   if (explicitHandoff) {
-    ctx.lines.unshift(`בשמחה. אפשר להתקשר ישירות ל-${business.phone.display}, או להשאיר פרטים ונציג מאגרית יחזור אליכם. כל מה שאספנו עד עכשיו יעבור אליו — כך שלא תצטרכו לחזור על עצמכם.`);
-    ctx.post.push(handoffBlock(p.humanReason));
-  } else if (p.needsHuman && (!wasHuman || !ctx.shown.has("handoff-auto"))) {
-    ctx.shown.add("handoff-auto");
-    ctx.lines.push(`${reasons[0]}, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.`);
-    ctx.post.push(handoffBlock(p.humanReason));
+    handoffLine = `בשמחה — אפשר להתקשר ישירות ל-${business.phone.display}, או להשאיר פרטים ונציג מאגרית יחזור אליכם; כל מה שאספנו עד עכשיו יעבור אליו, כך שלא תצטרכו לחזור על עצמכם.`;
+  } else if (p.needsHuman && !firstTurn && !handoffNow) {
+    const fresh = reasons.filter((r) => !prevReasons.includes(r) && r !== MEASURE_REASON);
+    if (fresh.length) ctx.lines.push(`${fresh[0]} — מומחה מאגרית ילווה את הפרויקט אישית, ובינתיים נמשיך לאסוף כאן את הפרטים.`);
   }
 
-  /* ── 7. smart recommendation (catalog "המלצת שדרוג") ── */
-  const rec = pickRecommendation(p, product, ex, ctx.shown, false);
-  const askedKeys: string[] = [];
-  if (rec) {
-    ctx.shown.add(rec.id);
-    askedKeys.push(`rec:${rec.id}`);
-    ctx.pre.push({ type: "recommendation", id: rec.id, title: rec.title, body: rec.body, accept: rec.accept, decline: rec.decline });
-  }
+  /* ── 7. professional recommendations: fresh (never offered) or open (offered, still unanswered) ── */
+  const { fresh: freshRec, open: openRec } = pickRecommendations(p, product, ex, ctx);
 
   if (p.journey === "store-sign" && !p.style && (lastAsked.includes("goal") || ex.intents.unknownNeed)) showComparison = true;
   if (showComparison && p.journey === "store-sign") {
     ctx.pre.push(storefrontComparison());
-    ctx.lines.push("שלוש אפשרויות נפוצות לחזית — בקצרה בטבלה. בחרו כיוון, ואפשר להחליף בהמשך.");
+    ctx.lines.push("שלוש אפשרויות נפוצות לחזית בטבלה — בחרו כיוון, ואפשר להחליף בהמשך.");
   }
 
   /* ── 8. visualization ── */
@@ -442,10 +524,6 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       title: "הדמיה ראשונית",
       caption: `המחשה בלבד — ${onPhoto ? "על התמונה שהעליתם" : "על רקע להמחשה"}, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור.`,
     });
-    if (p.journey === "store-sign" && !ctx.shown.has("variants")) {
-      ctx.shown.add("variants");
-      ctx.pre.push({ type: "variants", id: "variants", title: "חלופות להשוואה", count: 3 });
-    }
   }
 
   /* ── 9. next questions ── */
@@ -453,61 +531,137 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (ex.intents.finish) for (const d of defs) if (!d.filled(p)) ctx.deferred.add(d.key);
   let pending = defs.filter((d) => !d.filled(p) && !ctx.deferred.has(d.key));
   if (showComparison) pending = [...pending.filter((d) => d.key === "style"), ...pending.filter((d) => d.key !== "style")];
+  let vizMissing: string | undefined;
   if (ex.intents.visualization && !canViz) {
     const prio = pending.filter((d) => d.key === "style" || d.key === "text");
     pending = [...prio, ...pending.filter((d) => !prio.includes(d))];
-    ctx.lines.push(`כדי להציג הדמיה חסר לי עוד: ${prio.map((d) => d.label).join(" ו") || "פרט אחד"}.`);
+    vizMissing = prio.map((d) => d.label).join(" ו") || "פרט אחד";
   }
+  const requiredDefs = defs.filter((d) => d.required);
+  const missing = requiredDefs.filter((d) => !d.filled(p)).map((d) => d.label);
+  p.missing = missing;
+
+  /* ── 10. one primary action per turn ── */
+  const forcedSummary = wantsQuoteForm || !!ex.intents.finish;
+  type Primary = "question" | "file-kind" | "chain" | "rec" | "asks" | "summary";
+  const primary: Primary = ctx.question
+    ? "question"
+    : ctx.fileKindQuestion
+      ? "file-kind"
+      : chainTurn
+        ? "chain"
+        : freshRec && !forcedSummary && !explicitHandoff
+          ? "rec"
+          : pending.length && !forcedSummary
+            ? "asks"
+            : openRec && !forcedSummary
+              ? "rec"
+              : "summary";
+  const rec = primary === "rec" ? (freshRec ?? openRec) : undefined;
+  const reoffer = !!rec && rec.id === openRec?.id && rec.id !== freshRec?.id;
+
+  const askedKeys: string[] = [];
   const asks: Ask[] = [];
-  if (pending.length) {
+  if (primary === "asks") {
     const first = pending[0];
-    asks.push(askFor(first.key, p, product, segment));
+    const cityOk = !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity") && !p.installation?.city;
+    asks.push(askFor(first.key, p, product, segment, { askCity: cityOk }));
     askedKeys.push(first.key);
-    const pair = PAIRS.find(([a]) => a === first.key)?.[1];
+    const pair = explicitHandoff ? undefined : PAIRS.find(([a]) => a === first.key)?.[1];
     const second = pair ? pending.find((d) => d.key === pair) : undefined;
     if (second) {
       asks.push(askFor(second.key, p, product, segment));
       askedKeys.push(second.key);
     }
+    if (asks.some((a) => a.blocks.some((b) => b.id === "install-city"))) {
+      ctx.shown.add("ask-city");
+      askedKeys.push("installCity");
+    }
+  }
+  if (rec) {
+    ctx.shown.add(rec.id);
+    askedKeys.unshift(`rec:${rec.id}`);
+  }
+  if (ctx.fileKindQuestion) askedKeys.push("file-kind");
+  if (ctx.question) askedKeys.push("dims");
+
+  // variants belong to the visualization moment, next to a regular question — never next to a recommendation
+  if (primary === "asks" && p.journey === "store-sign" && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
+    ctx.shown.add("variants");
+    ctx.pre.push({ type: "variants", id: "variants", title: "חלופות להשוואה", count: 3 });
   }
 
-  const requiredDefs = defs.filter((d) => d.required);
-  const missing = requiredDefs.filter((d) => !d.filled(p)).map((d) => d.label);
-  p.missing = missing;
-  const atSummary = pending.length === 0 || wantsQuoteForm;
-
-  /* ── 10. compose ── */
+  /* ── 11. compose ── */
   const intro = journeyIntro(p, product, ctx.shown);
   const ackLine = ackFacts(before, p, ctx);
-  const textParts: string[] = [];
-  if (firstTurn) textParts.push(TRANSPARENCY);
-  textParts.push(...ctx.lead);
-  if (ackLine) textParts.push(ackLine);
-  if (intro) textParts.push(intro);
-  textParts.push(...ctx.lines);
-  if (rec) textParts.push("יש לי המלצה מקצועית אחת:");
-
-  let blocks: UIBlock[] = [...ctx.pre];
+  const pricing = opts.pricing.quote(p, product);
+  let blocks: UIBlock[] = [];
   let stage: ProjectSpec["stage"];
   let askPrompt = "";
-  const pricing = opts.pricing.quote(p, product);
+  const textParts: string[] = [];
+  let core = "";
 
-  if (atSummary) {
+  if (!firstTurn) {
+    textParts.push(...ctx.lead);
+    if (ctx.fileAck) textParts.push(`${ctx.fileAck}.`);
+    if (ackLine) textParts.push(ackLine);
+    if (intro) textParts.push(intro);
+    if (handoffLine) textParts.push(handoffLine);
+    textParts.push(...ctx.lines);
+  }
+
+  const handoffBlocks = () => {
+    if (!handoffNow) return [];
+    ctx.shown.add("handoff-shown");
+    return [handoffBlock(p.humanReason)];
+  };
+
+  if (primary === "summary") {
     stage = p.stage === "quote-requested" ? "quote-requested" : "summary";
-    const upsell = pickRecommendation(p, product, ex, ctx.shown, true);
-    if (upsell && !rec) {
-      ctx.shown.add(upsell.id);
-      askedKeys.push(`rec:${upsell.id}`);
+    // a single storefront sign: quantity 1 is a stated assumption, not "טרם נקבע"
+    let qtyAssumed = false;
+    if (p.journey === "store-sign" && !p.quantity) {
+      p.quantity = 1;
+      qtyAssumed = true;
     }
-    textParts.push(
-      missing.length
-        ? `סיכמתי את מה שיש. חסר עדיין: ${missing.join(", ")} — אפשר להשלים כאן, או שהצוות ישלים איתכם.`
-        : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${product.nameHe.split(" (")[0]}` : ""}.`,
-    );
-    if (pricing.status === "requires-review") textParts.push(pricing.explanation);
-    else textParts.push(pricing.explanation);
-    textParts.push("השלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.");
-    blocks.push({ type: "summary", id: "summary", title: "סיכום הפרויקט" });
+    if (p.needsHuman && !ctx.shown.has("handoff-shown")) handoffNow = true;
+    const summaryLine = missing.length
+      ? `כמעט סיימנו — חסר עוד: ${missing.join(", ")}. אפשר להשלים כאן, או שהצוות ישלים איתכם.`
+      : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${shortName(product)}` : ""}.`;
+    core = missing.length ? `כמעט סיימנו — חסר עוד: ${missing.join(", ")}.` : "סיימנו לאפיין — הנה סיכום הפרויקט.";
+
+    // one related block next to summary + quote form: an open recommendation › the optional city › a catalog upsell
+    const related: UIBlock[] = [];
+    const relatedRec = freshRec ?? openRec;
+    let relatedLine: string | undefined;
+    if (relatedRec) {
+      ctx.shown.add(relatedRec.id);
+      askedKeys.push(`rec:${relatedRec.id}`);
+      related.push(recBlock(relatedRec));
+      relatedLine = "לפני השליחה — המלצה מקצועית אחת שעדיין פתוחה.";
+    } else if (p.installation?.needed && !p.installation.city && !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity")) {
+      ctx.shown.add("ask-city");
+      askedKeys.push("installCity");
+      related.push(cityBlock());
+      relatedLine = CITY_LINE;
+    } else if (!handoffNow) {
+      const upsell = upsellFor(p, product, ctx);
+      if (upsell) {
+        ctx.shown.add(upsell.id);
+        askedKeys.push(`rec:${upsell.id}`);
+        related.push(recBlock(upsell));
+      }
+    }
+
+    if (!firstTurn) {
+      textParts.push(summaryLine);
+      if (qtyAssumed) textParts.push("כמות: 1 — אפשר לשנות.");
+      textParts.push(pricing.explanation);
+      if (handoffNow && !explicitHandoff && reasons.length) textParts.push(`${reasons[0]}, ולכן מומחה מאגרית ילווה את הפרויקט אישית.`);
+      if (relatedLine) textParts.push(relatedLine);
+      textParts.push("השלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.");
+    }
+    blocks = [...ctx.pre, { type: "summary", id: "summary", title: "סיכום הפרויקט" }];
     if (pricing.status === "estimate") {
       blocks.push({
         type: "comparison",
@@ -520,32 +674,55 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
         ],
       });
     }
-    if (upsell && !rec) blocks.push({ type: "recommendation", id: upsell.id, title: upsell.title, body: upsell.body, accept: upsell.accept, decline: upsell.decline });
-    blocks.push(...ctx.post.filter((b) => b.type !== "quote-form"));
-    if (p.needsHuman && !blocks.some((b) => b.type === "handoff")) blocks.push(handoffBlock(p.humanReason));
+    blocks.push(...related, ...handoffBlocks());
     blocks.push({
       type: "quote-form",
       id: "quote-form",
       title: "בקשת הצעת מחיר",
-      note: `הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (${pricing.pricingMethod}). אין התחייבות ואין חיוב בשלב זה.`,
+      note: `הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — ${fmtPricingMethod(pricing.pricingMethod)}. אין התחייבות ואין חיוב בשלב זה.`,
     });
-    ctx.suggestions = ["לשלוח בקשה להצעת מחיר", "לשנות פרט", ...(p.needsHuman ? [] : ["לדבר עם נציג"])];
+    ctx.shown.add("quote-form");
+    ctx.suggestions = [QUOTE_CTA, "לשנות פרט", ...(p.needsHuman || ctx.shown.has("handoff-shown") ? [] : ["לדבר עם נציג"])];
   } else {
     stage = p.stage === "quote-requested" ? "quote-requested" : stageFor(askedKeys, vizShown);
-    if (ex.intents.quote) {
-      textParts.push(`לגבי מחיר: ${pricing.explanation}`);
+    if (primary === "question") {
+      core = ctx.question!;
+      blocks = [...ctx.pre];
+    } else if (primary === "file-kind") {
+      core = FILE_KIND_QUESTION;
+      blocks = [...ctx.pre];
+    } else if (primary === "chain") {
+      core = ctx.core ?? "";
+      blocks = [...ctx.pre];
+    } else if (primary === "rec") {
+      core = reoffer ? REC_REOFFER : REC_LEAD;
+      // the recommendation sits right below its lead-in sentence
+      blocks = [recBlock(rec!), ...ctx.pre];
+    } else {
+      blocks = [...ctx.pre];
+      for (const a of asks) {
+        blocks.push(...a.blocks);
+        ctx.suggestions.push(...(a.suggestions ?? []));
+      }
+      core = asks.length === 2 ? (PAIR_SHORT[`${askedKeys[0]}+${askedKeys[1]}` as keyof typeof PAIR_SHORT] ?? `${asks[0].short} ${asks[1].short}`) : (asks[0]?.short ?? "");
     }
-    for (const a of asks) {
-      textParts.push(a.text);
-      blocks.push(...a.blocks);
-      ctx.suggestions.push(...(a.suggestions ?? []));
+    if (!firstTurn) {
+      if (primary === "asks") {
+        if (vizMissing) textParts.push(`כדי להציג הדמיה חסר לי עוד: ${vizMissing}.`);
+        if (ex.intents.quote) textParts.push(`לגבי מחיר: ${pricing.explanation}`);
+        textParts.push(...asks.map((a) => a.text));
+      } else if (primary !== "chain") textParts.push(core);
     }
-    askPrompt = asks.map((a) => a.text).join(" ");
-    const total = requiredDefs.length;
-    const done = total - missing.length;
-    if (total > 2 && done > 0 && missing.length) textParts.push(`(התקדמות: ${done} מתוך ${total} פרטים)`);
-    blocks.push(...ctx.post);
-    if (!p.needsHuman) ctx.suggestions.push("לדבר עם נציג");
+    blocks.push(...ctx.post, ...handoffBlocks());
+    askPrompt = primary === "asks" ? asks.map((a) => a.text).join(" ") : core;
+  }
+
+  if (firstTurn) {
+    if (primary === "asks" && ex.intents.quote) core = `המחיר נקבע ${methodPhrase(pricing.pricingMethod)} וההצעה תוכן ע״י צוות מאגרית; ${core}`;
+    if (primary === "asks" && vizMissing) core = `כדי להציג הדמיה חסר לי עוד ${vizMissing}; ${core}`;
+    const second = explicitHandoff && handoffLine ? handoffLine : composeFirstLine(ctx.fileAck, ackLine, core, primary === "rec" && !!ackLine, FIRST_HEAD[p.journey] || (product ? shortName(product) : ""));
+    textParts.push(TRANSPARENCY, second);
+    if (!askPrompt) askPrompt = second;
   }
   blocks = dedupeBlocks(blocks);
 
@@ -555,22 +732,112 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     lastAsked: askedKeys.slice(0, 10),
     shown: [...ctx.shown].slice(-60),
     deferred: [...ctx.deferred].slice(0, 30),
+    answered: [...ctx.answered].slice(-30),
     segment,
     turns: (es.turns ?? 0) + 1,
   };
 
   const message: ChatMessage = { id: `a_${nanoid(10)}`, role: "assistant", text: textParts.filter(Boolean).join("\n"), ui: blocks, createdAt: now };
+  // quick replies never repeat a button that is on screen in this turn
+  const onScreen = new Set(blocks.flatMap((b) => ("options" in b ? b.options.map((o) => o.label) : [])));
   return {
-    response: { messages: [message], project: p, suggestions: uniq(ctx.suggestions).slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
+    response: { messages: [message], project: p, suggestions: uniq(ctx.suggestions).filter((s) => !onScreen.has(s)).slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
     understood: p,
     product,
     candidates: product ? [product] : candidates,
     asked: askedKeys,
     askPrompt,
+    firstTurn,
   };
 }
 
-const TRANSPARENCY = "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.";
+/** First-turn second sentence: "[file ack], [ack] — [core]" as ONE sentence. */
+function composeFirstLine(fileAck: string | undefined, ackLine: string | undefined, core: string, joinWithAnd: boolean, subject: string): string {
+  const ack = ackLine?.replace(/\.$/, "");
+  const head = fileAck && ack ? `${fileAck}, ו${ack}` : (fileAck ?? ack);
+  if (!core) return head ? `${head}.` : "";
+  if (head) return `${head} — ${joinWithAnd ? "ו" : ""}${core}`;
+  return subject ? `${subject} — ${core}` : core;
+}
+
+/* ───────────────────────────── attachments ───────────────────────────── */
+
+/** upload blocks request a specific kind — their uploads arrive typed and are trusted */
+const UPLOAD_BLOCKS = new Set(["photo", "logo", "designUpload", "designAssets", "brandBook"]);
+/** kinds a composer upload may carry only as a guess (file-extension heuristics) — re-checked here */
+const RECLASSIFY = new Set<AttachmentKind>(["other", "storefront-photo", "design-file"]);
+const FILE_KINDS: AttachmentKind[] = ["logo", "storefront-photo", "design-file"];
+
+/**
+ * Classify an upload that arrived without a meaningful kind (hero / studio composer):
+ * "logo" in the file name or "לוגו" in the user's text → logo; a PDF / AI / EPS / SVG print file → design-file;
+ * a wide photo (width > height × 1.2) → storefront-photo; otherwise "other" (the turn then asks).
+ */
+export function classifyAttachment(a: Pick<Attachment, "name" | "mime" | "width" | "height">, userText = "", siblings = 1): AttachmentKind {
+  const name = (a.name ?? "").toLowerCase();
+  const mime = (a.mime ?? "").toLowerCase();
+  const t = normalize(userText);
+  const isPrint = /\.(pdf|ai|eps|svg)$/.test(name) || /(pdf|postscript|illustrator|svg)/.test(mime);
+  const isImage = mime.startsWith("image/") && !mime.includes("svg");
+  const wide = !!(a.width && a.height && a.width > a.height * 1.2);
+  const logoWord = /לוגו/.test(t) && !/(אין\s*(?:לי|לנו)\s*לוגו|בלי\s*לוגו|ללא\s*לוגו)/.test(t);
+  if (/logo|לוגו/.test(name)) return "logo";
+  if (logoWord && (siblings === 1 || (!wide && !isPrint))) return "logo";
+  if (isImage && /(?:תמונ\S*|צילום)\s*(?:של\s*)?ה?(?:חזית|חנות|עסק|קיר)|חזית\s*ה?(?:חנות|עסק)/.test(t)) return "storefront-photo";
+  if (isPrint) return "design-file";
+  if (/(קובץ\s*(?:מוכן|להדפסה|סגור|העיצוב)|עיצוב\s*מוכן|מוכן\s*להדפסה)/.test(t)) return "design-file";
+  if (isImage && wide) return "storefront-photo";
+  return "other";
+}
+
+function fileKindFromText(text: string): AttachmentKind | undefined {
+  const t = normalize(text);
+  if (/לוגו/.test(t)) return "logo";
+  if (/(חזית|תמונ|צילום)/.test(t)) return "storefront-photo";
+  if (/(הדפסה|קובץ|עיצוב)/.test(t)) return "design-file";
+  return undefined;
+}
+
+const KIND_ACK: Partial<Record<AttachmentKind, [string, string]>> = {
+  logo: ["את הלוגו", "קובצי לוגו"],
+  "storefront-photo": ["את תמונת החזית", "תמונות חזית"],
+  "site-photo": ["את תמונת המיקום", "תמונות מיקום"],
+  "brand-book": ["את ספר המותג", "קובצי מותג"],
+  "design-file": ["את קובץ העיצוב", "קובצי עיצוב"],
+};
+
+/** project effects of the files received this turn + ONE short acknowledgement sentence */
+function applyFileEffects(ctx: Ctx, received: Attachment[]) {
+  if (!received.length) return;
+  if (received.some((a) => a.kind === "brand-book")) ctx.p = mergePatch(ctx.p, { design: { hasBrandBook: true } });
+  // a print-ready file defines text and colours ("לפי הקובץ") — no design questions after it
+  if (received.some((a) => a.kind === "design-file")) ctx.p = mergePatch(ctx.p, { design: { hasPrintReadyFile: true, needsDesign: false } });
+  const kinds = received.map((a) => a.kind);
+  const known = uniq(kinds.filter((k) => KIND_ACK[k]));
+  if (known.length) {
+    const parts = known.map((k) => {
+      const n = kinds.filter((x) => x === k).length;
+      return n > 1 ? `${n} ${KIND_ACK[k]![1]}` : KIND_ACK[k]![0];
+    });
+    const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ו${parts[parts.length - 1]}` : parts[0];
+    const suffix = known.includes("design-file") ? " — הטקסט והצבעים יהיו לפי הקובץ, והוא ייבדק מקצועית לפני ייצור" : known.includes("storefront-photo") ? " — ההדמיה תוצג עליה" : "";
+    ctx.fileAck = `קיבלתי ${list}${suffix}`;
+  } else if (kinds.length && kinds.every((k) => k === "voice-note")) ctx.fileAck = "תמללתי את ההודעה הקולית";
+  if (kinds.includes("other")) {
+    ctx.fileKindQuestion = true;
+    ctx.pre.push({
+      type: "choices",
+      id: "file-kind",
+      title: "מה צירפתם?",
+      layout: "chips",
+      options: [
+        { id: "logo", label: "לוגו", visual: "upload" },
+        { id: "storefront-photo", label: "תמונת חזית", visual: "upload" },
+        { id: "design-file", label: "קובץ להדפסה", visual: "upload" },
+      ],
+    });
+  }
+}
 
 /* ───────────────────────────── extraction → project ───────────────────────────── */
 
@@ -587,7 +854,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   // dimensions: conflict / sanity
   const distinct = ex.dims.filter((d, i, arr) => arr.findIndex((x) => x.widthCm === d.widthCm && x.heightCm === d.heightCm) === i);
   if (distinct.length > 1 && !ex.intents.correction) {
-    ctx.lines.push(`ציינתם שתי מידות שונות (${distinct.map((d) => fmtDims(d.widthCm, d.heightCm)).join(" ו-")}). איזו מהן נכונה?`);
+    ctx.question = `ציינתם שתי מידות שונות (${distinct.map((d) => fmtDims(d.widthCm, d.heightCm)).join(" ו-")}) — איזו מהן נכונה?`;
     ctx.pre.push({
       type: "choices",
       id: "dims-conflict",
@@ -614,7 +881,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
         if (dimsSane(p, w, h)) options.push({ id: "as-cm", label: `התכוונתי ל-${w}×${h} ס״מ`, patch: { widthCm: w, heightCm: h } });
       }
       options.push({ id: "keep", label: `כן, ${fmtDims(d.widthCm, d.heightCm)}`, patch: { widthCm: d.widthCm, heightCm: d.heightCm, notes: "מידה חריגה — לבדיקת צוות" } });
-      ctx.lines.push(`${fmtDims(d.widthCm, d.heightCm)} נשמע ${d.widthCm < r.min || d.heightCm < r.min ? "קטן מאוד" : "גדול מאוד"} לשלט כזה — רציתי לוודא את היחידות.`);
+      ctx.question = `${fmtDims(d.widthCm, d.heightCm)} נשמע ${d.widthCm < r.min || d.heightCm < r.min ? "קטן מאוד" : "גדול מאוד"} לשלט כזה — רציתי לוודא את היחידות.`;
       ctx.pre.push({ type: "choices", id: "dims-clarify", title: "לוודא מידות", layout: "chips", options });
       ctx.deferred.add("dims");
     }
@@ -652,7 +919,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.intents.yes || ex.intents.no) {
     const yes = !!ex.intents.yes;
     if (asked.has("install") && inst.needed === undefined) inst.needed = yes;
-    if (asked.has("installDetails") && isLitP(p) && inst.electricityPoint === undefined) inst.electricityPoint = yes;
+    if (asked.has("installDetails") && isLitP(p) && inst.electricityPoint === undefined && p.installation?.electricityPoint === undefined) inst.electricityPoint = yes;
   }
   if (Object.keys(inst).length) patch.installation = inst;
 
@@ -664,6 +931,11 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if ((ex.intents.yes || ex.intents.no) && asked.has("designFile") && design.hasPrintReadyFile === undefined) {
     design.hasPrintReadyFile = !!ex.intents.yes;
     if (ex.intents.no) design.needsDesign = true;
+  }
+  // an attached print file wins over "צריך עיצוב" wording
+  if (hasPrintFile(p)) {
+    design.hasPrintReadyFile = true;
+    delete design.needsDesign;
   }
   if (Object.keys(design).length) patch.design = design;
 
@@ -697,7 +969,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
     ctx.deferred.add("designAssets");
     ctx.deferred.add("brandBook");
   }
-  if (/^(דלג|תדלג|דלגו|נמשיך|אחר\s*כך|נשלח\s*(?:אחר\s*כך|בהמשך)|לא\s*עכשיו)[\s.!]*$/.test(text.trim()) || (ex.intents.no && lastAsked.some((k) => ["photo", "designAssets", "designUpload", "colors", "brandBook"].includes(k)))) {
+  if (/^(דלג|תדלג|דלגו|נמשיך|אחר\s*כך|נשלח\s*(?:אחר\s*כך|בהמשך)|לא\s*עכשיו)[\s.!]*$/.test(text.trim()) || (ex.intents.no && lastAsked.some((k) => ["photo", "designAssets", "designUpload", "colors", "brandBook", "installCity"].includes(k)))) {
     for (const k of lastAsked) if (!k.startsWith("rec:")) ctx.deferred.add(k);
   }
   if (/(לפי\s*הלוגו|תבחרו\s*אתם|לא\s*משנה)/.test(text) && asked.has("colors")) ctx.deferred.add("colors");
@@ -709,6 +981,20 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
 
 function isLitP(p: ProjectSpec) {
   return !!p.lighting && p.lighting !== "none";
+}
+
+/** spec facts changed this turn (used to notice that an optional request was answered around) */
+function specChanged(a: ProjectSpec, b: ProjectSpec): boolean {
+  const pick = (p: ProjectSpec) =>
+    JSON.stringify([p.style, p.text, p.widthCm, p.heightCm, p.quantity, p.material, p.lighting, p.colorTemperatureK, p.arrow, p.environment, p.installation, p.design, p.finishing, p.businessType, p.journey]);
+  return pick(a) !== pick(b);
+}
+
+function cleanCity(raw: string): string | undefined {
+  const t = normalize(raw)
+    .replace(/^["'״׳\s]+|["'״׳\s.,!]+$/g, "")
+    .trim();
+  return t && t.length <= 60 ? t : undefined;
 }
 
 function resetForJourney(p: ProjectSpec, journey: Journey): ProjectSpec {
@@ -732,10 +1018,33 @@ function productOf(p: ProjectSpec): Product | undefined {
   return p.productId ? getProduct(p.productId) : undefined;
 }
 
+/** Product label for the spec / quote line: catalog name without parenthetical example text ("('חניה לדיירים בלבד…')"). */
+export function productLabel(nameHe: string): string {
+  return nameHe
+    .replace(/\s*\((?:[^()]*["'׳״«»“”„][^()]*|\s*(?:למשל|לדוגמה|כגון)\b[^()]*)\)/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+function shortName(product: Product): string {
+  return product.nameHe.split(" (")[0];
+}
+
+/** "לפי מ״ר (מינימום הזמנה)" → "לפי מ״ר · מינימום הזמנה" (no nested parentheses inside the quote note) */
+export function fmtPricingMethod(m: string): string {
+  return m
+    .replace(/\s*\(\s*\+?\s*([^()]*?)\s*\)/g, " · $1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+function methodPhrase(m: string): string {
+  const f = fmtPricingMethod(m);
+  return f.startsWith("לפי") ? f : `לפי ${f}`;
+}
+
 function applyProduct(ctx: Ctx, product: Product) {
   const p = ctx.p;
   p.productId = product.id;
-  p.productName = product.nameHe;
+  p.productName = productLabel(product.nameHe);
   p.categoryId = product.categoryId;
   p.orderRoute = product.orderRoute;
   if (!p.style) p.style = styleForProduct(product.id);
@@ -782,7 +1091,7 @@ function detectSegment(p: ProjectSpec, ex: Extraction, prev?: Segment): Segment 
 function humanReasons(p: ProjectSpec, product: Product | undefined, ex: Extraction, segment: Segment): string[] {
   const r: string[] = [];
   if (segment === "chain") r.push("פרויקט רב-סניפי מחייב סקר שטח ותכנון מרוכז");
-  if (product?.orderRoute === "measure") r.push("הפרויקט מחייב מדידה בשטח והתאמה הנדסית");
+  if (product?.orderRoute === "measure") r.push(MEASURE_REASON);
   if ((p.installation?.heightM ?? 0) > 2.5) r.push("התקנה בגובה מעל 2.5 מ׳ — מתקין מוסמך לעבודה בגובה");
   if (isLitP(p) && p.installation?.needed && p.installation?.electricityPoint === false) r.push("שלט מואר ללא נקודת חשמל קיימת");
   if (/(קונסטרוקציה|על\s*הגג|גג\s*המבנה|מנוף|טוטם|עמוד\s*(?:ענק|גבוה))/.test(ex.text ?? "") || (p.notes ?? "").includes("מידה חריגה")) r.push("נדרשת בדיקה הנדסית / קונסטרוקטיבית");
@@ -798,105 +1107,183 @@ interface Rec {
   accept: { label: string; patch: Partial<ProjectSpec> };
   decline?: { label: string };
   acceptedFact: string;
+  /** applied on decline, only to fields that are still empty (the customer confirmed the current choice) */
+  declinePatch?: Partial<ProjectSpec>;
 }
 
-function recommendationById(id: string, p: ProjectSpec, product?: Product): Rec | undefined {
-  return allRecommendations(p, product, undefined).find((r) => r.id === id) ?? allRecommendations(p, product, undefined, true).find((r) => r.id === id);
+interface RecDef {
+  id: string;
+  /** still meaningful for an offered, unanswered recommendation (product / material unchanged) */
+  valid: (p: ProjectSpec, product?: Product) => boolean;
+  /** offer it now (may depend on what was said this turn) */
+  trigger: (p: ProjectSpec, product: Product | undefined, ex?: Extraction) => boolean;
+  build: (p: ProjectSpec) => Rec;
 }
 
-function allRecommendations(p: ProjectSpec, product: Product | undefined, ex: Extraction | undefined, generic = false): Rec[] {
-  const out: Rec[] = [];
-  if (!product) return out;
-  if (!generic) {
-    if (product.id === 108 && /פח/.test(p.material ?? "")) {
+const REC_DEFS: RecDef[] = [
+  {
+    id: "rec-parking-alucobond",
+    valid: (p, pr) => pr?.id === 108 && /פח/.test(p.material ?? ""),
+    trigger: (p, pr) => pr?.id === 108 && /פח/.test(p.material ?? ""),
+    build: (p) => {
       const size = p.widthCm && p.heightCm ? ` במידה ${fmtDims(p.widthCm, p.heightCm)}` : "";
-      out.push({
+      return {
         id: "rec-parking-alucobond",
         title: "המלצה: אלוקובונד 3 מ״מ במקום פח",
         body: `${size ? `בשלט${size}` : "בשלט חניון"} אנחנו ממליצים על לוח אלוקובונד 3 מ״מ במקום פח — הוא לא מחליד, קל יותר להתקנה ונראה נקי יותר. (אלוקובונד — לוח אלומיניום מרוכב.)`,
         accept: { label: "עוברים לאלוקובונד", patch: { material: "אלוקובונד 3 מ״מ" } },
         decline: { label: "נשארים עם פח" },
-        acceptedFact: "חומר: אלוקובונד 3 מ״מ",
-      });
-    }
-    if (product.id === 64 && (ex?.windExposed || /גדר|שטח פתוח/.test(p.notes ?? "") || (p.environment === "outdoor" && (p.widthCm ?? 0) >= 500))) {
-      out.push({
-        id: "rec-banner-mesh",
-        title: "המלצה: רשת מאש לאזור חשוף לרוח",
-        body: "באזורים חשופי רוח (גדרות ארוכות או קומה גבוהה) עדיפה שמשונית רשת מאש — יריעה מחוררת שמעבירה רוח, כך שהשמשונית לא הופכת למפרש ולא נקרעת.",
-        accept: { label: "עוברים לרשת מאש", patch: { productId: BANNER_MESH_PRODUCT, material: "רשת מאש" } },
-        decline: { label: "נשארים עם שמשונית רגילה" },
-        acceptedFact: "חומר: רשת מאש",
-      });
-    }
-    if (product.id === 2 && (p.widthCm ?? 0) > 300) {
-      out.push({
-        id: "rec-lightbox-flex",
-        title: "המלצה: ארגז פלקס ללא תפרים",
-        body: "באורך מעל 3 מטר חזית פרספקס דורשת תפר חיבור בין לוחות. ארגז אור עם חזית מתוחה (פלקס) נותן מראה חלק ורציף.",
-        accept: { label: "עוברים לארגז פלקס", patch: { productId: 3 } },
-        decline: { label: "נשארים עם פרספקס" },
-        acceptedFact: "ארגז אור עם חזית מתוחה (פלקס)",
-      });
-    }
-    if (product.id === 17 && ex?.darkWall) {
-      out.push({
-        id: "rec-halo-darkwall",
-        title: "על קיר כהה — תאורה דו-כיוונית",
-        body: "על קיר כהה מאוד תאורת הילה נבלעת. אפשר לשלב תאורה דו-כיוונית (חזית וגב) או לוח רקע בהיר מאחורי האותיות.",
-        accept: { label: "לשלב תאורה דו-כיוונית", patch: { productId: 18 } },
-        decline: { label: "להשאיר הילה" },
-        acceptedFact: "אותיות מוארות חזית וגב",
-      });
-    }
-    if (product.id === 47 && (p.installation?.needed === false || p.installation?.surface === "גבס")) {
-      out.push({
-        id: "rec-glass-perspex",
-        title: "חלופה: פרספקס עם ספייסרים",
-        body: "למשלוח מהיר וחסכוני, או להתקנה על קיר גבס רגיש, שלט פרספקס עם ספייסרים הוא חלופה קלה יותר לזכוכית.",
-        accept: { label: "עוברים לפרספקס", patch: { productId: 48, material: "פרספקס" } },
-        decline: { label: "נשארים עם זכוכית" },
-        acceptedFact: "חומר: פרספקס עם ספייסרים",
-      });
-    }
-    if (/קאפה/.test(p.material ?? "") && p.environment === "outdoor") {
-      out.push({
-        id: "rec-kappa-pvc",
-        title: "לחוץ: PVC במקום קאפה",
-        body: "קאפה מתאימה לשימוש פנים. לשלט בחוץ עדיף לוח PVC.",
-        accept: { label: "עוברים ל-PVC", patch: { material: "PVC" } },
-        decline: { label: "להשאיר קאפה" },
-        acceptedFact: "חומר: PVC",
-      });
-    }
-    return out;
-  }
-  // generic catalog upsell, offered once at summary time (skip products whose upsell is handled above)
-  if (![108, 64, 2, 17, 47].includes(product.id) && product.upsell) {
-    const body = product.upsell
-      .replace(/^המלצה חכמה לצ'אט:\s*/, "")
-      .replace(/,?\s*מוצר\s*\d+/g, "")
-      .replace(/\(\s*\)/g, "")
-      .replace(/(^|[\s–-])הצעת\s/g, "$1אפשר להוסיף ")
-      .replace(/(^|[\s–-])הצע\s/g, "$1אפשר לשקול ")
-      .replace(/(^|[\s–-])הפנה\s+ל/g, "$1מומלץ לשקול ")
-      .replace(/(^|[\s–-])המלץ\s+על\s/g, "$1מומלץ ")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-    out.push({
-      id: `rec-upsell-${product.id}`,
-      title: "רעיון לשדרוג",
-      body,
-      accept: { label: "מעניין — שהצוות יציע", patch: { notes: `לבדוק שדרוג: ${body.slice(0, 140)}` } },
-      decline: { label: "לא, תודה" },
-      acceptedFact: "ביקשתם לשמוע על השדרוג",
-    });
-  }
-  return out;
+        acceptedFact: "אלוקובונד 3 מ״מ",
+      };
+    },
+  },
+  {
+    id: "rec-banner-mesh",
+    valid: (_p, pr) => pr?.id === 64,
+    trigger: (p, pr, ex) => pr?.id === 64 && (!!ex?.windExposed || /גדר|שטח פתוח/.test(p.notes ?? "") || (p.environment === "outdoor" && (p.widthCm ?? 0) >= 500)),
+    build: () => ({
+      id: "rec-banner-mesh",
+      title: "המלצה: רשת מאש לאזור חשוף לרוח",
+      body: "באזורים חשופי רוח (גדרות ארוכות או קומה גבוהה) עדיפה שמשונית רשת מאש — יריעה מחוררת שמעבירה רוח, כך שהשמשונית לא הופכת למפרש ולא נקרעת.",
+      accept: { label: "עוברים לרשת מאש", patch: { productId: BANNER_MESH_PRODUCT, material: "רשת מאש" } },
+      decline: { label: "נשארים עם שמשונית רגילה" },
+      acceptedFact: "רשת מאש",
+      declinePatch: { material: "יריעת PVC רגילה" },
+    }),
+  },
+  {
+    id: "rec-lightbox-flex",
+    valid: (p, pr) => pr?.id === 2 && (p.widthCm ?? 0) > 300,
+    trigger: (p, pr) => pr?.id === 2 && (p.widthCm ?? 0) > 300,
+    build: () => ({
+      id: "rec-lightbox-flex",
+      title: "המלצה: ארגז פלקס ללא תפרים",
+      body: "באורך מעל 3 מטר חזית פרספקס דורשת תפר חיבור בין לוחות. ארגז אור עם חזית מתוחה (פלקס) נותן מראה חלק ורציף.",
+      accept: { label: "עוברים לארגז פלקס", patch: { productId: 3, material: "חזית פלקס מתוחה" } },
+      decline: { label: "נשארים עם פרספקס" },
+      acceptedFact: "ארגז אור עם חזית פלקס מתוחה",
+      declinePatch: { material: "חזית פרספקס" },
+    }),
+  },
+  {
+    id: "rec-halo-darkwall",
+    valid: (_p, pr) => pr?.id === 17,
+    trigger: (_p, pr, ex) => pr?.id === 17 && !!ex?.darkWall,
+    build: () => ({
+      id: "rec-halo-darkwall",
+      title: "על קיר כהה — תאורה דו-כיוונית",
+      body: "על קיר כהה מאוד תאורת הילה נבלעת. אפשר לשלב תאורה דו-כיוונית (חזית וגב) או לוח רקע בהיר מאחורי האותיות.",
+      accept: { label: "לשלב תאורה דו-כיוונית", patch: { productId: 18, notes: "תאורה דו-כיוונית — חזית וגב (קיר כהה)" } },
+      decline: { label: "להשאיר הילה" },
+      acceptedFact: "אותיות מוארות חזית וגב",
+    }),
+  },
+  {
+    id: "rec-glass-perspex",
+    valid: (_p, pr) => pr?.id === 47,
+    trigger: (p, pr) => pr?.id === 47 && (p.installation?.needed === false || p.installation?.surface === "גבס"),
+    build: () => ({
+      id: "rec-glass-perspex",
+      title: "חלופה: פרספקס עם ספייסרים",
+      body: "למשלוח מהיר וחסכוני, או להתקנה על קיר גבס רגיש, שלט פרספקס עם ספייסרים הוא חלופה קלה יותר לזכוכית.",
+      accept: { label: "עוברים לפרספקס", patch: { productId: 48, material: "פרספקס" } },
+      decline: { label: "נשארים עם זכוכית" },
+      acceptedFact: "פרספקס עם ספייסרים",
+      declinePatch: { material: "זכוכית מחוסמת" },
+    }),
+  },
+  {
+    id: "rec-kappa-pvc",
+    valid: (p) => /קאפה/.test(p.material ?? "") && p.environment === "outdoor",
+    trigger: (p) => /קאפה/.test(p.material ?? "") && p.environment === "outdoor",
+    build: () => ({
+      id: "rec-kappa-pvc",
+      title: "לחוץ: PVC במקום קאפה",
+      body: "קאפה מתאימה לשימוש פנים. לשלט בחוץ עדיף לוח PVC.",
+      accept: { label: "עוברים ל-PVC", patch: { material: "PVC" } },
+      decline: { label: "להשאיר קאפה" },
+      acceptedFact: "PVC",
+    }),
+  },
+];
+
+/** products whose catalog upsell is handled by a professional recommendation above */
+const UPSELL_HANDLED = [108, 64, 2, 17, 47];
+/** product the customer moves to by accepting a recommendation — its "switch back" upsell would contradict the advice */
+const REC_TARGET: Record<string, number> = { "rec-lightbox-flex": 3, "rec-banner-mesh": 66, "rec-halo-darkwall": 18, "rec-glass-perspex": 48 };
+const SWITCH_RE = /(מעבר\s*ל|במקום|הפנה\s*ל|הצע\s+(?:ארגז|שלט|אותיות|חלופ)|מוצר\s*\d+)/;
+
+const isAnswered = (ctx: Ctx, id: string) => ctx.answered.has(`${id}:accepted`) || ctx.answered.has(`${id}:declined`);
+function markAnswered(ctx: Ctx, id: string, accepted: boolean) {
+  ctx.answered.delete(`${id}:accepted`);
+  ctx.answered.delete(`${id}:declined`);
+  ctx.answered.add(`${id}:${accepted ? "accepted" : "declined"}`);
+  ctx.shown.add(id);
+}
+/** sessions saved before `answered` existed: a recommendation that was offered and not asked last turn counts as answered */
+function legacyAnswered(es: NonNullable<ProjectSpec["engineState"]>): string[] {
+  const pending = new Set((es.lastAsked ?? []).filter((k) => k.startsWith("rec:")).map((k) => k.slice(4)));
+  return (es.shown ?? []).filter((id) => id.startsWith("rec-") && !pending.has(id)).map((id) => `${id}:declined`);
 }
 
-function pickRecommendation(p: ProjectSpec, product: Product | undefined, ex: Extraction, shown: Set<string>, generic: boolean): Rec | undefined {
-  return allRecommendations(p, product, ex, generic).find((r) => !shown.has(r.id));
+function recommendationById(id: string, p: ProjectSpec): Rec | undefined {
+  const def = REC_DEFS.find((d) => d.id === id);
+  if (def) return def.build(p);
+  const m = /^rec-upsell-(\d+)$/.exec(id);
+  const pr = m ? getProduct(Number(m[1])) : undefined;
+  return pr ? upsellRec(pr) : undefined;
+}
+
+function pickRecommendations(p: ProjectSpec, product: Product | undefined, ex: Extraction, ctx: Ctx): { fresh?: Rec; open?: Rec } {
+  if (!product && !p.material) return {};
+  const fresh = REC_DEFS.find((d) => !ctx.shown.has(d.id) && !isAnswered(ctx, d.id) && d.trigger(p, product, ex));
+  const open = REC_DEFS.find((d) => ctx.shown.has(d.id) && !isAnswered(ctx, d.id) && d.valid(p, product));
+  return { fresh: fresh?.build(p), open: open?.build(p) };
+}
+
+/** Catalog upsell, offered once at summary time — never one that contradicts the size or an accepted recommendation. */
+function upsellFor(p: ProjectSpec, product: Product | undefined, ctx: Ctx): Rec | undefined {
+  if (!product?.upsell || UPSELL_HANDLED.includes(product.id)) return undefined;
+  const id = `rec-upsell-${product.id}`;
+  if (ctx.shown.has(id) || isAnswered(ctx, id)) return undefined;
+  const u = product.upsell;
+  // size-conditional upsells ("במידה של עד 3 מטר…", "באורך … גדול מ-3 מטר"): only when the width is known and matches
+  const upTo = /(?:עד|קטן\s*מ-?)\s*(\d+(?:\.\d+)?)\s*מטר/.exec(u);
+  const over = /(?:מעל|גדול\s*מ-?)\s*(\d+(?:\.\d+)?)\s*מטר/.exec(u);
+  if (upTo && !(p.widthCm && p.widthCm <= parseFloat(upTo[1]) * 100)) return undefined;
+  if (over && !(p.widthCm && p.widthCm > parseFloat(over[1]) * 100)) return undefined;
+  const reachedByAdvice = Object.entries(REC_TARGET).some(([recId, target]) => target === product.id && ctx.answered.has(`${recId}:accepted`));
+  if (reachedByAdvice && SWITCH_RE.test(u)) return undefined;
+  return upsellRec(product);
+}
+
+function upsellRec(product: Product): Rec {
+  const body = (product.upsell ?? "")
+    .replace(/^המלצה חכמה לצ'אט:\s*/, "")
+    .replace(/,?\s*מוצר\s*\d+/g, "")
+    .replace(/\(\s*\)/g, "")
+    .replace(/(^|[\s–-])הצעת\s/g, "$1אפשר להוסיף ")
+    .replace(/(^|[\s–-])הצע\s/g, "$1אפשר לשקול ")
+    .replace(/(^|[\s–-])הפנה\s+ל/g, "$1מומלץ לשקול ")
+    .replace(/(^|[\s–-])המלץ\s+על\s/g, "$1מומלץ ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return {
+    id: `rec-upsell-${product.id}`,
+    title: "רעיון לשדרוג",
+    body,
+    accept: { label: "מעניין — שהצוות יציע", patch: { notes: `לבדוק שדרוג: ${body.slice(0, 140)}` } },
+    decline: { label: "לא, תודה" },
+    acceptedFact: "ביקשתם לשמוע על השדרוג",
+  };
+}
+
+function recBlock(r: Rec): UIBlock {
+  return { type: "recommendation", id: r.id, title: r.title, body: r.body, accept: r.accept, decline: r.decline };
+}
+
+function onlyMissing(p: ProjectSpec, patch: Partial<ProjectSpec>): Partial<ProjectSpec> {
+  return Object.fromEntries(Object.entries(patch).filter(([k]) => (p as unknown as Record<string, unknown>)[k] === undefined)) as Partial<ProjectSpec>;
 }
 
 /* ───────────────────────────── special turns ───────────────────────────── */
@@ -954,13 +1341,18 @@ function handoffBlock(reason?: string): UIBlock {
   return { type: "handoff", id: "handoff", title: "לדבר עם מומחה מאגרית", reason: reason ?? `אפשר גם להתקשר: ${business.phone.display}` };
 }
 
+function quoteFormShown(req: ChatRequest, shown: Set<string>): boolean {
+  return shown.has("quote-form") || req.history.some((m) => m.role === "assistant" && (m.ui ?? []).some((b) => b?.type === "quote-form"));
+}
+
 function finishPlan(req: ChatRequest, p: ProjectSpec, ctx: Ctx, text: string, blocks: UIBlock[], suggestions: string[], now: string, askedKeys: string[] = [], extra: Partial<Plan> = {}): Plan {
   p.updatedAt = now;
   p.engineState = {
     ...(p.engineState ?? {}),
-    lastAsked: askedKeys,
+    lastAsked: askedKeys.slice(0, 10),
     shown: [...ctx.shown].slice(-60),
     deferred: [...ctx.deferred].slice(0, 30),
+    answered: [...ctx.answered].slice(-30),
     turns: (p.engineState?.turns ?? 0) + 1,
   };
   const message: ChatMessage = { id: `a_${nanoid(10)}`, role: "assistant", text, ui: dedupeBlocks(blocks), createdAt: now };
@@ -970,23 +1362,25 @@ function finishPlan(req: ChatRequest, p: ProjectSpec, ctx: Ctx, text: string, bl
     candidates: [],
     asked: askedKeys,
     askPrompt: text,
+    firstTurn: ctx.firstTurn,
     ...extra,
   };
 }
 
 function discovery(req: ChatRequest, p: ProjectSpec, ctx: Ctx, _opts: PlanOpts, now: string, lead?: string, unknown = false, candidates: Product[] = [], ex?: Extraction): Plan {
-  const firstTurn = !req.history.some((m) => m.role === "assistant");
-  const parts: string[] = [];
-  if (firstTurn) parts.push(`שלום! ${TRANSPARENCY}`);
-  parts.push(...ctx.lines);
+  const firstTurn = ctx.firstTurn;
   const blocks: UIBlock[] = [...ctx.pre];
+  let core: string;
+  let extra: string | undefined;
   if (unknown) {
-    parts.push(lead ?? "בואו נמצא יחד את הפתרון. מה השלט צריך לעשות בשבילכם?");
-    if (ex?.businessType) parts.push(`ל${ex.businessType} — הנה השוואה קצרה בין שלוש אפשרויות נפוצות לחזית:`);
+    core = lead ?? "בואו נמצא יחד את הפתרון — מה השלט צריך לעשות בשבילכם?";
     blocks.push(goalChoices());
-    if (ex?.businessType) blocks.push(storefrontComparison());
+    if (ex?.businessType) {
+      extra = `ל${ex.businessType} — הנה השוואה קצרה בין שלוש אפשרויות נפוצות לחזית.`;
+      blocks.push(storefrontComparison());
+    }
   } else {
-    parts.push(lead ?? (firstTurn ? "ספרו לי מה תרצו לשלט — במילים שלכם, בהקלטה קולית, או בבחירה כאן:" : "במה נתחיל?"));
+    core = lead ?? (firstTurn ? "ספרו לי מה תרצו לשלט — במילים שלכם, בהקלטה קולית או בבחירה כאן:" : "במה נתחיל?");
     blocks.push(journeyChoices());
     if (candidates.length) {
       blocks.push({
@@ -994,22 +1388,32 @@ function discovery(req: ChatRequest, p: ProjectSpec, ctx: Ctx, _opts: PlanOpts, 
         id: "catalog",
         title: "אולי התכוונתם לאחד מאלה?",
         layout: "chips",
-        options: candidates.slice(0, 3).map((c) => ({ id: String(c.id), label: c.nameHe.split(" (")[0], patch: { journey: "general" as const, productId: c.id } })),
+        options: candidates.slice(0, 3).map((c) => ({ id: String(c.id), label: shortName(c), patch: { journey: "general" as const, productId: c.id } })),
       });
     }
   }
   blocks.push(...ctx.post);
+  const parts: string[] = [];
+  if (firstTurn) {
+    // ≤ 2 sentences: greeting with AI disclosure + one sentence (a file question wins over the general lead)
+    parts.push(GREETING, ctx.fileKindQuestion ? `${ctx.fileAck ? `${ctx.fileAck}, ו` : ""}${FILE_KIND_QUESTION.replace(/^קיבלתי — /, "קיבלתי קובץ — ")}` : composeFirstLine(ctx.fileAck, undefined, core, false, ""));
+  } else {
+    if (ctx.fileAck) parts.push(`${ctx.fileAck}.`);
+    if (ctx.fileKindQuestion) parts.push(FILE_KIND_QUESTION);
+    parts.push(...ctx.lines, core);
+    if (extra) parts.push(extra);
+  }
   p.stage = "discover";
   p.missing = ["סוג השלט"];
-  return finishPlan(req, p, ctx, parts.join("\n"), blocks, ["אני צריך שלט לחנות", "אני רוצה להזמין שמשונית", "אני צריך שלטים לחניון", "אני לא יודע איזה שלט מתאים לי"], now, unknown ? ["goal"] : ["journey"]);
+  const asked = [unknown ? "goal" : "journey", ...(ctx.fileKindQuestion ? ["file-kind"] : [])];
+  return finishPlan(req, p, ctx, parts.filter(Boolean).join("\n"), blocks, ["אני צריך שלט לחנות", "אני רוצה להזמין שמשונית", "אני צריך שלטים לחניון", "אני לא יודע איזה שלט מתאים לי"], now, asked);
 }
 
 function outOfScope(req: ChatRequest, p: ProjectSpec, ctx: Ctx, _opts: PlanOpts, now: string, kind: "billboard" | "digital"): Plan {
-  const firstTurn = !req.history.some((m) => m.role === "assistant");
   const text =
     kind === "billboard"
-      ? "בכנות: שילוט חוצות פרסומי (בילבורדים) אינו בתחום של מאגרית מימד — אנחנו מתכננים, מייצרים ומתקינים שילוט לעסקים ולמבנים. אם המטרה היא נראות גדולה לעסק, שמשונית בפורמט רחב על הגדר או החזית שלכם, או שלט חזית מואר, יכולים לעשות את העבודה."
-      : "בכנות: שילוט אלקטרוני ומסכים דיגיטליים אינם בתחום של מאגרית מימד. אם המטרה היא שלט שבולט גם בלילה — שילוט מואר (ארגז אור, אותיות מוארות או ניאון LED) הוא בדיוק התחום שלנו.";
+      ? "בכנות: שילוט חוצות פרסומי (בילבורדים) אינו בתחום של מאגרית מימד — אבל אם המטרה היא נראות גדולה לעסק, שמשונית בפורמט רחב על הגדר או החזית, או שלט חזית מואר, יכולים לעשות את העבודה."
+      : "בכנות: שילוט אלקטרוני ומסכים דיגיטליים אינם בתחום של מאגרית מימד — אבל אם המטרה היא שלט שבולט גם בלילה, שילוט מואר (ארגז אור, אותיות מוארות או ניאון LED) הוא בדיוק התחום שלנו.";
   const options =
     kind === "billboard"
       ? [
@@ -1022,23 +1426,52 @@ function outOfScope(req: ChatRequest, p: ProjectSpec, ctx: Ctx, _opts: PlanOpts,
           { id: "neon", label: "ניאון LED", visual: "neon-flex" as const, patch: { journey: "general" as const, style: "neon-flex" as const, productId: 26 } },
         ];
   const blocks: UIBlock[] = [{ type: "choices", id: "alternatives", title: "מה שכן נוכל לעשות", layout: "cards", options }];
-  return finishPlan(req, p, ctx, [firstTurn ? TRANSPARENCY : "", text].filter(Boolean).join("\n"), blocks, ["שמשונית", "שלט מואר לחזית"], now, [], { terminal: true });
+  return finishPlan(req, p, ctx, [ctx.firstTurn ? TRANSPARENCY : "", text].filter(Boolean).join("\n"), blocks, ["שמשונית", "שלט מואר לחזית"], now, [], { terminal: true });
 }
 
-function quoteRequested(req: ChatRequest, p: ProjectSpec, ctx: Ctx, opts: PlanOpts, now: string): Plan {
+type Delivery = "sent" | "mocked" | "unknown";
+/**
+ * How the lead was delivered — reported by the UI with the quote-form submit action: `optionId` "sent" | "mocked",
+ * or the label it writes ("שלחתי בקשה להצעת מחיר" when really sent, "… (מצב הדגמה)" when demo-stored).
+ */
+function deliveryOf(action: UserAction): Delivery {
+  if (action.optionId === "sent") return "sent";
+  if (action.optionId === "mocked" || action.optionId === "demo") return "mocked";
+  const l = (action.label ?? "").trim();
+  if (/הדגמה|demo|mock/i.test(l)) return "mocked";
+  if (l === "שלחתי בקשה להצעת מחיר") return "sent";
+  return "unknown";
+}
+
+function quoteRequested(req: ChatRequest, p: ProjectSpec, ctx: Ctx, opts: PlanOpts, now: string, delivery: Delivery): Plan {
   const product = productOf(p);
   const pricing = opts.pricing.quote(p, product);
-  const lines = [
-    "תודה! הבקשה נקלטה.",
-    "מה קורה עכשיו:",
-    "1. מומחה מאגרית עובר על המפרט, הקבצים וההדמיה.",
-    `2. הצעת המחיר תוכן לפי ${pricing.pricingMethod.replace(/^לפי\s*/, "")}${p.orderRoute === "measure" ? ", ובפרויקט כזה — בתיאום מדידה בשטח" : ""}.`,
-    `3. ${business.statedTerms.approvalFlow}.`,
-    "שום דבר לא יוצא לייצור ואין חיוב בלי אישור שלכם. אפשר להמשיך לעדכן כאן פרטים בינתיים.",
-  ];
+  const phone = business.phone.display;
+  // never claim it was sent unless the lead API confirmed real delivery
+  const lines =
+    delivery === "sent"
+      ? [
+          "תודה! הבקשה נשלחה לצוות מאגרית.",
+          "מה קורה עכשיו:",
+          "1. מומחה מאגרית עובר על המפרט, הקבצים וההדמיה.",
+          `2. הצעת המחיר תוכן ${methodPhrase(pricing.pricingMethod)}${p.orderRoute === "measure" ? ", ובפרויקט כזה — בתיאום מדידה בשטח" : ""}.`,
+          `3. ${business.statedTerms.approvalFlow}.`,
+          "שום דבר לא יוצא לייצור ואין חיוב בלי אישור שלכם. אפשר להמשיך לעדכן כאן פרטים בינתיים.",
+        ]
+      : [
+          "הבקשה נשמרה במצב הדגמה — לא נשלח מייל בפועל, והצוות לא קיבל הודעה.",
+          `לפנייה אמיתית התקשרו ל-${phone}; המפרט שאספנו כאן שמור, ואפשר להמשיך לעדכן אותו.`,
+        ];
   p.stage = "quote-requested";
-  const blocks: UIBlock[] = [{ type: "notice", id: "quote-ack", tone: "success", text: "בקשת הצעת המחיר נקלטה ותיבדק ע״י צוות מאגרית." }];
-  if (p.needsHuman) blocks.push(handoffBlock(p.humanReason));
+  const blocks: UIBlock[] = [
+    delivery === "sent"
+      ? { type: "notice", id: "quote-ack", tone: "success", text: "בקשת הצעת המחיר נשלחה לצוות מאגרית ותיבדק לפני הכנת ההצעה." }
+      : { type: "notice", id: "quote-ack", tone: "warning", text: `נשמר במצב הדגמה — הצוות לא קיבל הודעה. לפנייה אמיתית: ${phone}.` },
+  ];
+  if (p.needsHuman && !ctx.shown.has("handoff-shown")) {
+    ctx.shown.add("handoff-shown");
+    blocks.push(handoffBlock(p.humanReason));
+  }
   return finishPlan(req, p, ctx, lines.join("\n"), blocks, ["להוסיף קובץ", "לשנות פרט"], now, [], { terminal: true, product });
 }
 
@@ -1049,11 +1482,15 @@ function journeyIntro(p: ProjectSpec, product: Product | undefined, shown: Set<s
   const key = p.journey === "general" ? `intro-${product.id}` : `intro-${p.journey}`;
   if (shown.has(key)) return undefined;
   shown.add(key);
+  if (!p.engineState?.turns && !p.engineState?.shown?.length && !shown.has("intro-seen")) {
+    // first turn: the two-sentence cap leaves no room for the product intro — the workspace shows it
+    shown.add("intro-seen");
+  }
   const route = product.orderRoute ? routeLabels[product.orderRoute].short : "";
-  if (p.journey === "parking") return `${product.nameHe} — ${route}.`;
-  if (p.journey === "banner") return `${product.nameHe.replace(" (עם תפירה וטבעות)", "")} — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: ${route}.`;
+  if (p.journey === "parking") return `${productLabel(product.nameHe)} — ${route}.`;
+  if (p.journey === "banner") return `${productLabel(product.nameHe).replace(" (עם תפירה וטבעות)", "")} — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: ${route}.`;
   if (p.journey === "store-sign" && product.id === 169) return "שלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.";
-  return `${product.nameHe} — מסלול: ${route}.`;
+  return `${productLabel(product.nameHe)} — מסלול: ${route}.`;
 }
 
 function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undefined {
@@ -1069,7 +1506,7 @@ function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undef
   if (p.installation?.needed !== undefined && p.installation.needed !== before.installation?.needed) f.push(p.installation.needed ? "כולל התקנה" : "בלי התקנה");
   if (p.installation?.heightM !== undefined && p.installation.heightM !== before.installation?.heightM) f.push(`גובה התקנה ~${p.installation.heightM} מ׳`);
   if (p.installation?.electricityPoint !== undefined && p.installation.electricityPoint !== before.installation?.electricityPoint) f.push(p.installation.electricityPoint ? "יש נקודת חשמל" : "אין נקודת חשמל");
-  if (p.installation?.city && p.installation.city !== before.installation?.city) f.push(p.installation.city);
+  if (p.installation?.city && p.installation.city !== before.installation?.city) f.push(`התקנה ב${p.installation.city.replace(/^ב(?=ב)/, "")}`);
   if (p.businessType && p.businessType !== before.businessType) f.push(p.businessType);
   if (p.branches && p.branches !== before.branches && p.branches > 1) f.push(`${p.branches} סניפים`);
   if (p.design?.websiteUrl && p.design.websiteUrl !== before.design?.websiteUrl) f.push("כתובת האתר");

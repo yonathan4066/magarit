@@ -62,15 +62,13 @@ export function VisualPanel({
   variant?: "panel" | "full" | "compact";
   className?: string;
 }) {
-  const ready = project.journey !== "general" || !!project.style || !!project.text;
+  const ready = project.journey !== "general" || !!project.style || !!project.text || !!project.productId;
   if (!ready)
     return (
       <div className={cn("relative grid aspect-[16/10] w-full place-items-center overflow-hidden rounded-md border border-iron/50 bg-night", className)}>
-        <div className="absolute inset-8 border border-dashed border-iron/50" aria-hidden />
-        <span aria-hidden className="absolute top-4 inset-x-8 dim-line text-steel">
-          <span className="num">— ס״מ</span>
-        </span>
-        <div className="relative max-w-xs px-6 text-center">
+        {/* a calm, unlit wall — no fake dimension line, no "— ס״מ" */}
+        <span aria-hidden className="absolute inset-x-[18%] top-[38%] h-[18%] rounded-[3px] border border-iron/40 bg-graphite/40" />
+        <div className="relative mt-[22%] max-w-xs px-6 text-center">
           <p className="text-[0.9375rem] text-mist">כאן תופיע ההדמיה</p>
           <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-steel">ספרו בשיחה מה תרצו לשלט — והשלט ייבנה כאן, במידות ובחומרים שתבחרו.</p>
         </div>
@@ -141,9 +139,9 @@ export function PricingStatus({
       {!requested && (
         <button
           type="button"
-          disabled={busy}
-          onClick={onRequestQuote}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm text-amber underline decoration-amber/30 underline-offset-[6px] transition-colors hover:decoration-amber disabled:opacity-50"
+          aria-disabled={busy || undefined}
+          onClick={() => !busy && onRequestQuote()}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm text-amber underline decoration-amber/30 underline-offset-[6px] transition-colors hover:decoration-amber aria-disabled:opacity-50"
         >
           בקשת הצעת מחיר
           <ArrowUpLeft className="size-4" aria-hidden />
@@ -198,6 +196,7 @@ export function Workspace({
   onEdit,
   onPatchLocal,
   onRequestQuote,
+  chatHasHandoff,
 }: {
   project: ProjectSpec;
   busy: boolean;
@@ -206,6 +205,8 @@ export function Workspace({
   onEdit: (a: UserAction) => void;
   onPatchLocal: (p: Partial<ProjectSpec>) => void;
   onRequestQuote: () => void;
+  /** the conversation already shows an expert/handoff card — don't repeat it here */
+  chatHasHandoff?: boolean;
 }) {
   const title = project.productName || (project.style ? STYLE_LABEL[project.style] : JOURNEY_LABEL[project.journey]);
   return (
@@ -246,7 +247,7 @@ export function Workspace({
               <ArrowUpLeft className="size-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
             </Link>
           )}
-          <HumanStrip project={project} saved={saved} />
+          {!chatHasHandoff && <HumanStrip project={project} saved={saved} />}
         </div>
       </div>
     </div>

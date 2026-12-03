@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { sanitizeFileName, sniff, svgIsSafe } from "@/lib/server/sniff";
 import { checkPolicy, dimensionCheck, uploadWarnings, WARN_LOW_RES_PHOTO, WARN_VECTOR_LOGO } from "@/lib/server/upload-policy";
 
@@ -55,6 +58,16 @@ describe("magic-byte sniffing", () => {
     expect(svgIsSafe('<svg viewBox="0 0 10 10"><path d="M0 0h10v10z" fill="#000"/></svg>')).toBe(true);
     expect(sniff(txt('<svg xmlns="http://www.w3.org/2000/svg" onload="x()"/>'))).toEqual({ ok: false, reason: "svg-unsafe" });
   });
+  it("blocks entity-encoded and whitespace-split javascript: URLs in SVG (hardening)", () => {
+    expect(svgIsSafe('<svg><a href="&#106;avascript&#58;alert(1)">x</a></svg>')).toBe(false);
+    expect(svgIsSafe('<svg><a href="&#x6A;avascript&#x3A;alert(1)">x</a></svg>')).toBe(false);
+    expect(svgIsSafe('<svg><a href="&#0000106avascript&colon;alert(1)">x</a></svg>')).toBe(false);
+    expect(svgIsSafe('<svg><a xlink:href="java&#x9;script:alert(1)">x</a></svg>')).toBe(false);
+    expect(svgIsSafe('<svg><a href="java\nscript:alert(1)">x</a></svg>')).toBe(false);
+    expect(svgIsSafe('<svg><a href="vb&#115;cript:x">x</a></svg>')).toBe(false);
+    // ordinary logos keep working: fragment links, embedded raster, entities in text
+    expect(svgIsSafe('<svg><use href="#a"/><image href="data:image/png;base64,iVBORw0KGgo="/><text>A &amp; B &#169;</text></svg>')).toBe(true);
+  });
   it("sanitizes file names (traversal, bidi spoofing, control chars)", () => {
     expect(sanitizeFileName("../../etc/passwd")).toBe("_.._etc_passwd");
     expect(sanitizeFileName("photo‮gpj.exe")).toBe("photogpj.exe");
@@ -91,5 +104,31 @@ describe("upload policy", () => {
     expect(uploadWarnings("storefront-photo", "jpeg", 4000, 3000)).toEqual([]);
     expect(uploadWarnings("logo", "png", 400, 200)).toContain(WARN_VECTOR_LOGO);
     expect(uploadWarnings("logo", "png", 2400, 1200)).toEqual([]);
+  });
+});
+
+describe("GET /api/uploads/:id response headers (hardening)", () => {
+  it("served files are not frameable, cached privately for 1 h only, and keep the SVG sandbox", async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "magarit-uphdr-"));
+    vi.stubEnv("DATA_DIR", dir);
+    try {
+      vi.resetModules();
+      const { saveUpload } = await import("@/lib/server/uploads");
+      const { GET } = await import("@/app/api/uploads/[id]/route");
+      const svg = await saveUpload({ data: txt('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'), kind: "logo", fileName: "logo.svg" });
+      expect(svg.ok).toBe(true);
+      if (!svg.ok) return;
+      const res = await GET(new Request(`http://localhost/api/uploads/${svg.record.id}`), { params: Promise.resolve({ id: svg.record.id }) });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-frame-options")).toBe("DENY");
+      expect(res.headers.get("content-security-policy")).toMatch(/frame-ancestors 'none'/);
+      expect(res.headers.get("content-security-policy")).toMatch(/sandbox/);
+      expect(res.headers.get("cache-control")).toBe("private, max-age=3600");
+      expect(res.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+      expect(res.headers.get("content-disposition")).toMatch(/^attachment/);
+    } finally {
+      vi.unstubAllEnvs();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

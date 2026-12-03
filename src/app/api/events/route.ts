@@ -26,7 +26,7 @@ const schema = z.object({
 
 /** POST /api/events — first-party analytics sink (only called by track() after consent). 204 on success. */
 export async function POST(req: Request) {
-  const blocked = guard(req, "events", 120, 60_000);
+  const blocked = await guard(req, "events", 120, 60_000, { globalLimit: 6_000 });
   if (blocked) return blocked;
   const [body, err] = await parseJson(req, schema, 4_000);
   if (err) return err;

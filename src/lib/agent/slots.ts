@@ -19,6 +19,7 @@ export type SlotKey =
   | "lighting"
   | "install"
   | "installDetails"
+  | "installCity"
   | "designFile"
   | "designUpload"
   | "designAssets"
@@ -36,17 +37,28 @@ export interface SlotDef {
 
 export interface Ask {
   text: string;
+  /** the same question as ONE short sentence — used on the first assistant turn (≤ 2 sentences) */
+  short: string;
   blocks: UIBlock[];
+  /** quick replies — never a duplicate of a button that the block itself already shows */
   suggestions?: string[];
+}
+
+export interface AskOpts {
+  /** offer the optional "עיר / יישוב ההתקנה" input inside the install-details ask (asked once per conversation) */
+  askCity?: boolean;
 }
 
 const hasAtt = (p: ProjectSpec, ...kinds: string[]) => p.attachments.some((a) => kinds.includes(a.kind));
 const isLit = (p: ProjectSpec) => !!p.lighting && p.lighting !== "none";
+/** a print-ready file is attached (or declared and attached) → text and colours are "לפי הקובץ" */
+export const hasPrintFile = (p: ProjectSpec) => hasAtt(p, "design-file");
 
 export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
   photo: { key: "photo", label: "תמונת חזית / מיקום", filled: (p) => hasAtt(p, "storefront-photo", "site-photo") },
   style: { key: "style", label: "סוג השלט", filled: (p) => !!p.style },
-  text: { key: "text", label: "כיתוב / לוגו", filled: (p) => !!p.text || (p.journey !== "banner" && hasAtt(p, "logo", "design-file")) },
+  // a print-ready design file defines the text ("לפי הקובץ"); a logo stands in for the business name except on banners
+  text: { key: "text", label: "כיתוב / לוגו", filled: (p) => !!p.text || hasPrintFile(p) || (p.journey !== "banner" && hasAtt(p, "logo")) },
   arrow: { key: "arrow", label: "כיוון החץ", filled: (p) => p.arrow !== undefined },
   dims: { key: "dims", label: "מידות", filled: (p) => !!(p.widthCm && p.heightCm) },
   quantity: { key: "quantity", label: "כמות", filled: (p) => !!p.quantity },
@@ -77,10 +89,12 @@ export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
     label: "לוגו / ספר מותג / אתר",
     filled: (p) => !p.design?.needsDesign || hasAtt(p, "logo", "brand-book", "design-file") || !!p.design?.websiteUrl,
   },
-  colors: { key: "colors", label: "צבעים", filled: (p) => !!p.colors },
+  colors: { key: "colors", label: "צבעים", filled: (p) => !!p.colors || hasPrintFile(p) },
   environment: { key: "environment", label: "פנים או חוץ", filled: (p) => !!p.environment },
   branches: { key: "branches", label: "מספר סניפים", filled: (p) => p.branches !== undefined },
   brandBook: { key: "brandBook", label: "ספר מותג / לוגו", filled: (p) => hasAtt(p, "brand-book", "logo") || p.design?.hasBrandBook !== undefined },
+  // optional, never blocks the summary — offered once inside the install-details ask or next to the summary
+  installCity: { key: "installCity", label: "עיר ההתקנה", filled: (p) => !!p.installation?.city || p.installation?.needed !== true },
 };
 
 function slot(key: SlotKey, required = true): SlotDef {
@@ -149,29 +163,25 @@ const PARKING_ARROWS = [
   { id: "none", label: "בלי חץ", patch: { arrow: "none" as const } },
 ];
 
-export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefined, segment?: string): Ask {
+export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefined, segment?: string, opts: AskOpts = {}): Ask {
   switch (key) {
     case "photo":
-      return {
-        text:
-          p.journey === "store-sign"
-            ? "כדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך."
-            : "יש לכם תמונה של המקום שבו יותקן השלט? היא תעזור להדמיה ולצוות. אפשר גם לדלג.",
-        blocks: [
-          {
-            type: "upload-request",
-            id: "photo",
-            title: p.journey === "store-sign" ? "תמונת חזית העסק" : "תמונת המיקום",
-            kinds: [p.journey === "store-sign" ? "storefront-photo" : "site-photo"],
-            hint: "צילום חזיתי, באור יום, כשהקיר כולו בפריים.",
-            optional: true,
-          },
-        ],
-        suggestions: ["אין לי תמונה כרגע"],
-      };
+      // the upload block has its own "אין לי כרגע" skip button — no duplicate quick reply
+      return p.journey === "store-sign"
+        ? {
+            text: "כדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך.",
+            short: "נתחיל מתמונה של החזית, כדי שתראו את השלט על העסק שלכם (אפשר גם לדלג).",
+            blocks: [photoBlock(p)],
+          }
+        : {
+            text: "יש לכם תמונה של המקום שבו יותקן השלט? היא תעזור להדמיה ולצוות. אפשר גם לדלג.",
+            short: "אם יש תמונה של המקום שבו יותקן השלט, העלו אותה — היא תעזור להדמיה (אפשר גם לדלג).",
+            blocks: [photoBlock(p)],
+          };
     case "style":
       return {
         text: "איזה סוג שלט מדבר אליכם? בחרו כיוון — ואפשר להחליף בכל שלב.",
+        short: "איזה סוג שלט מדבר אליכם?",
         blocks: [
           {
             type: "choices",
@@ -188,33 +198,40 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             ],
           },
         ],
-        suggestions: ["מה ההבדל בין ארגז אור לאותיות?", "תמליצו לי"],
+        // "תמליצו לי" would duplicate the "לא בטוחים — תמליצו" card
+        suggestions: ["מה ההבדל בין ארגז אור לאותיות?"],
       };
     case "text": {
       if (p.journey === "parking")
         return {
           text: "מה ייכתב על השלט?",
+          short: "מה ייכתב על השלט?",
           blocks: [{ type: "text-content", id: "text", title: "הכיתוב על השלט", allowArrow: product?.id !== 194, arrow: p.arrow, placeholder: product?.id === 194 ? "למשל: חניה לדיירים בלבד – רכב זר ייגרר" : "למשל: יציאה / כניסה / חניה לאורחים" }],
           suggestions: product?.id === 194 ? ["חניה לדיירים בלבד – רכב זר ייגרר"] : ["יציאה עם חץ שמאלה", "כניסה עם חץ ימינה"],
         };
       if (p.journey === "banner")
         return {
           text: "מה המסר המרכזי על השמשונית? כותרת קצרה עובדת הכי טוב מרחוק.",
+          short: "מה המסר המרכזי על השמשונית?",
           blocks: [{ type: "text-content", id: "text", title: "הכותרת על השמשונית", placeholder: "למשל: נפתחנו! / מבצע סוף עונה" }],
         };
+      // never ask for a logo that is already attached
+      const hasLogo = p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file");
       return {
-        text: "מה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).",
+        text: hasLogo ? "מה ייכתב על השלט? בדרך כלל שם העסק." : "מה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).",
+        short: "מה ייכתב על השלט — בדרך כלל שם העסק?",
         blocks: [
           { type: "text-content", id: "text", title: "שם העסק / הכיתוב", text: p.text, placeholder: "שם העסק" },
-          { type: "upload-request", id: "logo", title: "לוגו (לא חובה)", kinds: ["logo"], hint: "AI / PDF / SVG — או PNG באיכות גבוהה", optional: true },
+          ...(hasLogo ? [] : [{ type: "upload-request" as const, id: "logo", title: "לוגו (לא חובה)", kinds: ["logo" as const], hint: "AI / PDF / SVG — או PNG באיכות גבוהה", optional: true }]),
         ],
       };
     }
     case "arrow":
+      // the chips already read "חץ שמאלה / חץ ימינה / בלי חץ" — no duplicate quick replies
       return {
         text: "לאיזה כיוון החץ?",
+        short: "לאיזה כיוון החץ?",
         blocks: [{ type: "choices", id: "arrow", title: "כיוון החץ", layout: "chips", options: PARKING_ARROWS.map((a) => ({ ...a, visual: "parking-sign" as const })) }],
-        suggestions: ["שמאלה", "ימינה", "בלי חץ"],
       };
     case "dims": {
       const presets =
@@ -228,6 +245,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
               ? [{ label: "3 מ׳ × 80 ס״מ", widthCm: 300, heightCm: 80 }, { label: "4 מ׳ × 1 מ׳", widthCm: 400, heightCm: 100 }, { label: "5 מ׳ × 1.2 מ׳", widthCm: 500, heightCm: 120 }]
               : undefined;
       const r = dimRange(p);
+      // presets are buttons inside the block — not repeated as quick replies
       return {
         text:
           p.journey === "store-sign"
@@ -235,21 +253,22 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             : p.journey === "parking"
               ? "מה המידות של כל שלט?"
               : "מה המידות? (רוחב × גובה)",
+        short: p.journey === "store-sign" ? "מה המידות המשוערות של השלט?" : p.journey === "parking" ? "מה המידות של כל שלט?" : "מה המידות (רוחב × גובה)?",
         blocks: [{ type: "dimensions", id: "dims", title: "מידות (רוחב × גובה)", widthCm: p.widthCm, heightCm: p.heightCm, minCm: r.min, maxCm: r.max, presets, hint: p.journey === "banner" ? "לגדר ארוכה אפשר לכתוב את האורך במטרים — נחלק ליריעות." : "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60" }],
-        suggestions: presets?.slice(0, 2).map((x) => x.label),
       };
     }
     case "quantity":
       return {
         text: "כמה יחידות?",
+        short: "כמה יחידות?",
         blocks: [{ type: "quantity", id: "quantity", title: "כמות", value: p.quantity, presets: p.journey === "parking" ? [1, 2, 4, 6, 10] : [1, 2, 3, 5, 10] }],
-        suggestions: ["1", "2", "4"],
       };
     case "material": {
       const alu = materialByKey("alucobond")!;
       const metal = materialByKey("sheet-metal")!;
       return {
         text: "מאיזה חומר? הנה ההבדל בקצרה:",
+        short: "מאיזה חומר יהיה השלט?",
         blocks: [
           {
             type: "material-picker",
@@ -267,6 +286,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
       if (p.journey === "banner")
         return {
           text: "איך תולים? טבעות — עיניות מתכת בשולי השמשונית לקשירה.",
+          short: "איך תולים את השמשונית?",
           blocks: [
             {
               type: "choices",
@@ -281,10 +301,10 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
               ],
             },
           ],
-          suggestions: ["טבעות מסביב", "רק למעלה"],
         };
       return {
         text: "תוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.",
+        short: "תרצו תוספות לשלט, כמו מחזיר אור או חורי עיגון?",
         blocks: [
           {
             type: "choices",
@@ -299,11 +319,11 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             ],
           },
         ],
-        suggestions: ["עם מחזיר אור", "בלי תוספות"],
       };
     case "usage":
       return {
         text: "איפה השמשונית תיתלה?",
+        short: "איפה השמשונית תיתלה?",
         blocks: [
           {
             type: "choices",
@@ -322,6 +342,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
       if (isLit(p) || p.style === "lightbox" || p.style === "channel-letters" || p.style === "halo-letters")
         return {
           text: "באיזה גוון אור?",
+          short: "באיזה גוון אור?",
           blocks: [
             {
               type: "choices",
@@ -337,10 +358,10 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
               })),
             },
           ],
-          suggestions: ["לבן חם", "לבן קר"],
         };
       return {
         text: "השלט צריך להיות מואר? (חשוב אם העסק פתוח גם בערב)",
+        short: "השלט צריך להיות מואר?",
         blocks: [
           {
             type: "choices",
@@ -361,6 +382,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
           product?.orderRoute === "online"
             ? "צריך גם התקנה, או שמשלוח מספיק?"
             : "תרצו שצוות ההתקנה של מאגרית יתקין, או שתתקינו בעצמכם?",
+        short: product?.orderRoute === "online" ? "צריך גם התקנה, או שמשלוח מספיק?" : "תרצו שצוות מאגרית יתקין, או שתתקינו בעצמכם?",
         blocks: [
           {
             type: "choices",
@@ -373,11 +395,13 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             ],
           },
         ],
-        suggestions: ["עם התקנה", "בלי התקנה"],
       };
     case "installDetails": {
+      // built only from the sub-questions that are still open — never re-asks what was just answered
+      const needHeight = p.installation?.heightM === undefined;
+      const needPower = isLit(p) && p.installation?.electricityPoint === undefined;
       const blocks: UIBlock[] = [];
-      if (p.installation?.heightM === undefined)
+      if (needHeight)
         blocks.push({
           type: "choices",
           id: "install-height",
@@ -389,7 +413,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             { id: "high", label: "מעל 4 מ׳ / גג", visual: "install", patch: { installation: { heightM: 6 } } },
           ],
         });
-      if (isLit(p) && p.installation?.electricityPoint === undefined)
+      if (needPower)
         blocks.push({
           type: "choices",
           id: "electricity",
@@ -400,14 +424,29 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             { id: "no", label: "אין / לא בטוחים", patch: { installation: { electricityPoint: false } } },
           ],
         });
+      // one primary + at most one related block: the optional city joins only when a single sub-question is open
+      const withCity = !!opts.askCity && blocks.length < 2 && !p.installation?.city;
+      if (withCity) blocks.push(cityBlock());
+      const q =
+        needHeight && needPower
+          ? "שני פרטים להתקנה: באיזה גובה מהקרקע, והאם יש נקודת חשמל קרובה?"
+          : needHeight
+            ? "באיזה גובה מהקרקע יותקן השלט?"
+            : needPower
+              ? "יש נקודת חשמל קרובה למקום השלט?"
+              : "";
       return {
-        text: `שני פרטים להתקנה: באיזה גובה${isLit(p) ? " והאם יש נקודת חשמל קרובה" : ""}?${p.installation?.city ? "" : " (ואם תרצו — גם באיזו עיר.)"}`,
+        text: [q, withCity ? CITY_LINE : ""].filter(Boolean).join(" "),
+        short: q || "באיזו עיר או יישוב תהיה ההתקנה?",
         blocks,
       };
     }
+    case "installCity":
+      return { text: CITY_LINE, short: "באיזו עיר או יישוב תהיה ההתקנה?", blocks: [cityBlock()] };
     case "designFile":
       return {
         text: segment === "designer" ? "יש קובץ סגור להדפסה? אם כן — העלו אותו ונעבור עליו." : "יש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?",
+        short: "יש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?",
         blocks: [
           {
             type: "choices",
@@ -420,22 +459,25 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
             ],
           },
         ],
-        suggestions: ["יש לי קובץ", "אין לי עיצוב"],
       };
     case "designUpload":
       return {
         text: "מעולה — העלו את הקובץ. כל קובץ עובר בדיקה מקצועית (Preflight) לפני ייצור.",
+        short: "העלו כאן את הקובץ הסגור — וקטורי (AI / PDF / SVG) עם פונטים מומרים לקווים.",
         blocks: [{ type: "upload-request", id: "designUpload", title: "קובץ להדפסה", kinds: ["design-file"], hint: printFileRequirements.items.slice(0, 3).join(" "), optional: true }],
       };
     case "designAssets":
       return {
         text: "נעצב עבורכם טיוטה. כדי שתהיה נאמנה למותג — יש לוגו, ספר מותג או אתר אינטרנט? העלו כאן, או כתבו את כתובת האתר.",
+        short: "יש לוגו, ספר מותג או אתר שנוכל לעצב לפיו?",
         blocks: [{ type: "upload-request", id: "designAssets", title: "לוגו / ספר מותג", kinds: ["logo", "brand-book"], hint: "עדיף לוגו וקטורי (AI / PDF / SVG). אפשר גם להדביק קישור לאתר.", optional: true }],
-        suggestions: ["אין לי לוגו", "האתר שלנו: "],
+        // the block's own skip button covers "אין לי לוגו"
+        suggestions: ["האתר שלנו: "],
       };
     case "colors":
       return {
         text: "אילו צבעים? אם יש צבעי מותג — בחרו את הקרובים.",
+        short: "אילו צבעים?",
         blocks: [
           {
             type: "color-picker",
@@ -460,6 +502,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
     case "environment":
       return {
         text: "השלט יהיה בפנים או בחוץ?",
+        short: "השלט יהיה בפנים או בחוץ?",
         blocks: [
           {
             type: "choices",
@@ -476,12 +519,13 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
     case "brandBook":
       return {
         text: "יש ספר מותג או קובצי לוגו של הרשת? העלו כאן — הם הבסיס להתאמה אחידה בכל הסניפים.",
+        short: "יש ספר מותג או קובצי לוגו של הרשת?",
         blocks: [{ type: "upload-request", id: "brandBook", title: "ספר מותג / לוגו", kinds: ["brand-book", "logo"], optional: true }],
-        suggestions: ["נשלח בהמשך"],
       };
     case "branches":
       return {
         text: "בכמה סניפים מדובר, ובאילו אזורים בארץ?",
+        short: "בכמה סניפים מדובר, ובאילו אזורים בארץ?",
         blocks: [
           {
             type: "choices",
@@ -499,6 +543,31 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
       };
   }
 }
+
+function photoBlock(p: ProjectSpec): UIBlock {
+  return {
+    type: "upload-request",
+    id: "photo",
+    title: p.journey === "store-sign" ? "תמונת חזית העסק" : "תמונת המיקום",
+    kinds: [p.journey === "store-sign" ? "storefront-photo" : "site-photo"],
+    hint: "צילום חזיתי, באור יום, כשהקיר כולו בפריים.",
+    optional: true,
+  };
+}
+
+export const CITY_LINE = "אם תרצו — כתבו גם באיזו עיר או יישוב תהיה ההתקנה (לא חובה, אבל עוזר לתמחר).";
+
+/** Optional installation-city input. Reuses the `text-content` block; the engine maps its `{ text }` patch to `installation.city`. */
+export function cityBlock(): UIBlock {
+  return { type: "text-content", id: "install-city", title: "עיר / יישוב ההתקנה", placeholder: "למשל: חיפה (לא חובה)" };
+}
+
+/** One-sentence wording for slot pairs asked together on the first turn. */
+export const PAIR_SHORT: Partial<Record<`${SlotKey}+${SlotKey}`, string>> = {
+  "dims+quantity": "מה המידות, וכמה יחידות?",
+  "finishing+install": "תרצו תוספות לשלט, והאם צריך גם התקנה?",
+  "usage+designFile": "איפה השמשונית תיתלה, ויש לכם קובץ עיצוב מוכן?",
+};
 
 export function dimRange(p: ProjectSpec): { min: number; max: number } {
   if (p.journey === "parking") return { min: 10, max: 300 };
@@ -529,6 +598,7 @@ export const BLOCK_TO_SLOT: Record<string, SlotKey> = {
   install: "install",
   "install-height": "installDetails",
   electricity: "installDetails",
+  "install-city": "installCity",
   designFile: "designFile",
   designUpload: "designUpload",
   designAssets: "designAssets",

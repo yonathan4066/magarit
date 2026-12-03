@@ -103,12 +103,14 @@ export interface ProjectSpec {
   /**
    * Opaque conversation memory of the stateless engine (Agent A). UI: round-trip untouched, do not render.
    * lastAsked = slot keys asked in the previous turn; shown = one-time blocks already shown (recommendations, visualization…);
-   * deferred = slots the user skipped; segment = detected customer segment (NG §10).
+   * deferred = slots the user skipped; answered = recommendations accepted/declined; segment = detected customer segment (NG §10).
    */
   engineState?: {
     lastAsked?: string[];
     shown?: string[];
     deferred?: string[];
+    /** recommendations the user actually answered ("<rec-id>:accepted" | "<rec-id>:declined") — `shown` only means offered */
+    answered?: string[];
     segment?: "small-business" | "chain" | "procurement" | "designer";
     turns?: number;
   };

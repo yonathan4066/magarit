@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
@@ -8,6 +9,7 @@ import { CONSENT_EVENT, CONSENT_KEY, OPEN_CONSENT_EVENT, readConsent, writeConse
 import { captureAttribution } from "@/lib/analytics/attribution";
 import { track } from "@/lib/analytics/track";
 import { isAnalyticsEvent } from "@/lib/analytics/events";
+import { CONSENT_SLOT_EVENT } from "./ConsentSlot";
 
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || "";
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "";
@@ -47,11 +49,33 @@ export function ConsentBanner() {
     () => false,
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const pathname = usePathname();
+  const bannerRef = useRef<HTMLElement>(null);
+  const settingsBtnRef = useRef<HTMLButtonElement>(null);
+  /** where focus goes when the settings dialog closes: the opener, or the banner's own "הגדרות" when it re-appears */
+  const returnTo = useRef<HTMLElement | null>(null);
+  const refocusBanner = useRef(false);
+
+  const openSettings = useCallback(() => {
+    const a = document.activeElement;
+    returnTo.current = a instanceof HTMLElement && a !== document.body ? a : null;
+    refocusBanner.current = !!bannerRef.current?.contains(a);
+    setSettingsOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const onSlot = (e: Event) => setSlot((e as CustomEvent<HTMLElement | null>).detail ?? null);
+    window.addEventListener(CONSENT_SLOT_EVENT, onSlot);
+    const existing = document.querySelector<HTMLElement>("[data-consent-slot]");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (existing) setSlot(existing);
+    return () => window.removeEventListener(CONSENT_SLOT_EVENT, onSlot);
+  }, []);
 
   useEffect(() => {
     captureAttribution();
-    const open = () => setSettingsOpen(true);
+    const open = () => openSettings();
     const bridge = (e: Event) => {
       const d = (e as CustomEvent<{ name?: string; props?: Record<string, string | number | boolean | undefined> }>).detail;
       if (d?.name && isAnalyticsEvent(d.name)) track(d.name, d.props);
@@ -62,34 +86,149 @@ export function ConsentBanner() {
       window.removeEventListener(OPEN_CONSENT_EVENT, open);
       window.removeEventListener("magarit:track", bridge);
     };
-  }, []);
+  }, [openSettings]);
 
   useEffect(() => {
     if (consent?.analytics) track("page_view");
   }, [pathname, consent?.analytics]);
 
-  const decide = useCallback((analytics: boolean, marketing: boolean) => {
-    const prev = readConsent();
-    writeConsent({ analytics, marketing });
-    setSettingsOpen(false);
-    if (analytics) track("consent_updated", { analytics, marketing, first: !prev });
+  const restoreFocus = useCallback(() => {
+    const t = returnTo.current;
+    returnTo.current = null;
+    if (t?.isConnected) t.focus();
   }, []);
 
+  const decide = useCallback(
+    (analytics: boolean, marketing: boolean) => {
+      const prev = readConsent();
+      writeConsent({ analytics, marketing });
+      setSettingsOpen(false);
+      refocusBanner.current = false;
+      restoreFocus();
+      if (analytics) track("consent_updated", { analytics, marketing, first: !prev });
+    },
+    [restoreFocus],
+  );
+
+  const closeSettings = useCallback(() => {
+    setSettingsOpen(false);
+    // opened from the banner → the banner comes back; its "הגדרות" button takes focus (effect below)
+    if (!refocusBanner.current) restoreFocus();
+  }, [restoreFocus]);
+
   const showBanner = hydrated && !consent && !settingsOpen;
-  // In the app surfaces the composer lives at the bottom of the viewport — dock the banner at the top there
-  // so it never covers the primary action (found in E2E: it intercepted the Studio "send" button).
-  const appSurface = !!pathname && (pathname.startsWith("/studio") || pathname.startsWith("/project/"));
+  const studio = !!pathname && pathname.startsWith("/studio");
+  const project = !!pathname && pathname.startsWith("/project/");
+  // Studio: a compact strip in the flow just above the composer (never over the first reply or the send button).
+  // Project page: a compact strip at the bottom. Elsewhere: the bottom card (short — must never be the LCP element).
+  const inSlot = studio && !!slot?.isConnected;
+  const docked = !inSlot && (studio || project);
+
+  useEffect(() => {
+    if (showBanner && refocusBanner.current) {
+      refocusBanner.current = false;
+      settingsBtnRef.current?.focus();
+      returnTo.current = null;
+    }
+  }, [showBanner]);
+
+  // A6: while a fixed banner is shown, keep focused/scrolled-to elements clear of it
+  useLayoutEffect(() => {
+    const el = bannerRef.current;
+    if (!showBanner || inSlot || !el) return;
+    const root = document.documentElement;
+    const fixedTop = studio;
+    const apply = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height) + 24;
+      if (fixedTop) root.style.scrollPaddingTop = `${h + 64}px`;
+      else root.style.scrollPaddingBottom = `${h}px`;
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.scrollPaddingTop = "";
+      root.style.scrollPaddingBottom = "";
+    };
+  }, [showBanner, inSlot, studio]);
+
+  const policy = (
+    <Link href="/privacy" className="font-semibold text-amber-deep underline underline-offset-4">
+      מדיניות הפרטיות
+    </Link>
+  );
+
+  const strip =
+    showBanner && (inSlot || docked) ? (
+      <section
+        ref={bannerRef}
+        role="region"
+        aria-label="הגדרות פרטיות ועוגיות"
+        dir="rtl"
+        data-variant={inSlot ? "slot" : "docked"}
+        className={
+          inSlot
+            ? "mb-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-iron/70 bg-graphite px-4 py-2.5 text-mist"
+            : `fixed inset-x-3 z-[60] mx-auto flex max-w-[760px] flex-wrap items-center gap-x-4 gap-y-2 rounded-[var(--radius-lg)] border border-line bg-chalk px-4 py-3 text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 ${
+                studio ? "top-[calc(64px+env(safe-area-inset-top))]" : "bottom-[calc(12px+var(--safe-b))]"
+              }`
+        }
+      >
+        <p className={`min-w-[12rem] flex-1 text-[0.8125rem] leading-snug ${inSlot ? "text-mist" : "text-iron"}`}>
+          <span className={`font-bold ${inSlot ? "text-chalk" : "text-ink"}`}>עוגיות:</span> מדידה אנונימית רק באישורכם — הסטודיו עובד גם בלי.{" "}
+          {inSlot ? (
+            <Link href="/privacy" className="text-chalk underline decoration-iron underline-offset-4 hover:decoration-chalk">
+              פרטיות
+            </Link>
+          ) : (
+            policy
+          )}
+        </p>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {[
+            { label: "אישור הכול", on: () => decide(true, true) },
+            { label: "דחייה", on: () => decide(false, false) },
+          ].map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              onClick={b.on}
+              className={
+                inSlot
+                  ? "min-h-10 rounded-full border border-iron bg-carbon px-4 text-[0.8125rem] font-semibold text-chalk transition-colors hover:border-aluminium/70"
+                  : "min-h-10 rounded-full border border-ink bg-ink px-4 text-[0.8125rem] font-bold text-chalk transition hover:bg-graphite"
+              }
+            >
+              {b.label}
+            </button>
+          ))}
+          <button
+            ref={settingsBtnRef}
+            type="button"
+            onClick={openSettings}
+            className={
+              inSlot
+                ? "min-h-10 rounded-full px-3 text-[0.8125rem] text-mist underline decoration-iron underline-offset-4 hover:text-chalk"
+                : "min-h-10 rounded-full px-3 text-[0.8125rem] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+            }
+          >
+            הגדרות
+          </button>
+        </div>
+      </section>
+    ) : null;
 
   return (
     <>
-      {showBanner && (
+      {strip && (inSlot ? createPortal(strip, slot!) : strip)}
+      {showBanner && !inSlot && !docked && (
         <section
+          ref={bannerRef}
           role="region"
           aria-label="הגדרות פרטיות ועוגיות"
           dir="rtl"
-          className={`fixed inset-x-3 z-[60] mx-auto max-w-[760px] rounded-[var(--radius-lg)] border border-line bg-chalk text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 ${
-            appSurface ? "top-[calc(64px+env(safe-area-inset-top))] p-4 md:p-5" : "bottom-[calc(12px+var(--safe-b))] p-5 md:p-6"
-          }`}
+          className="fixed inset-x-3 bottom-[calc(12px+var(--safe-b))] z-[60] mx-auto max-w-[760px] rounded-[var(--radius-lg)] border border-line bg-chalk p-5 text-ink shadow-[0_18px_60px_-20px_rgb(10_10_11/0.45)] md:inset-x-6 md:p-6"
         >
           {/* Kept deliberately short: this client-only banner must not become the page's LCP element (Lighthouse mobile). */}
           <h2 className="text-base font-extrabold tracking-tight">פרטיות ועוגיות</h2>
@@ -106,13 +245,13 @@ export function ConsentBanner() {
             <button type="button" onClick={() => decide(false, false)} className="min-h-11 rounded-full border border-ink bg-ink px-4 text-sm font-bold text-chalk transition hover:bg-graphite sm:px-5">
               דחייה
             </button>
-            <button type="button" onClick={() => setSettingsOpen(true)} className="min-h-11 rounded-full border border-ink/25 px-4 text-sm font-semibold text-ink transition hover:border-ink sm:px-5">
+            <button ref={settingsBtnRef} type="button" onClick={openSettings} className="min-h-11 rounded-full border border-ink/25 px-4 text-sm font-semibold text-ink transition hover:border-ink sm:px-5">
               הגדרות
             </button>
           </div>
         </section>
       )}
-      {settingsOpen && <ConsentDialog initial={consent} onSave={decide} onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <ConsentDialog initial={consent} onSave={decide} onClose={closeSettings} />}
       <ConsentGatedTags consent={consent} />
     </>
   );

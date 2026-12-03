@@ -166,6 +166,7 @@ export const projectSchema = specPatchSchema.extend({
       lastAsked: z.array(str(60)).max(10).optional(),
       shown: z.array(str(60)).max(60).optional(),
       deferred: z.array(str(60)).max(30).optional(),
+      answered: z.array(str(80)).max(30).optional(),
       segment: z.enum(["small-business", "chain", "procurement", "designer"]).optional(),
       turns: z.number().int().nonnegative().max(100_000).optional(),
     })

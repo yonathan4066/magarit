@@ -23,13 +23,16 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     "Content-Length": String(data.byteLength),
     "X-Content-Type-Options": "nosniff",
     "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(record.name)}`,
-    // immutable: content behind an id never changes. private: may contain customer data → no shared caches.
-    "Cache-Control": "private, max-age=31536000, immutable",
+    // private: may contain customer data → no shared caches. 1 h (not a year): a deleted project's files must not
+    // linger in browser caches for long.
+    "Cache-Control": "private, max-age=3600",
     "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
     "X-Robots-Tag": "noindex, nofollow",
   };
-  if (record.type === "svg") headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
-  else if (group !== "raster" && group !== "audio") headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
+  if (record.type === "svg") headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox";
+  else if (group !== "raster" && group !== "audio") headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; sandbox";
+  else headers["Content-Security-Policy"] = "frame-ancestors 'none'";
   return new Response(new Uint8Array(data), { status: 200, headers });
 }

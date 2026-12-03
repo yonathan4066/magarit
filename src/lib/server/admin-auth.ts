@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { rateLimit } from "./rate-limit";
 
 /**
  * Local back-office auth (/admin).
@@ -39,12 +40,35 @@ function sign(payload: string, key: string): string {
   return createHmac("sha256", key).update(payload).digest("base64url");
 }
 
+/**
+ * Global (keyless) ceiling on FAILED admin logins — holds even when an attacker rotates the per-client rate-limit key
+ * (spoofed proxy headers, dropped cookies). While it is reached, every login is refused, including a correct password,
+ * so a brute force cannot keep guessing; it clears when the window ends. RATE_LIMIT_SCALE applies.
+ */
+export const ADMIN_LOGIN_FAILURES = { limit: 30, windowMs: 15 * 60_000 };
+const FAIL_KEY = "admin-login-failures";
+
+export function adminLoginLocked(): boolean {
+  return !rateLimit(FAIL_KEY, { ...ADMIN_LOGIN_FAILURES, global: true, peek: true }).ok;
+}
+
+function recordLoginFailure() {
+  rateLimit(FAIL_KEY, { ...ADMIN_LOGIN_FAILURES, global: true });
+}
+
 export function checkPassword(candidate: string): boolean {
   const pw = adminPassword();
-  if (!pw || typeof candidate !== "string" || candidate.length > 200) return false;
+  if (!pw) return false;
+  if (adminLoginLocked()) return false;
+  if (typeof candidate !== "string" || candidate.length > 200) {
+    recordLoginFailure();
+    return false;
+  }
   const a = createHash("sha256").update(candidate).digest();
   const b = createHash("sha256").update(pw).digest();
-  return timingSafeEqual(a, b);
+  const ok = timingSafeEqual(a, b);
+  if (!ok) recordLoginFailure();
+  return ok;
 }
 
 export function createSessionValue(now = Date.now()): string | null {

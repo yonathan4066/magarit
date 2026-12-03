@@ -14,7 +14,8 @@ const schema = z.object({ url: z.string().trim().min(3).max(300) });
  * Fetches the customer's own website (SSRF-hardened) and returns ONLY extracted brand signals.
  */
 export async function POST(req: Request) {
-  const blocked = guard(req, "brand-scan", 10, 60_000);
+  // outbound fetches: 10/min per client, 100/min for the whole route
+  const blocked = await guard(req, "brand-scan", 10, 60_000, { globalLimit: 100 });
   if (blocked) return blocked;
   const [body, err] = await parseJson(req, schema, 2_000);
   if (err) return err;

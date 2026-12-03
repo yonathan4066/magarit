@@ -23,14 +23,15 @@ describe("Israeli phone validation", () => {
 });
 
 describe("lead schema", () => {
-  const base = { kind: "quote", name: "דנה כהן", phone: "050-1234567", email: "dana@example.com" };
+  // startedAt is required (S3): LeadForm always sends the time the form was rendered
+  const base = { kind: "quote", name: "דנה כהן", phone: "050-1234567", email: "dana@example.com", startedAt: 1 };
   it("accepts a valid quote", () => expect(leadInputSchema.safeParse(base).success).toBe(true));
   it("email is optional for quotes (phone is the contact); message is required for plain contact", () => {
     expect(leadInputSchema.safeParse({ ...base, email: "" }).success).toBe(true);
-    expect(leadInputSchema.safeParse({ kind: "quote", name: "דנה כהן", phone: "050-1234567" }).success).toBe(true);
-    const c = leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567" });
+    expect(leadInputSchema.safeParse({ kind: "quote", name: "דנה כהן", phone: "050-1234567", startedAt: 1 }).success).toBe(true);
+    const c = leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567", startedAt: 1 });
     expect(c.success).toBe(false);
-    expect(leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567", message: "שלט לחנות" }).success).toBe(true);
+    expect(leadInputSchema.safeParse({ kind: "contact", name: "דנה", phone: "0501234567", message: "שלט לחנות", startedAt: 1 }).success).toBe(true);
   });
   it("returns Hebrew field errors", () => {
     const r = leadInputSchema.safeParse({ ...base, name: "x", phone: "123", email: "bad" });

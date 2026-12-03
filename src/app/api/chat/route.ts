@@ -1,8 +1,8 @@
 import { runTurn } from "@/lib/agent/engine";
 import { chatRequestSchema } from "@/lib/agent/schema";
 import type { ChatRequest } from "@/lib/agent/types";
-import { clientKey, isSameOrigin, jsonError, jsonOk, parseJson } from "@/lib/server/http";
-import { rateLimit } from "@/lib/server/rate-limit";
+import { jsonError, jsonOk, parseJson } from "@/lib/server/http";
+import { guard } from "@/lib/server/request";
 import { log } from "@/lib/server/store";
 
 export const runtime = "nodejs";
@@ -26,14 +26,12 @@ interface AiUsageEntry {
 const usageLog = log<AiUsageEntry>("ai-usage");
 
 export async function POST(req: Request) {
-  if (!isSameOrigin(req)) return jsonError(403, "בקשה ממקור לא מורשה");
-
-  const rl = rateLimit(`chat:${clientKey(req)}`, { limit: 30, windowMs: 60_000 });
-  if (!rl.ok) {
-    return jsonError(429, "נשלחו הרבה הודעות בזמן קצר. נסו שוב בעוד רגע — או התקשרו אלינו ונשמח לעזור.", {
-      retryAfterSec: rl.retryAfterSec,
-    });
-  }
+  // same-origin + 30/min per client + 600/min for the whole route (cost ceiling that rotating keys cannot bypass)
+  const blocked = await guard(req, "chat", 30, 60_000, {
+    globalLimit: 600,
+    message: "נשלחו הרבה הודעות בזמן קצר. נסו שוב בעוד רגע — או התקשרו אלינו ונשמח לעזור.",
+  });
+  if (blocked) return blocked;
 
   const [body, err] = await parseJson(req, chatRequestSchema, 400_000);
   if (err) return err;

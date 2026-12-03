@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Check, PencilLine } from "lucide-react";
-import type { UIBlock } from "@/lib/agent/types";
+import type { ChoiceOption, ProjectSpec, UIBlock } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { ChoicesBlock, MaterialBlock, RecommendationBlock, VariantsBlock } from "./ChoiceBlocks";
 import { ColorBlock, DimensionsBlock, QuantityBlock, TextContentBlock } from "./InputBlocks";
@@ -24,9 +24,65 @@ const ANSWERABLE = new Set<UIBlock["type"]>([
   "variants",
 ]);
 
+/* ───────── "already decided" — a skipped block whose slot the project already holds (e.g. said in free text) ───────── */
+
+function same(a: unknown, b: unknown): boolean {
+  if (a && typeof a === "object" && b && typeof b === "object")
+    return Object.entries(a as Record<string, unknown>).every(([k, v]) => same(v, (b as Record<string, unknown>)[k]));
+  return a === b;
+}
+function matches(o: Pick<ChoiceOption, "patch">, p: ProjectSpec) {
+  const patch = o.patch ?? {};
+  const keys = Object.keys(patch) as (keyof ProjectSpec)[];
+  return keys.length > 0 && keys.every((k) => p[k] !== undefined && same(patch[k], p[k]));
+}
+
+export function answerFromProject(block: UIBlock, p: ProjectSpec): string | undefined {
+  switch (block.type) {
+    case "choices":
+    case "material-picker": {
+      const hit = block.options.filter((o) => matches(o, p));
+      return hit.length ? hit.map((o) => o.label).join(" · ") : undefined;
+    }
+    case "recommendation":
+      return matches(block.accept, p) ? block.accept.label : undefined;
+    case "dimensions":
+      return p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} ס״מ` : undefined;
+    case "quantity":
+      return p.quantity ? String(p.quantity) : undefined;
+    case "text-content":
+      return p.text?.trim() || undefined;
+    case "color-picker": {
+      const fg = p.colors?.foreground;
+      if (!fg) return undefined;
+      const named = block.palette.find((c) => c.value.toLowerCase() === fg.toLowerCase());
+      return named ? named.name : "נבחרו צבעים";
+    }
+    case "upload-request": {
+      const files = p.attachments.filter((a) => !a.kind || block.kinds.includes(a.kind));
+      return files.length ? (files.length === 1 ? files[0].name : `${files.length} קבצים צורפו`) : undefined;
+    }
+    case "variants":
+      return p.variant !== undefined ? `חלופה ${p.variant + 1}` : undefined;
+    default:
+      return undefined;
+  }
+}
+
 export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx }) {
   const [reopen, setReopen] = useState(false);
   const answerable = ANSWERABLE.has(block.type);
+  const sectionRef = useRef<HTMLElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  /** the user acted from inside this block → once it collapses, keep keyboard focus on its summary (no drop to <body>) */
+  const keepFocus = useRef(false);
+  const collapsed = answerable && !reopen && (!!ctx.answered || !ctx.latest);
+  useEffect(() => {
+    if (collapsed && keepFocus.current) {
+      keepFocus.current = false;
+      summaryRef.current?.focus({ preventScroll: true });
+    }
+  }, [collapsed]);
 
   if (block.type === "notice")
     return (
@@ -36,40 +92,53 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
     );
 
   // read-only: answered (or superseded) — show the decision, allow changing it
-  if (answerable && !reopen && (ctx.answered || !ctx.latest)) {
+  if (collapsed) {
+    const known = ctx.answered ? undefined : answerFromProject(block, ctx.project);
+    const shown = ctx.answered ?? known;
+    const title = "title" in block ? block.title : "";
     return (
-      <motion.div layout="position" data-block-type={block.type} data-block-id={block.id} data-answered={ctx.answered ? "true" : "false"} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-iron/50 px-3.5 py-2">
-        <span className="text-[0.8125rem] text-steel">{"title" in block ? block.title : ""}</span>
-        {ctx.answered ? (
-          <span className="inline-flex items-center gap-1.5 text-sm text-chalk">
-            <Check className="size-3.5 text-amber" aria-hidden />
-            {ctx.answered}
+      <motion.div
+        ref={summaryRef}
+        tabIndex={-1}
+        layout="position"
+        role="group"
+        aria-label={title || undefined}
+        data-block-type={block.type}
+        data-block-id={block.id}
+        data-answered={ctx.answered ? "true" : "false"}
+        className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-iron/50 px-3.5 py-2 outline-none focus-visible:ring-1 focus-visible:ring-amber/60"
+      >
+        <span className="text-[0.8125rem] text-steel">{title}</span>
+        {shown ? (
+          <span className={cn("inline-flex items-center gap-1.5 text-sm", ctx.answered ? "text-chalk" : "text-mist")}>
+            <Check className={cn("size-3.5", ctx.answered ? "text-amber" : "text-steel")} aria-hidden />
+            {shown}
           </span>
         ) : (
-          <span className="text-sm text-iron">לא נענה</span>
+          <span className="text-sm text-steel">לא נענה</span>
         )}
         <button
           type="button"
-          disabled={ctx.busy}
-          onClick={() => setReopen(true)}
-          className="ms-auto inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-steel transition-colors hover:text-chalk disabled:opacity-40"
+          aria-disabled={ctx.busy || undefined}
+          onClick={() => !ctx.busy && setReopen(true)}
+          className="ms-auto inline-flex min-h-8 items-center gap-1 rounded-full px-2 py-1 text-xs text-steel transition-colors hover:text-chalk aria-disabled:opacity-40"
         >
           <PencilLine className="size-3.5" aria-hidden />
-          {ctx.answered ? "שינוי" : "לענות"}
+          {shown ? "שינוי" : "לענות"}
         </button>
       </motion.div>
     );
   }
 
-  const live: BlockCtx = reopen
-    ? {
-        ...ctx,
-        act: (a, extra) => {
-          setReopen(false);
-          ctx.act(a, extra);
-        },
-      }
-    : ctx;
+  const live: BlockCtx = {
+    ...ctx,
+    act: (a, extra) => {
+      const el = sectionRef.current;
+      keepFocus.current = !!el && (el.contains(document.activeElement) || document.activeElement === document.body);
+      if (reopen) setReopen(false);
+      ctx.act(a, extra);
+    },
+  };
 
   const body = (() => {
     switch (block.type) {
@@ -111,6 +180,7 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
 
   return (
     <motion.section
+      ref={sectionRef}
       layout="position"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

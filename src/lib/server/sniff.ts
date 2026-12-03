@@ -100,7 +100,20 @@ export function svgIsSafe(text: string): boolean {
   if (/(?:href|src)\s*=\s*["']?\s*(?:javascript|data:text\/html|vbscript):/.test(t)) return false;
   if (/javascript:/.test(t)) return false;
   if (/<iframe|<embed|<object/.test(t)) return false;
+  // Attribute values are entity-decoded by the XML parser, and URL parsers drop tabs/newlines inside a scheme:
+  // `href="&#106;avascript&#58;…"` or `href="java&#x9;script:…"` must be caught too.
+  const flat = decodeXmlEntities(t).replace(/[\u0000-\u0020\u007f]+/g, "");
+  if (/javascript:|vbscript:|data:text\/html/.test(flat)) return false;
   return true;
+}
+
+/** Decode numeric (&#106; &#x6a;) and the few named entities that matter for URL schemes. */
+function decodeXmlEntities(s: string): string {
+  const cp = (n: number) => (Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
+  return s
+    .replace(/&#x0*([0-9a-f]{1,6});?/g, (_, h: string) => cp(parseInt(h, 16)))
+    .replace(/&#0*([0-9]{1,7});?/g, (_, d: string) => cp(parseInt(d, 10)))
+    .replace(/&(colon|tab|newline|lpar|rpar|sol|period);/g, (_, n: string) => ({ colon: ":", tab: "\t", newline: "\n", lpar: "(", rpar: ")", sol: "/", period: "." })[n] ?? "");
 }
 
 /**

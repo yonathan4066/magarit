@@ -131,6 +131,25 @@ export function tokenMatches(stored: StoredProject, token: string | null | undef
   return Boolean(token) && safeEqual(String(token), stored.shareToken);
 }
 
+/** The project, only if `token` is its share token (owner capability) — otherwise null. */
+export async function verifyShareToken(id: string, token: string | null | undefined): Promise<StoredProject | null> {
+  if (!token) return null;
+  const s = await getProject(id);
+  return s && tokenMatches(s, token) ? s : null;
+}
+
+/**
+ * Lead-link capability (S5). A lead may only be linked to a project by its owner. The Studio's quote form saves the
+ * project (POST /api/projects, which proves the token) right before POST /api/leads, so the projects route hands the
+ * browser the share token in an httpOnly, SameSite=Strict cookie scoped to /api/leads; the leads route then verifies
+ * it with verifyShareToken. An explicit `x-share-token` header on /api/leads works too.
+ */
+export const LEAD_LINK_COOKIE_PATH = "/api/leads";
+export const LEAD_LINK_MAX_AGE_SEC = 2 * 3600;
+export function leadLinkCookieName(projectId: string): string {
+  return `magarit_pl_${projectId}`;
+}
+
 /** What a share-link viewer may see: no token, no transcript, approvals without ip hashes. */
 export function publicView(s: StoredProject, withTranscript = false) {
   return {

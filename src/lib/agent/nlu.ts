@@ -398,8 +398,12 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   if (/(אני\s*מעצב|אני\s*מעצבת|סטודיו\s*לעיצוב|משרד\s*פרסום|אדריכל|אדריכלית|עבור\s*לקוח\s*שלי|ללקוח\s*שלי)/.test(t)) ex.segmentHints.designer = true;
   if (/(דחוף|בדחיפות|בהקדם|הכי\s*מהר|עד\s*מחר|השבוע|asap)/i.test(t)) ex.urgency = "urgent";
 
-  /* city */
-  for (const c of CITIES) if (has(t, c)) { ex.city = c === "פתח תקוה" ? "פתח תקווה" : c; break; }
+  /* city — a bare short answer counts only right after the city was asked and when nothing else was understood */
+  const otherFacts =
+    ex.dims.length || ex.widthCm || ex.quantity || ex.text || ex.material || ex.style || ex.lighting || ex.colorTemperatureK ||
+    ex.installNeeded !== undefined || ex.installHeightM !== undefined || ex.electricityPoint !== undefined || ex.surface ||
+    ex.hasPrintReadyFile !== undefined || ex.businessType || Object.values(ex.intents).some(Boolean);
+  ex.city = parseCity(text, otherFacts ? new Set() : asked);
 
   /* finishing */
   if (/(בלי\s*טבעות|ללא\s*טבעות|לא\s*צריך\s*טבעות)/.test(t)) ex.grommets = false;
@@ -422,6 +426,30 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
     if (d.widthCm < 5 || d.heightCm < 5 || d.widthCm > 5000 || d.heightCm > 5000) ex.suspiciousDims = d;
   }
   return ex;
+}
+
+/** Prefixes that start real place names with "ב" — never stripped as the preposition ("בני ברק", "בית שאן", "באר שבע"). */
+const B_PLACE = /^(?:בני|בית|באר|בת|בנימינה|בוסתן|ביר|בסמ"ה|בועיינה|בקעת)(?![\u0590-\u05FF])/;
+
+/**
+ * Installation city from free text: a known city anywhere ("בתל אביב", "בחיפה"), "בעיר/ביישוב X", or — only right after
+ * the city was asked — a short bare answer ("קריית טבעון"). No gazetteer beyond the short CITIES list.
+ */
+export function parseCity(rawText: string, asked: Set<string> = new Set()): string | undefined {
+  const text = normalize(rawText);
+  for (const c of CITIES) if (has(text, c)) return c === "פתח תקוה" ? "פתח תקווה" : c;
+  const m = /(?:^|\s)(?:בעיר|ביישוב|בישוב|במושב|בקיבוץ)\s+([\u0590-\u05FF][\u0590-\u05FF"'-]*(?:\s+[\u0590-\u05FF][\u0590-\u05FF"'-]*)?)/.exec(text);
+  if (m) return m[1].trim();
+  if (asked.has("installCity")) {
+    const bare = text.replace(/[.!?,]+$/, "").trim();
+    const words = bare.split(/\s+/);
+    const noise = /(?:^|\s)(?:לא|כן|אין|יש|דלג|יודע|יודעת|בטוח|בטוחה|אחר|בהמשך|לשנות|לשלוח|בקשה|הצעת|מחיר|פרט|נציג|תודה|זהו|סיכום|עוד|רגע)(?=\s|$)/;
+    if (bare && words.length <= 3 && /^[\u0590-\u05FF"'\s-]+$/.test(bare) && !noise.test(bare)) {
+      // "בקריית טבעון" → "קריית טבעון", but keep "בית שאן" / "בני ברק"
+      return /^ב[\u0590-\u05FF]{3,}/.test(bare) && !B_PLACE.test(bare) ? bare.slice(1) : bare.startsWith("בב") ? bare.slice(1) : bare;
+    }
+  }
+  return undefined;
 }
 
 function parseQuantity(t: string, asked: Set<string>): number | undefined {

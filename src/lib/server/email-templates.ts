@@ -66,6 +66,31 @@ function button(href: string, label: string): string {
   return `<a href="${esc(href)}" style="display:inline-block;background:${C.ink};color:#fbfaf8;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:15px;">${esc(label)}</a>`;
 }
 
+/**
+ * Email subjects are header values: never let a line break (header injection if the transport is ever SMTP/sendmail)
+ * or a bidi control (reversed text in the inbox list) through, whatever the upstream validation did.
+ */
+export function safeSubject(s: string): string {
+  return (
+    String(s ?? "")
+      .replace(/[\u0000-\u001f\u007f\u0085\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+      .slice(0, 200)
+  );
+}
+
+/**
+ * The ONLY project facts allowed in the customer copy (S3): structured values, never customer-authored text.
+ * productName comes from the catalog (by productId), not from the project's free-text productName.
+ */
+export interface CustomerFacts {
+  productName?: string;
+  widthCm?: number;
+  heightCm?: number;
+  quantity?: number;
+}
+
 export interface LeadEmailData {
   leadId: string;
   kind: "contact" | "quote";
@@ -81,6 +106,9 @@ export interface LeadEmailData {
   needsHuman: boolean;
   reasons: string[];
   specLines: SummaryLine[];
+  /** structured, catalog-backed facts for the customer copy (only when the lead is linked to a verified project) */
+  customerFacts?: CustomerFacts;
+  /** set only when the lead was linked with a valid share token */
   projectId?: string;
   consentMarketing: boolean;
   utm?: Record<string, string>;
@@ -90,7 +118,7 @@ export interface LeadEmailData {
 /** Notification to the Magarit team. */
 export function leadNotificationEmail(d: LeadEmailData): { subject: string; html: string; text: string } {
   const kindLabel = d.kind === "quote" ? "בקשת הצעת מחיר" : "פנייה חדשה";
-  const subject = `${kindLabel}: ${d.name}${d.company ? ` (${d.company})` : ""} · ליד ${d.tierLabel}${d.needsHuman ? " · לחזור טלפונית" : ""}`;
+  const subject = safeSubject(`${kindLabel}: ${d.name}${d.company ? ` (${d.company})` : ""} · ליד ${d.tierLabel}${d.needsHuman ? " · לחזור טלפונית" : ""}`);
   const tierColor = d.tier === "hot" ? C.danger : d.tier === "warm" ? C.amberDeep : C.steel;
   const contact = specTable([
     { label: "שם", value: d.name },
@@ -133,18 +161,43 @@ ${d.utm && Object.keys(d.utm).length ? `<p style="font-size:13px;color:${C.steel
   };
 }
 
-/** Confirmation + project summary to the customer (transactional; no marketing content). */
+const num = (n: unknown, max: number, digits = 1): string | null => {
+  if (typeof n !== "number" || !Number.isFinite(n) || n <= 0 || n > max) return null;
+  return String(Math.round(n * 10 ** digits) / 10 ** digits);
+};
+
+/** Safe fact lines for the customer copy: catalog product name and numbers only. */
+export function customerFactLines(f: CustomerFacts | undefined): SummaryLine[] {
+  if (!f) return [];
+  const lines: SummaryLine[] = [];
+  if (f.productName) lines.push({ label: "מוצר", value: f.productName });
+  const w = num(f.widthCm, 100_000);
+  const h = num(f.heightCm, 100_000);
+  if (w && h) lines.push({ label: "מידות", value: `${w} × ${h} ס״מ` });
+  const q = num(f.quantity, 100_000, 0);
+  if (q) lines.push({ label: "כמות", value: q });
+  return lines;
+}
+
+/**
+ * Confirmation to the customer (transactional; no marketing content).
+ * S3: this goes to an address the SUBMITTER typed, so it must not be usable as a relay for attacker-written text —
+ * fixed greeting and body, no name / message / notes / sign text / business type, only catalog + numeric facts and
+ * the project link (present only for a project whose share token the submitter proved).
+ */
 export function customerSummaryEmail(d: LeadEmailData): { subject: string; html: string; text: string } {
-  const subject = d.kind === "quote" ? "קיבלנו את בקשת הצעת המחיר שלכם — מאגרית מימד" : "קיבלנו את הפנייה שלכם — מאגרית מימד";
-  const projectUrl = d.projectId ? `${SITE_URL}/project/${d.projectId}` : null;
+  const subject = safeSubject(d.kind === "quote" ? "קיבלנו את בקשת הצעת המחיר שלכם — מאגרית מימד" : "קיבלנו את הפנייה שלכם — מאגרית מימד");
+  const projectUrl = d.projectId ? `${SITE_URL}/project/${encodeURIComponent(d.projectId)}` : null;
+  const facts = customerFactLines(d.customerFacts);
+  const received = d.kind === "quote" ? "בקשת הצעת המחיר שלכם הגיעה לצוות מאגרית." : "הפנייה שלכם הגיעה לצוות מאגרית.";
   const body = `
-<p style="margin:0 0 14px;">שלום ${esc(d.name)},</p>
-<p style="margin:0 0 14px;">תודה שפניתם אלינו. ${d.kind === "quote" ? "בקשת הצעת המחיר והמפרט שבניתם הגיעו לצוות מאגרית." : "הפנייה שלכם הגיעה לצוות מאגרית."} נחזור אליכם בהקדם לטלפון <span dir="ltr">${esc(d.phoneDisplay)}</span>.</p>
-${d.specLines.length ? `<h2 style="font-size:17px;margin:20px 0 4px;">סיכום הפרויקט שלכם</h2>${specTable(d.specLines.filter((l) => l.label !== "דורש מומחה"))}` : ""}
+<p style="margin:0 0 14px;">שלום,</p>
+<p style="margin:0 0 14px;">תודה שפניתם אלינו. ${received} נחזור אליכם בהקדם בטלפון שהשארתם.</p>
+${facts.length ? `<h2 style="font-size:17px;margin:20px 0 4px;">פרטי הבקשה</h2>${specTable(facts)}` : ""}
 ${projectUrl ? `<p style="margin:0 0 20px;">${button(projectUrl, "צפייה בפרויקט ובהדמיה")}</p>` : ""}
 <h2 style="font-size:17px;margin:20px 0 4px;">מה קורה עכשיו</h2>
 <ol style="margin:0 0 16px;padding-inline-start:20px;">
-<li>איש צוות בודק את המפרט, המידות והקבצים.</li>
+<li>איש צוות בודק את הבקשה${d.kind === "quote" ? ", המידות והקבצים" : ""}.</li>
 <li>אם חסר מידע — נתקשר לברר${d.kind === "quote" ? "; לפעמים נציע מדידה במקום" : ""}.</li>
 <li>${d.kind === "quote" ? "תקבלו הצעת מחיר מסודרת. לפני ייצור תישלח סקיצה לאישורכם." : "נחזור אליכם עם תשובה או הצעה להמשך."}</li>
 </ol>
@@ -152,16 +205,22 @@ ${projectUrl ? `<p style="margin:0 0 20px;">${button(projectUrl, "צפייה ב�
 `;
   const text = [
     subject,
-    `שלום ${d.name}, תודה שפניתם אלינו. נחזור אליכם בהקדם לטלפון ${d.phoneDisplay}.`,
-    ...d.specLines.filter((l) => l.label !== "דורש מומחה").map((l) => `${l.label}: ${l.value}`),
+    `שלום, תודה שפניתם אלינו. ${received} נחזור אליכם בהקדם בטלפון שהשארתם.`,
+    ...facts.map((l) => `${l.label}: ${l.value}`),
     projectUrl ? `הפרויקט: ${projectUrl}` : "",
     "ההדמיה היא המחשה רעיונית בלבד. מחיר וזמני ייצור נקבעים בהצעת המחיר הרשמית.",
+    "לא פניתם אלינו? אפשר להתעלם מהודעה זו.",
   ]
     .filter(Boolean)
     .join("\n");
   return {
     subject,
     text,
-    html: layout({ preheader: "הפנייה התקבלה — נחזור אליכם בהקדם", title: d.kind === "quote" ? "בקשת הצעת המחיר התקבלה" : "הפנייה התקבלה", body, footerNote: "קיבלתם מייל זה כי השארתם פרטים באתר מאגרית מימד. זהו מייל שירות חד-פעמי." }),
+    html: layout({
+      preheader: "הפנייה התקבלה — נחזור אליכם בהקדם",
+      title: d.kind === "quote" ? "בקשת הצעת המחיר התקבלה" : "הפנייה התקבלה",
+      body,
+      footerNote: "קיבלתם מייל זה כי מישהו השאיר את כתובתכם באתר מאגרית מימד. זהו מייל שירות חד-פעמי; לא פניתם אלינו? אפשר להתעלם מהודעה זו.",
+    }),
   };
 }

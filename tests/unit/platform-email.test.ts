@@ -44,8 +44,11 @@ describe("email (MOCK)", () => {
     expect(team.html).not.toContain("<img src=x");
     expect(team.html).toContain("&lt;script&gt;");
     expect(team.subject).toMatch(/לחזור טלפונית/);
-    const cust = customerSummaryEmail(d);
+    // S3: the customer copy carries only catalog / numeric facts (customerFacts), never free-text spec lines or the name
+    const cust = customerSummaryEmail({ ...d, customerFacts: { widthCm: 300, heightCm: 80 } });
     expect(cust.html).toContain("300 × 80 ס״מ");
     expect(cust.html).not.toMatch(/ציון|score/i);
+    expect(cust.html).not.toContain("&lt;img");
+    expect(cust.html).not.toContain("&lt;script&gt;");
   });
 });

@@ -1,13 +1,15 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { DATA_DIR } from "@/lib/server/store";
-import { integrationsStatus } from "@/lib/integrations/status";
 import { jsonOk } from "@/lib/server/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** GET /api/health — liveness + storage writability + integration modes. No secrets, no data counts. */
+/**
+ * GET /api/health — liveness + storage writability only. Integration modes (which integrations are live / mock) are
+ * NOT disclosed publicly; the team sees them at /admin/integrations.
+ */
 export async function GET() {
   let storage: "ok" | "error" = "ok";
   try {
@@ -18,9 +20,5 @@ export async function GET() {
   } catch {
     storage = "error";
   }
-  const integrations = Object.fromEntries(integrationsStatus().map((i) => [i.id, i.mode]));
-  return jsonOk(
-    { ok: storage === "ok", status: storage === "ok" ? "healthy" : "degraded", time: new Date().toISOString(), storage: { mode: "local-json", status: storage }, integrations },
-    { status: storage === "ok" ? 200 : 503 },
-  );
+  return jsonOk({ ok: storage === "ok", status: storage === "ok" ? "healthy" : "degraded" }, { status: storage === "ok" ? 200 : 503 });
 }

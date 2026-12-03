@@ -77,6 +77,7 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
   const uploading = items.some((i) => i.status === "uploading");
 
   const submit = () => {
+    if (ctx.busy) return;
     const atts = done.map((i) => i.attachment!);
     if (!atts.length) return;
     ctx.act(
@@ -92,13 +93,12 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
   return (
     <div className="grid gap-3">
       {block.kinds.length > 1 && (
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="סוג הקובץ">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="סוג הקובץ">
           {block.kinds.map((k) => (
             <button
               key={k}
               type="button"
-              role="radio"
-              aria-checked={kind === k}
+              aria-pressed={kind === k}
               onClick={() => setKind(k)}
               className={cn(
                 "rounded-full border px-3 py-1 text-[0.8125rem] transition-colors duration-300",
@@ -111,7 +111,7 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
         </div>
       )}
 
-      <input ref={fileRef} data-testid="upload-input" id={`${id}-f`} type="file" multiple accept={isPhotoKind ? "image/*" : ACCEPT_FILES} className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+      <input ref={fileRef} data-testid="upload-input" id={`${id}-f`} type="file" multiple accept={isPhotoKind ? "image/*" : ACCEPT_FILES} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
 
       <div
@@ -215,7 +215,7 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {block.optional && (
-          <GhostButton disabled={ctx.busy || uploading} onClick={() => ctx.act({ blockId: block.id, type: "skip", label: "אין לי כרגע — נמשיך בלי" })}>
+          <GhostButton disabled={ctx.busy || uploading} onClick={() => !ctx.busy && ctx.act({ blockId: block.id, type: "skip", label: "אין לי כרגע — נמשיך בלי" })}>
             אין לי כרגע
           </GhostButton>
         )}
