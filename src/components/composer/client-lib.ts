@@ -1,6 +1,7 @@
 "use client";
 
 import type { Attachment, AttachmentKind } from "@/lib/agent/types";
+import { track as baseTrack, type AnalyticsEventName, type AnalyticsProps } from "@/lib/analytics/track";
 
 /* ─────────────── Handoff: hero composer → /studio ─────────────── */
 
@@ -79,24 +80,15 @@ export function uploadFile(file: File, kind: AttachmentKind, onProgress?: (pct: 
   });
 }
 
-/* ─────────────── Analytics (consent-aware track() lives in @/lib/analytics/track — Agent F) ─────────────── */
+/* ─────────────── Analytics — Agent F's consent-aware, PII-stripping tracker ─────────────── */
 
-type TrackProps = Record<string, string | number | boolean | undefined>;
+export type TrackEvent = AnalyticsEventName;
 
-/**
- * Fire-and-forget analytics. Never pass message content.
- * Delegates to Agent F's consent-aware track() once it is available (see ANALYTICS_BRIDGE below).
- */
-export function track(name: string, props?: TrackProps) {
-  if (typeof window === "undefined") return;
+/** Fire-and-forget analytics. Never pass message content (the tracker also strips PII-like keys). */
+export function track(name: AnalyticsEventName, props?: AnalyticsProps) {
   try {
-    ANALYTICS_BRIDGE(name, props);
+    baseTrack(name, props);
   } catch {
     /* analytics must never break the UI */
   }
-}
-
-// TEMP until src/lib/analytics/track.ts exists: emit a DOM event the consent layer can pick up.
-function ANALYTICS_BRIDGE(name: string, props?: TrackProps) {
-  window.dispatchEvent(new CustomEvent("magarit:track", { detail: { name, props } }));
 }

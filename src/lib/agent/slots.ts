@@ -24,7 +24,8 @@ export type SlotKey =
   | "designAssets"
   | "colors"
   | "environment"
-  | "branches";
+  | "branches"
+  | "brandBook";
 
 export interface SlotDef {
   key: SlotKey;
@@ -79,6 +80,7 @@ export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
   colors: { key: "colors", label: "צבעים", filled: (p) => !!p.colors },
   environment: { key: "environment", label: "פנים או חוץ", filled: (p) => !!p.environment },
   branches: { key: "branches", label: "מספר סניפים", filled: (p) => p.branches !== undefined },
+  brandBook: { key: "brandBook", label: "ספר מותג / לוגו", filled: (p) => hasAtt(p, "brand-book", "logo") || p.design?.hasBrandBook !== undefined },
 };
 
 function slot(key: SlotKey, required = true): SlotDef {
@@ -117,7 +119,8 @@ export function slotsFor(p: ProjectSpec, product: Product | undefined, segment?:
   if (/גוון אור|צבעי התאורה/.test(q) || product.lighting === "lit") list.push(slot("lighting", false));
   if (/קובץ|עיצוב/.test(q) && !/סניפים/.test(q)) list.push(slot("designFile"));
   if (p.design?.hasPrintReadyFile) list.push(slot("designUpload", false));
-  if (/ספר מותג/.test(q) || p.design?.needsDesign) list.push(slot("designAssets", false));
+  if (/ספר מותג/.test(q)) list.push(slot("brandBook", false));
+  else if (p.design?.needsDesign) list.push(slot("designAssets", false));
   if (product.orderRoute !== "online" || /התקנה|תלייה/.test(q)) list.push(slot("install"));
   return list;
 }
@@ -470,6 +473,12 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
           },
         ],
       };
+    case "brandBook":
+      return {
+        text: "יש ספר מותג או קובצי לוגו של הרשת? העלו כאן — הם הבסיס להתאמה אחידה בכל הסניפים.",
+        blocks: [{ type: "upload-request", id: "brandBook", title: "ספר מותג / לוגו", kinds: ["brand-book", "logo"], optional: true }],
+        suggestions: ["נשלח בהמשך"],
+      };
     case "branches":
       return {
         text: "בכמה סניפים מדובר, ובאילו אזורים בארץ?",
@@ -526,4 +535,5 @@ export const BLOCK_TO_SLOT: Record<string, SlotKey> = {
   colors: "colors",
   environment: "environment",
   branches: "branches",
+  brandBook: "brandBook",
 };

@@ -251,7 +251,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
                 maxLength={2000}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={onKey}
-                placeholder={busy ? "היועץ עונה…" : "כתבו, הדביקו קישור לאתר, או צרפו תמונה…"}
+                placeholder={busy ? "היועץ עונה…" : isMobile ? "כתבו או צרפו תמונה…" : "כתבו, הדביקו קישור לאתר, או צרפו תמונה…"}
                 enterKeyHint="send"
                 className="block max-h-[200px] min-h-[3.25rem] w-full resize-none bg-transparent px-5 pt-3.5 pb-1 text-base leading-relaxed text-chalk caret-amber outline-none placeholder:text-steel"
                 style={{ textAlign: "start" }}

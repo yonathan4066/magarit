@@ -4,30 +4,11 @@
  */
 import { z } from "zod";
 import type { ProjectSpec } from "@/lib/agent/types";
+import { displayIsraeliPhone, normalizeIsraeliPhone } from "@/components/forms/phone";
 
 /* ─────────────── Phone / email ─────────────── */
 
-/** Normalize an Israeli phone number to E.164 (+972…). Returns null when invalid. */
-export function normalizeIsraeliPhone(input: string): string | null {
-  if (typeof input !== "string") return null;
-  let s = input.replace(/[\s\-().‎‏‪-‮]/g, "");
-  if (!/^\+?\d+$/.test(s)) return null;
-  if (s.startsWith("+972")) s = "0" + s.slice(4);
-  else if (s.startsWith("972")) s = "0" + s.slice(3);
-  if (s.startsWith("00")) return null;
-  if (/^1[78]00\d{6}$/.test(s)) return "+972" + s; // 1-700 / 1-800
-  // mobile 05X-XXXXXXX, VoIP 07[2-9]-XXXXXXX, landline 0[2348 9]-XXXXXXX
-  if (/^0(?:5\d{8}|7[2-9]\d{7}|[2-489]\d{7})$/.test(s)) return "+972" + s.slice(1);
-  return null;
-}
-
-/** Human display: +972505365460 → 050-5365460 */
-export function displayIsraeliPhone(e164: string): string {
-  if (!e164.startsWith("+972")) return e164;
-  const n = "0" + e164.slice(4);
-  if (/^1[78]00/.test(e164.slice(4))) return `${e164.slice(4, 5)}-${e164.slice(5, 8)}-${e164.slice(8)}`;
-  return n.length === 10 ? `${n.slice(0, 3)}-${n.slice(3)}` : `${n.slice(0, 2)}-${n.slice(2)}`;
-}
+export { normalizeIsraeliPhone, displayIsraeliPhone };
 
 const noControl = (s: string) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(s);
 

@@ -76,7 +76,6 @@ export function HeroComposer({ className, autoFocus = false, tone = "night" }: P
         }
       }
       writeHandoff({ text: t, attachments: attachments.length ? attachments : undefined, voice: opts?.voice });
-      track("chat_started", { source: opts?.source ?? "hero", files: attachments.length });
       router.push("/studio");
     },
     [files, router, dictation],

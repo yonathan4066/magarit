@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { nanoid } from "nanoid";
 import {
   emptyProject,
@@ -29,7 +29,6 @@ export interface BrandScan {
 export interface SavedInfo {
   id: string;
   url: string;
-  shareToken?: string;
   savedAt: string;
   /** project.updatedAt at the time of saving — to know when a re-save is due */
   projectUpdatedAt: string;
@@ -237,9 +236,8 @@ export function useStudioSession() {
         suggestions: [],
       }));
       if (input.action?.patch) setOptimistic(input.action.patch);
-      if (s.messages.filter((m) => m.role === "user").length === 0) track("chat_started", { source: "studio" });
       track("message_sent", { kind: input.action ? `action:${input.action.type}` : "text", files: input.attachments?.length ?? 0 });
-      if (input.action) track("block_answered", { block: input.action.blockId, type: input.action.type });
+      if (input.action) track("block_answered", { block_id: input.action.blockId, type: input.action.type });
       void run(req);
       return userMsg?.id;
     },
@@ -258,30 +256,5 @@ export function useStudioSession() {
     [commit],
   );
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
   return { session, pending, error, optimistic, init, send, retry, dismissError, commit, patchLocal };
-}
-
-/* ───────── owner tokens for saved projects (needed to update / approve / delete) ───────── */
-
-const TOKENS_KEY = "magarit:tokens";
-
-export function getShareToken(projectId: string): string | undefined {
-  try {
-    return (JSON.parse(localStorage.getItem(TOKENS_KEY) || "{}") as Record<string, string>)[projectId];
-  } catch {
-    return undefined;
-  }
-}
-
-export function setShareToken(projectId: string, token: string | undefined) {
-  try {
-    const all = JSON.parse(localStorage.getItem(TOKENS_KEY) || "{}") as Record<string, string>;
-    if (token) all[projectId] = token;
-    else delete all[projectId];
-    localStorage.setItem(TOKENS_KEY, JSON.stringify(all));
-  } catch {
-    /* ignore */
-  }
 }
