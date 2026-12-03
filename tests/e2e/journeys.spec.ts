@@ -15,6 +15,11 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const isMobile = () => test.info().project.name === "mobile";
 
 async function shot(page: Page, name: string) {
+  // let enter/layout animations settle so the evidence shows the resting layout, not a mid-transition frame
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"), undefined, { timeout: 2_000 })
+    .catch(() => undefined);
+  await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(SHOTS, `${test.info().project.name}-${name}.png`), fullPage: false });
 }
 
@@ -70,8 +75,11 @@ async function say(page: Page, text: string) {
 async function saveSummary(page: Page) {
   const summary = page.locator('section[data-block-type="summary"]').last();
   await expect(summary).toBeVisible();
-  await summary.getByRole("button", { name: /שמירה ופתיחת סיכום/ }).click();
   const link = summary.getByRole("link", { name: /לסיכום המלא/ });
+  const save = summary.getByRole("button", { name: /שמירה ופתיחת סיכום/ });
+  // the project may already be saved (the quote form persists it) — then the button has become the link
+  await expect(link.or(save)).toBeVisible({ timeout: 15_000 });
+  if (!(await link.isVisible())) await save.click();
   await expect(link).toBeVisible({ timeout: 15_000 });
   return (await link.getAttribute("href")) ?? "";
 }
