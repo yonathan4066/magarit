@@ -1,0 +1,464 @@
+/**
+ * Hebrew NLU — deterministic extraction of intents and spec values from free text (typed or transcribed voice).
+ * Pure functions, no I/O. The LLM adapter (when enabled) can add to this, but never replaces business rules.
+ */
+import type { Arrow, Journey, LightingMode, SignStyle } from "./types";
+
+/* ───────── helpers ───────── */
+
+const HE = "\\u0590-\\u05FF";
+/** Hebrew-aware whole-word regex; allows up to 3 attached prefixes (ו/ה/ב/ל/מ/ש/כ). */
+export function heWord(words: string | string[], flags = "i"): RegExp {
+  const list = (Array.isArray(words) ? words : [words]).map(escapeRe).join("|");
+  return new RegExp(`(?<![${HE}A-Za-z])(?:[והבלמשכ]{0,3})(?:${list})(?![${HE}A-Za-z])`, flags);
+}
+function escapeRe(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*[-־]?\\s*");
+}
+const has = (t: string, words: string | string[]) => heWord(words).test(t);
+
+/** normalise quotes, dashes, gershayim variants and spacing */
+export function normalize(input: string): string {
+  return input
+    .replace(/[‏‎‪-‮]/g, "")
+    .replace(/[׳`’]/g, "'")
+    .replace(/[״“”„]/g, '"')
+    .replace(/[–—־]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const NUMBER_WORDS: Record<string, number> = {
+  אחד: 1, אחת: 1, שניים: 2, שתיים: 2, שני: 2, שתי: 2, זוג: 2, שלושה: 3, שלוש: 3, ארבעה: 4, ארבע: 4,
+  חמישה: 5, חמש: 5, שישה: 6, שש: 6, שבעה: 7, שבע: 7, שמונה: 8, תשעה: 9, תשע: 9, עשרה: 10, עשר: 10,
+  "אחד עשר": 11, "שנים עשר": 12, "שתים עשרה": 12, "חמישה עשר": 15, עשרים: 20, שלושים: 30, ארבעים: 40, חמישים: 50, מאה: 100, מאתיים: 200,
+};
+const NUM_WORD_RE = new RegExp(
+  `(?<![${HE}])(?:ו)?(${Object.keys(NUMBER_WORDS).sort((a, b) => b.length - a.length).join("|")})(?![${HE}])`,
+  "g",
+);
+
+/** "מטר על מטר" → "1 מטר על 1 מטר", "מטר וחצי" → "1.5 מטר", number words before units → digits */
+function normalizeNumbers(t: string): string {
+  let s = t
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')\s*וחצי/g, (_, n) => `${parseFloat(n.replace(",", ".")) + 0.5} מטר`)
+    .replace(/(?<![\d.])מטר\s*וחצי/g, "1.5 מטר")
+    .replace(/חצי\s*מטר/g, "0.5 מטר")
+    .replace(/(?<![\d.\s]\s?)(?<!\d\s)(?<![֐-׿])מטר\s*(על|x|X|×|\*)\s*מטר/g, "1 מטר $1 1 מטר")
+    .replace(/(על|x|X|×)\s*מטר(?![֐-׿])/g, (m, sep) => (/\d\s*$/.test(m) ? m : `${sep} 1 מטר`));
+  // number words directly before a unit / "על" → digits
+  s = s.replace(new RegExp(`${NUM_WORD_RE.source}(?=\\s*(?:מטר|מ'|ס"מ|סמ|סנטימטר|על\\s))`, "g"), (_m, w: string) => String(NUMBER_WORDS[w]));
+  return s;
+}
+
+/* ───────── types ───────── */
+
+export interface Dim {
+  widthCm: number;
+  heightCm: number;
+  raw: string;
+  /** true when units were guessed (no explicit unit) */
+  guessedUnit: boolean;
+}
+
+export interface Extraction {
+  journey?: Journey;
+  journeyScores: Record<Exclude<Journey, "general">, number>;
+  privateParking?: boolean;
+  intents: {
+    unknownNeed?: boolean;
+    visualization?: boolean;
+    quote?: boolean;
+    handoff?: boolean;
+    outOfScope?: "billboard" | "digital";
+    greeting?: boolean;
+    yes?: boolean;
+    no?: boolean;
+    finish?: boolean;
+    restart?: boolean;
+    correction?: boolean;
+  };
+  dims: Dim[];
+  /** a single dimension given ("רוחב 2.5 מטר") */
+  widthCm?: number;
+  heightCm?: number;
+  /** dimension values that look wrong (too small / too big) for clarification */
+  suspiciousDims?: Dim;
+  quantity?: number;
+  text?: string;
+  arrow?: Arrow;
+  material?: string;
+  materialKey?: string;
+  lighting?: LightingMode;
+  lit?: boolean;
+  colorTemperatureK?: 3000 | 4000 | 6500;
+  style?: SignStyle;
+  environment?: "indoor" | "outdoor";
+  installNeeded?: boolean;
+  installHeightM?: number;
+  electricityPoint?: boolean;
+  surface?: string;
+  hasPrintReadyFile?: boolean;
+  needsDesign?: boolean;
+  hasLogo?: boolean;
+  hasBrandBook?: boolean;
+  websiteUrl?: string;
+  businessType?: string;
+  branches?: number;
+  chainHint?: boolean;
+  urgency?: "urgent";
+  city?: string;
+  grommets?: boolean;
+  grommetsWhere?: "perimeter" | "top" | "pole-pocket";
+  reflective?: boolean;
+  mountingHoles?: boolean;
+  doubleSided?: boolean;
+  windExposed?: boolean;
+  darkWall?: boolean;
+  segmentHints: { procurement?: boolean; designer?: boolean };
+}
+
+/* ───────── vocab ───────── */
+
+const STORE_WORDS = ["חנות", "החנות", "חזית", "עסק", "העסק", "שלט ראשי", "מסעדה", "בית קפה", "קפה", "מספרה", "ברברשופ", "קליניקה", "מרפאה", "בוטיק", "מאפייה", "פיצרייה", "סלון", "שם העסק", "פתיחת עסק", "חלון ראווה"];
+const BANNER_STRONG = ["שמשונית", "שמשוניות", "באנר", "באנרים", "בנר", "פלקס"];
+const BANNER_WEAK = ["טבעות", "מאש", "בלוקאאוט", "גדר", "פיגום"];
+const PARKING_STRONG = ["חניון", "חניונים", "חניה", "חנייה", "חניות", "מקומות חניה"];
+const PARKING_WEAK = ["יציאה", "כניסה", "חץ", "חצים", "הכוונה", "רכב", "רכבים", "ייגרר", "נגררים", "תמרור", "מחזיר אור"];
+const PRIVATE_PARKING = ["דיירים", "רכב זר", "ייגרר", "יגרר", "חניה פרטית", "חנייה פרטית", "בניין מגורים", "ועד בית", "ועד הבית", "פרטי"];
+
+export const BUSINESS_TYPES: { words: string[]; label: string; productId?: number }[] = [
+  { words: ["מסעדה", "בית קפה", "קפה", "בר", "פיצרייה", "המבורגר"], label: "מסעדנות / בית קפה", productId: 172 },
+  { words: ["מספרה", "ברברשופ", "מכון יופי", "קוסמטיקה", "ציפורניים"], label: "מספרה / יופי", productId: 173 },
+  { words: ["קליניקה", "מרפאה", "רופא", "רופאת", "שיניים", "אסתטיקה"], label: "קליניקה / מרפאה", productId: 170 },
+  { words: ["עורך דין", "עורכי דין", "עו\"ד", "רואה חשבון", "רואי חשבון", "נוטריון"], label: "משרד מקצועי", productId: 171 },
+  { words: ["חדר כושר", "סטודיו פילאטיס", "פילאטיס", "יוגה", "מועדון ספורט"], label: "כושר וספורט", productId: 174 },
+  { words: ["הייטק", "סטארטאפ", "היי טק"], label: "משרדי הייטק", productId: 175 },
+  { words: ["תיווך", "נדל\"ן", "נדלן"], label: "תיווך ונדל״ן", productId: 177 },
+  { words: ["בית ספר", "גן ילדים", "גן"], label: "חינוך", productId: 178 },
+  { words: ["מלון", "צימר", "צימרים"], label: "אירוח", productId: 179 },
+  { words: ["מוסך", "פנצריה", "פנצ'ריה", "שטיפת רכב"], label: "רכב ומוסכים", productId: 181 },
+  { words: ["בית מרקחת", "פארם", "אופטיקה"], label: "פארם ואופטיקה", productId: 182 },
+  { words: ["מאפייה", "קונדיטוריה", "מעדנייה", "חנות יין"], label: "מאפייה / מעדנייה", productId: 183 },
+  { words: ["חנות בגדים", "אופנה", "נעליים", "תכשיטים", "בוטיק"], label: "אופנה ותכשיטים", productId: 184 },
+  { words: ["בית כנסת", "כולל", "ישיבה"], label: "מוסד דת", productId: 187 },
+  { words: ["מפעל", "בית מלאכה", "אזור תעשייה", "מחסן"], label: "תעשייה", productId: 188 },
+  { words: ["סופר", "סופרמרקט", "מכולת", "מינימרקט"], label: "מזון וקמעונאות" },
+];
+
+export const CITIES = [
+  "תל אביב", "ירושלים", "חיפה", "ראשון לציון", "פתח תקווה", "פתח תקוה", "אשדוד", "נתניה", "באר שבע", "חולון", "בני ברק", "רמת גן",
+  "אשקלון", "רחובות", "בת ים", "הרצליה", "כפר סבא", "חדרה", "מודיעין", "רעננה", "לוד", "רמלה", "נצרת", "עפולה", "אילת", "טבריה",
+  "קריית גת", "ראש העין", "הוד השרון", "גבעתיים", "יבנה", "נס ציונה", "קריית אתא", "עכו", "נהריה", "כרמיאל", "בית שמש", "אלעד",
+  "אריאל", "מעלה אדומים", "יהוד", "קריית ביאליק", "קריית מוצקין", "זכרון יעקב", "פרדס חנה", "רהט", "דימונה", "ערד", "צפת", "קריית שמונה",
+  "אור יהודה", "גבעת שמואל", "טירת כרמל", "נשר", "שוהם", "קיסריה", "אום אל פחם", "סכנין", "שדרות", "נתיבות", "אופקים",
+];
+
+const MATERIAL_VOCAB: { key: string; words: string[]; label: string }[] = [
+  { key: "alucobond", words: ["אלוקובונד", "אלוקבונד", "אלקובונד", "אלוקו בונד", "acm", "alucobond", "דיבונד"], label: "אלוקובונד" },
+  { key: "sheet-metal", words: ["פח", "פח מגולוון"], label: "פח" },
+  { key: "perspex", words: ["פרספקס", "אקריל", "אקריליק", "plexiglass"], label: "פרספקס" },
+  { key: "glass", words: ["זכוכית"], label: "זכוכית" },
+  { key: "stainless", words: ["נירוסטה", "נירוסטא"], label: "נירוסטה" },
+  { key: "aluminum", words: ["אלומיניום", "אלומניום"], label: "אלומיניום" },
+  { key: "pvc", words: ["pvc", "פוליגל", "פי וי סי"], label: "PVC" },
+  { key: "kappa", words: ["קאפה", "קאפא"], label: "קאפה" },
+  { key: "vinyl", words: ["ויניל", "מדבקה", "מדבקות"], label: "ויניל" },
+  { key: "wood", words: ["עץ", "mdf"], label: "עץ" },
+  { key: "banner-mesh", words: ["מאש", "mesh", "שמשונית רשת", "רשת מאש"], label: "רשת מאש" },
+  { key: "banner-blockout", words: ["בלוקאאוט", "blockout", "בלוק אאוט"], label: "בלוקאאוט" },
+];
+
+/* ───────── dimension parsing ───────── */
+
+const UNIT_RE = `(מטרים|מטר|מ'|מ"|מ\\b|ס"מ|סמ|סנטימטר|סנטימטרים|cm|m)?`;
+const DIM_RE = new RegExp(
+  `(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}\\s*(?:על|x|X|×|\\*|ב-|ב)\\s*(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}`,
+  "g",
+);
+
+type Unit = "m" | "cm" | undefined;
+function unitOf(u?: string): Unit {
+  if (!u) return undefined;
+  if (/ס"מ|סמ|סנטימטר|cm/.test(u)) return "cm";
+  return "m";
+}
+function toCm(v: number, u: Unit, other?: Unit): { cm: number; guessed: boolean } {
+  const unit = u ?? other;
+  if (unit === "m") return { cm: Math.round(v * 100), guessed: !u };
+  if (unit === "cm") return { cm: Math.round(v), guessed: !u };
+  // no unit at all: small numbers are metres, larger are centimetres ("1 על 1" vs "100 על 100")
+  return v <= 12 ? { cm: Math.round(v * 100), guessed: true } : { cm: Math.round(v), guessed: true };
+}
+
+export function parseDimensions(text: string): Dim[] {
+  const t = normalizeNumbers(normalize(text));
+  const out: Dim[] = [];
+  for (const m of t.matchAll(DIM_RE)) {
+    const a = parseFloat(m[1].replace(",", "."));
+    const b = parseFloat(m[3].replace(",", "."));
+    const ua = unitOf(m[2]);
+    const ub = unitOf(m[4]);
+    // "3 מטר על 80" — mixed: second unitless number > 12 with first in metres → centimetres
+    let wa = toCm(a, ua, ub);
+    let hb = toCm(b, ub, ua);
+    if (ua === "m" && !ub && b > 12) hb = { cm: Math.round(b), guessed: true };
+    if (ub === "m" && !ua && a > 12) wa = { cm: Math.round(a), guessed: true };
+    out.push({ widthCm: wa.cm, heightCm: hb.cm, raw: m[0].trim(), guessedUnit: wa.guessed && hb.guessed });
+  }
+  return out;
+}
+
+function parseSingleDim(t: string, label: "רוחב|באורך|אורך" | "גובה"): number | undefined {
+  const re = new RegExp(`(?:${label})\\s*(?:של\\s*)?(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}`);
+  const m = re.exec(t);
+  if (!m) return undefined;
+  const v = parseFloat(m[1].replace(",", "."));
+  return toCm(v, unitOf(m[2])).cm;
+}
+
+/* ───────── main ───────── */
+
+export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: Journey } = {}): Extraction {
+  const text = normalize(rawText);
+  const t = normalizeNumbers(text);
+  const lower = t.toLowerCase();
+  const asked = new Set(ctx.lastAsked ?? []);
+  const ex: Extraction = { intents: {}, dims: [], journeyScores: { "store-sign": 0, banner: 0, parking: 0 }, segmentHints: {} };
+
+  /* intents */
+  ex.intents.correction = /(בעצם|טעיתי|התכוונתי|תשנ[והי]\s*ל|שנ[וי]\s*ל|במקום\s|לא,|לא\s+(?=\d)|סליחה,?\s*(?:זה|רציתי))/.test(t);
+  ex.intents.unknownNeed = /(לא\s*(?:יודע|יודעת|בטוח|בטוחה)|מה\s*(?:מתאים|כדאי|הכי טוב|אתם ממליצים)|תמליצ[ויה]|ממליצים|עזרה\s*בבחירה|איזה\s*שלט\s*(?:מתאים|כדאי)|אין לי מושג)/.test(t);
+  ex.intents.visualization = /(הדמי[יה]|הדמייה|לראות\s*איך|איך\s*(?:זה|הוא|היא)?\s*(?:י?ראה|ייראה|יראה)|סקיצה|הדמיה)/.test(t);
+  ex.intents.quote = /(הצעת?\s*מחיר|כמה\s*(?:זה\s*)?(?:עולה|יעלה|עולים)|מחיר|עלות|תמחור|כמה\s*זה)/.test(t);
+  ex.intents.handoff = /(נציג|בן\s*אדם|אדם\s*אמיתי|לדבר\s*עם\s*(?:מישהו|מומחה|גדי|איש)|שיחזרו\s*אלי|תחזרו\s*אלי|להתקשר|תתקשרו|תתקשר|טלפון|שיחה\s*טלפונית|איש\s*מכירות)/.test(t);
+  if (/(בילבורד|בילבורדים|שלט\s*חוצות|שילוט\s*חוצות|פרסום\s*חוצות|שלט\s*פרסום\s*(?:ענק|בכביש|על\s*הכביש|לצד\s*הכביש))/.test(t)) ex.intents.outOfScope = "billboard";
+  else if (/(מסך|מסכים|שלט\s*דיגיטלי|שילוט\s*דיגיטלי|שלט\s*אלקטרוני|שילוט\s*אלקטרוני|וידאו\s*וול|video\s*wall|שלט\s*רץ|לד\s*רץ|לוח\s*לד\s*מתחלף)/i.test(t))
+    ex.intents.outOfScope = "digital";
+  ex.intents.greeting = /^(היי|הי|שלום|בוקר טוב|ערב טוב|אהלן|hello|hi)[\s!.,]*$/i.test(text);
+  ex.intents.yes = /^(כן|בטח|בהחלט|מאשר|מאשרת|אוקיי|אוקי|ok|סגור|מעולה|יאללה|נשמע טוב|כן תודה|כן,? בבקשה|למה לא|קדימה)[\s!.,]*$/i.test(text);
+  ex.intents.no = /^(לא|לא תודה|לא צריך|לא,? תודה|עדיף שלא|לא רוצה)[\s!.,]*$/.test(text);
+  ex.intents.finish = /(זהו|זה הכל|זה הכול|סיימנו|תסכם|תסכמו|סכם|סיכום|אפשר\s*לסכם)/.test(t);
+  ex.intents.restart = /(להתחיל\s*מחדש|מההתחלה|פרויקט\s*חדש|התחל\s*מחדש)/.test(t);
+
+  /* journey scoring */
+  const sc = ex.journeyScores;
+  for (const w of BANNER_STRONG) if (has(t, w)) sc.banner += 3;
+  for (const w of BANNER_WEAK) if (has(t, w)) sc.banner += 1;
+  for (const w of PARKING_STRONG) if (has(t, w)) sc.parking += 3;
+  for (const w of PARKING_WEAK) if (has(t, w)) sc.parking += 1;
+  for (const w of STORE_WORDS) if (has(t, w)) sc["store-sign"] += w === "קפה" ? 1 : 3;
+  if (/אותיות|ארגז\s*(?:אור|מואר)|לייטבוקס|שלט\s*מואר|ספייסרים/.test(t)) sc["store-sign"] += 2;
+  const best = (Object.entries(sc) as [Exclude<Journey, "general">, number][]).sort((a, b) => b[1] - a[1])[0];
+  if (best && best[1] >= 2) ex.journey = best[0];
+  if (PRIVATE_PARKING.some((w) => has(t, w)) && (sc.parking > 0 || ctx.journey === "parking")) ex.privateParking = true;
+
+  /* dimensions */
+  ex.dims = parseDimensions(text);
+  const w = parseSingleDim(t, "רוחב|באורך|אורך");
+  const h = parseSingleDim(t, "גובה");
+  const installCtx = /(התקנה|מהקרקע|מהרצפה|לתלות|להתקין|יותקן|מותקן|תלוי|קומה)/.test(t);
+  if (w) ex.widthCm = w;
+  if (h) {
+    if (installCtx && /(בגובה|גובה\s*התקנה)/.test(t)) ex.installHeightM = h / 100;
+    else ex.heightCm = h;
+  }
+  // a lone measurement answer to a dimensions question: "2 מטר" → width
+  if (!ex.dims.length && !w && !h && asked.has("dims")) {
+    const m = new RegExp(`^(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}$`).exec(t);
+    if (m) ex.widthCm = toCm(parseFloat(m[1].replace(",", ".")), unitOf(m[2])).cm;
+  }
+
+  /* installation height in metres: "בגובה 4 מטר" / "קומה שנייה" */
+  const hm = /(?:בגובה|גובה\s*התקנה|גובה\s*של)\s*(?:של\s*)?(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')/.exec(t);
+  if (hm && installCtx) ex.installHeightM = parseFloat(hm[1].replace(",", "."));
+  if (/קומה\s*(?:שנייה|שניה|2|שלישית|3|גבוהה)|על\s*הגג|גג\s*המבנה|מנוף|פיגום/.test(t)) ex.installHeightM = Math.max(ex.installHeightM ?? 0, 4);
+
+  /* quantity */
+  ex.quantity = parseQuantity(t, asked);
+
+  /* arrow */
+  const arrowCtx = /חץ|חצים/.test(t) || asked.has("text") || asked.has("arrow") || ctx.journey === "parking" || ex.journey === "parking";
+  if (/(?:בלי|ללא|אין)\s*חץ/.test(t)) ex.arrow = "none";
+  else if (arrowCtx) {
+    if (/(?:שמאלה|לשמאל|שמאל)/.test(t) && /(?:למעלה|ישר|קדימה)/.test(t)) ex.arrow = "up-left";
+    else if (/(?:ימינה|לימין|ימין)/.test(t) && /(?:למעלה|ישר|קדימה)/.test(t)) ex.arrow = "up-right";
+    else if (/(?:שמאלה|לשמאל|שמאלית|שמאל)/.test(t)) ex.arrow = "left";
+    else if (/(?:ימינה|לימין|ימנית|ימין)/.test(t)) ex.arrow = "right";
+    else if (/(?:למעלה|ישר|קדימה)/.test(t) && /חץ/.test(t)) ex.arrow = "up";
+    else if (/למטה/.test(t) && /חץ/.test(t)) ex.arrow = "down";
+  }
+
+  /* sign text */
+  ex.text = parseSignText(text, asked);
+
+  /* material (ignore negated mentions: "לא פח") */
+  for (const m of MATERIAL_VOCAB) {
+    const re = heWord(m.words);
+    const mm = re.exec(lower);
+    if (!mm) continue;
+    const before = lower.slice(Math.max(0, mm.index - 8), mm.index);
+    if (/(לא|בלי|ללא|במקום)\s*$/.test(before)) continue;
+    // "שלט זכוכית עם ספייסרים" is a style; still record material
+    ex.material = m.label;
+    ex.materialKey = m.key;
+    if (!ex.intents.correction) break;
+  }
+  if (ex.materialKey === "banner-mesh" && !/(שמשונית|באנר|מאש|mesh)/.test(lower)) {
+    ex.material = undefined;
+    ex.materialKey = undefined;
+  }
+
+  /* style & lighting */
+  if (/(הילה|halo|תאורה\s*אחורית|תאורת\s*רקע)/i.test(t)) {
+    ex.style = "halo-letters";
+    ex.lighting = "halo";
+  } else if (/(ארגז\s*(?:אור|מואר)|לייטבוקס|lightbox|קופסת\s*אור)/i.test(t)) {
+    ex.style = "lightbox";
+    ex.lighting = "internal";
+  } else if (/ניאון/.test(t)) {
+    ex.style = "neon-flex";
+    ex.lighting = "front";
+  } else if (/ספייסר|ספיסר/.test(t) || (/זכוכית/.test(t) && /שלט/.test(t) && !/חלון/.test(t))) {
+    ex.style = "glass-spacers";
+  } else if (/אותיות/.test(t)) {
+    if (/(לא\s*מוארות|ללא\s*תאורה|בלי\s*תאורה)/.test(t)) ex.style = "flat-letters";
+    else if (/(מוארות|מואר|תאורה|לד)/.test(t)) ex.style = "channel-letters";
+    else ex.style = /תלת|בנויות|3d/i.test(t) ? "channel-letters" : "flat-letters";
+  }
+  if (/(לא\s*מואר|ללא\s*תאורה|בלי\s*תאורה|לא\s*צריך\s*תאורה|בלי\s*אור)/.test(t)) {
+    ex.lighting = "none";
+    ex.lit = false;
+  } else if (/(מואר|מוארת|מוארים|מוארות|תאורה|תאורת|led|לד(?![֐-׿])|לדים|יאיר|שיאיר|בלילה)/i.test(t)) {
+    ex.lit = true;
+    if (!ex.lighting && ex.style !== "lightbox") ex.lighting = ex.style === "halo-letters" ? "halo" : "front";
+  }
+  if (/(3000|לבן\s*חם|אור\s*חם|גוון\s*חם|צהבהב)/.test(t)) ex.colorTemperatureK = 3000;
+  else if (/(4000|ניטרלי|נייטרלי)/.test(t)) ex.colorTemperatureK = 4000;
+  else if (/(6500|6000|לבן\s*קר|אור\s*קר|גוון\s*קר)/.test(t)) ex.colorTemperatureK = 6500;
+  else if (asked.has("lighting") && /^חם/.test(text)) ex.colorTemperatureK = 3000;
+  else if (asked.has("lighting") && /^קר/.test(text)) ex.colorTemperatureK = 6500;
+
+  /* environment */
+  if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![֐-׿])|ברחוב|בחזית|על\s*הגדר|בשמש|גשם)/.test(t)) ex.environment = "outdoor";
+  else if (/(בפנים|פנימי|פנימית|לפנים|פנים\s*(?:המשרד|החנות|המבנה)|במשרד|בלובי|בקניון|באולם)/.test(t)) ex.environment = "indoor";
+
+  /* installation */
+  if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(t))
+    ex.installNeeded = false;
+  else if (/(עם\s*התקנה|כולל\s*התקנה|צריך\s*התקנה|צריכ[הים]\s*התקנה|תתקינו|שתתקינו|מתקין|להתקין|התקנה\s*שלכם|התקנה\s*מקצועית)/.test(t)) ex.installNeeded = true;
+  if (/(יש\s*(?:נקודת\s*)?חשמל|נקודת\s*חשמל\s*קיימת|יש\s*שקע)/.test(t)) ex.electricityPoint = true;
+  else if (/(אין\s*(?:נקודת\s*)?חשמל|אין\s*שקע)/.test(t)) ex.electricityPoint = false;
+  const surf = /(?:על\s*)?(?:קיר\s*)?(גבס|בלוק|בטון|אבן|זכוכית|עמוד|גדר)/.exec(t);
+  if (surf && /(קיר|על\s*ה?(?:גדר|עמוד|זכוכית)|משטח)/.test(t)) ex.surface = surf[1];
+  if (/(קיר\s*(?:כהה|שחור|אפור\s*פחם|אפור\s*כהה))/.test(t)) ex.darkWall = true;
+
+  /* design / files */
+  if (/(אין\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|גרפיקה)|צריכ?[הים]?\s*(?:עיצוב|מעצב)|תעצבו|שתעצבו|אין\s*עיצוב|בלי\s*עיצוב|לעצב\s*לי|לעצב\s*לנו)/.test(t)) {
+    ex.hasPrintReadyFile = false;
+    ex.needsDesign = true;
+  } else if (/(יש\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|קבצים|גרפיקה)|קובץ\s*(?:מוכן|להדפסה|וקטורי|סגור)|עיצוב\s*מוכן|קבצים\s*מוכנים|pdf|קובץ\s*ai|\.ai\b|\beps\b)/i.test(t)) {
+    ex.hasPrintReadyFile = true;
+  }
+  if (/(אין\s*(?:לי|לנו)\s*לוגו|בלי\s*לוגו)/.test(t)) ex.hasLogo = false;
+  else if (/לוגו/.test(t) && /(יש|מצרף|מצרפת|שלחתי|העליתי|נעלה|אעלה)/.test(t)) ex.hasLogo = true;
+  if (/(אין\s*(?:לי|לנו)?\s*ספר\s*מותג|בלי\s*ספר\s*מותג)/.test(t)) ex.hasBrandBook = false;
+  else if (/(ספר\s*מותג|brand\s*book|מדריך\s*מותג)/i.test(t)) ex.hasBrandBook = true;
+  const url = /\b((?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]{0,62}(?:\.[a-z0-9-]{2,63})*\.(?:co\.il|org\.il|com|net|org|io|co|il|biz|info|shop|store|app)(?:\/[^\s"'<>]*)?)/i.exec(rawText);
+  if (url) ex.websiteUrl = url[1].startsWith("http") ? url[1] : `https://${url[1]}`;
+
+  /* business, branches, segment */
+  for (const b of BUSINESS_TYPES) if (b.words.some((wd) => has(t, wd))) { ex.businessType = b.label; break; }
+  const br = /(\d+)\s*(?:סניפים|חנויות|נקודות|סניפי)/.exec(t);
+  if (br) ex.branches = parseInt(br[1], 10);
+  else {
+    const wm = new RegExp(`${NUM_WORD_RE.source}\\s*(?:סניפים|חנויות)`).exec(t);
+    if (wm) ex.branches = NUMBER_WORDS[wm[1]];
+  }
+  if (/(רשת\s*(?:של|חנויות|סניפים|ארצית)|כל\s*הסניפים|לכל\s*הסניפים|הסבת\s*מיתוג|ריברנדינג|rebranding|מיתוג\s*מחדש\s*לרשת)/i.test(t)) ex.chainHint = true;
+  if (/(מנהל[ת]?\s*רכש|רכש|מכרז|ספק\s*מאושר|הזמנת\s*רכש|הצעה\s*רשמית)/.test(t)) ex.segmentHints.procurement = true;
+  if (/(אני\s*מעצב|אני\s*מעצבת|סטודיו\s*לעיצוב|משרד\s*פרסום|אדריכל|אדריכלית|עבור\s*לקוח\s*שלי|ללקוח\s*שלי)/.test(t)) ex.segmentHints.designer = true;
+  if (/(דחוף|בדחיפות|בהקדם|הכי\s*מהר|עד\s*מחר|השבוע|asap|מחר)/i.test(t)) ex.urgency = "urgent";
+
+  /* city */
+  for (const c of CITIES) if (has(t, c)) { ex.city = c === "פתח תקוה" ? "פתח תקווה" : c; break; }
+
+  /* finishing */
+  if (/(בלי\s*טבעות|ללא\s*טבעות|לא\s*צריך\s*טבעות)/.test(t)) ex.grommets = false;
+  else if (/טבעות/.test(t) || (asked.has("finishing") && ex.intents.yes)) {
+    ex.grommets = true;
+    if (/(למעלה|עליון|רק\s*בצד\s*העליון)/.test(t)) ex.grommetsWhere = "top";
+    else if (/(היקפי|מסביב|בכל\s*הצדדים|בכל\s*ההיקף|בפינות)/.test(t)) ex.grommetsWhere = "perimeter";
+  }
+  if (/כיס\s*(?:ל)?מוט|שרוול/.test(t)) ex.grommetsWhere = "pole-pocket";
+  if (/(בלי|ללא|לא\s*צריך)\s*מחזיר\s*אור/.test(t)) ex.reflective = false;
+  else if (/(מחזיר\s*אור|זוהר|רפלקטיבי)/.test(t)) ex.reflective = true;
+  if (/(בלי|ללא|לא\s*צריך)\s*(?:חורי|חורים)/.test(t)) ex.mountingHoles = false;
+  else if (/(חורי\s*עיגון|חורים|קדחים|לקדוח)/.test(t)) ex.mountingHoles = true;
+  if (/(דו[\s-]?צדדי|שני\s*צדדים|משני\s*הצדדים)/.test(t)) ex.doubleSided = true;
+  if (/(רוח|גדר\s*ארוכה|גדרות|פיגום|בגובה\s*רב|קומה\s*גבוהה|חשוף)/.test(t)) ex.windExposed = true;
+
+  /* conflicting / suspicious sizes */
+  const allDims = ex.dims;
+  for (const d of allDims) {
+    if (d.widthCm < 5 || d.heightCm < 5 || d.widthCm > 5000 || d.heightCm > 5000) ex.suspiciousDims = d;
+  }
+  return ex;
+}
+
+function parseQuantity(t: string, asked: Set<string>): number | undefined {
+  const NOUN = "(?:שלטים|שלט|יחידות|יחידה|יח'|יח|שמשוניות|באנרים|עותקים|פריטים|חתיכות|דגלים|כאלה|כאלו|מהם|מהן)";
+  const m1 = new RegExp(`(\\d{1,5})\\s*${NOUN}(?![\\u0590-\\u05FF])`).exec(t);
+  if (m1) return parseInt(m1[1], 10);
+  const m2 = /כמות\s*(?:של\s*)?:?\s*(\d{1,5})/.exec(t) || /(?:^|\s)[x×](\d{1,4})(?:\s|$)/.exec(t);
+  if (m2) return parseInt(m2[1], 10);
+  const m3 = new RegExp(`${NUM_WORD_RE.source}\\s*${NOUN}`).exec(t);
+  if (m3) return NUMBER_WORDS[m3[1]];
+  if (/(?:^|\s)(?:שלט|שמשונית|באנר)\s*(?:אחד|אחת)(?![֐-׿])/.test(t)) return 1;
+  if (/זוג\s*(?:שלטים|שמשוניות)/.test(t)) return 2;
+  if (asked.has("quantity")) {
+    const bare = /^\s*(\d{1,5})\s*$/.exec(t);
+    if (bare) return parseInt(bare[1], 10);
+    const word = new RegExp(`^\\s*${NUM_WORD_RE.source}\\s*$`).exec(t);
+    if (word) return NUMBER_WORDS[word[1]];
+  }
+  return undefined;
+}
+
+const TEXT_STOP =
+  /\s+(?:עם\s+חץ|וחץ|חץ|ו?בגודל|ו?במידה|במידות|ו?מפח|ו?מאלוקובונד|ו?מפרספקס|ו?מזכוכית|ו?על\s+רקע|בצבע|באותיות|ו?בכמות|\d+\s*(?:על|x|X|×)|ש?יהיה\s+מואר|מואר|,|\.|!|\?|;)/;
+
+export function parseSignText(rawText: string, asked: Set<string> = new Set()): string | undefined {
+  const text = normalize(rawText);
+  // 1. quoted text
+  const q = /(?:^|[\s:(])["'](.{1,80}?)["'](?=$|[\s.,!?;:)])/.exec(text);
+  if (q && !/^(מ|ס"מ)$/.test(q[1])) return clean(q[1]);
+  // 2. after a "written" marker
+  const m = /(?:שיהיה\s+כתוב|שיהיה\s+רשום|יהיה\s+כתוב|יהיה\s+רשום|עם\s+הכיתוב|הכיתוב\s+(?:יהיה\s+)?|הטקסט\s+(?:יהיה\s+)?|ייכתב|שייכתב|כתוב\s+(?:עליו|עליהם|עליה)?\s*|רשום\s+(?:עליו|עליהם)?\s*|עם\s+השם|שם\s+העסק\s+(?:הוא\s+)?|העסק\s+נקרא|החנות\s+נקראת|נקרא[ת]?)\s*[:-]?\s*(.+)$/.exec(text);
+  if (m) {
+    const cut = m[1].split(TEXT_STOP)[0];
+    const v = clean(cut);
+    if (v && v.length <= 60) return v;
+  }
+  // 3. direct answer to "what should be written?"
+  if (asked.has("text")) {
+    const cut = text.split(TEXT_STOP)[0];
+    const v = clean(cut.replace(/^(?:שיהיה\s+כתוב|כתוב|הכיתוב|טקסט)\s*:?\s*/, ""));
+    if (v && v.length <= 60 && !/[?]/.test(text) && !/^(לא יודע|לא בטוח|אין)/.test(v)) return v;
+  }
+  return undefined;
+}
+
+function clean(s: string): string {
+  return s
+    .replace(/^["'\s:-]+|["'\s.,!:-]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Human readable echo for dims */
+export function fmtDims(w?: number, h?: number): string {
+  if (!w || !h) return "";
+  const f = (n: number) => (n >= 100 && n % 100 === 0 ? `${n / 100} מ׳` : `${n} ס״מ`);
+  return w >= 100 && h >= 100 && w % 100 === 0 && h % 100 === 0 ? `${w / 100}×${h / 100} מ׳` : `${w}×${h} ס״מ`.replace(/^(.*)$/, (x) => (f(w).endsWith("מ׳") && f(h).endsWith("מ׳") ? x : x));
+}

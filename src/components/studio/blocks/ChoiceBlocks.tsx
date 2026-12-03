@@ -213,7 +213,7 @@ export function VariantsBlock({ block, ctx }: { block: BlockOf<"variants">; ctx:
             )}
           >
             <ArtSlot visual={style} lit={i % 2 === 0} className="rounded-none" />
-            <span className="flex items-center justify-between bg-graphite px-3 py-2 text-sm text-mist">
+            <span className="block bg-graphite px-3 py-2 text-sm text-mist">
               חלופה <span className="num">{i + 1}</span>
             </span>
           </button>
