@@ -104,9 +104,12 @@ describe("UX #4 — untyped uploads are classified, acknowledged, written back a
     expect(text(turns[0].response)).toMatch(/קיבלתי את הלוגו/);
     for (const t of turns) {
       expect(ids(t.response)).not.toContain("logo");
-      expect(ids(t.response)).not.toContain("text"); // the logo fills "כיתוב / לוגו"
       expect(text(t.response)).not.toMatch(/העלו אותו|העלו את הלוגו/);
     }
+    // round 2, M3: the logo no longer stands in for the wording — it is asked, with a one-tap "רק הלוגו"
+    expect(ids(turns[1].response)).toEqual(expect.arrayContaining(["text", "logo-only"]));
+    expect(project.text).toBeUndefined(); // "לבן חם" is a light colour, not the sign's wording
+    expect(project.colorTemperatureK).toBe(3000);
   });
 
   it("classifies by file name, print format and photo shape", () => {
@@ -271,12 +274,20 @@ describe("UX #9 — installation city", () => {
 
 describe("UX #10 — honest quote confirmation", () => {
   it("demo / unknown delivery: saved in demo mode, team not notified, phone given", async () => {
+    // the UI reports a demo-stored lead ("(מצב הדגמה)") and its delivery card says so (role=status) → round 2, m1: the
+    // reply does not restate it — ONE short next-step line with the phone, and no repeated notice
     const { turns } = await simulate(["4 שלטים לחניון 1 על 1", { action: { blockId: "quote-form", type: "submit", patch: { stage: "quote-requested" }, label: "שלחתי בקשה להצעת מחיר (מצב הדגמה)" } }]);
     const r = turns[1].response;
-    expect(text(r)).toMatch(/מצב הדגמה/);
+    expect(text(r)).not.toMatch(/מצב הדגמה|לא נשלח מייל/);
+    expect(text(r).split("\n")).toHaveLength(1);
     expect(text(r)).toContain("050-5365460");
     expect(text(r)).not.toMatch(/נשלחה|מומחה מאגרית עובר/);
-    expect(blocks(r).find((b) => b.id === "quote-ack")).toMatchObject({ tone: "warning" });
+    expect(blocks(r).find((b) => b.id === "quote-ack")).toBeUndefined();
+    // delivery not reported at all → the full honest wording + the warning notice
+    const unknown = (await simulate(["4 שלטים לחניון 1 על 1", { action: { blockId: "quote-form", type: "submit", patch: { stage: "quote-requested" } } }])).turns[1].response;
+    expect(text(unknown)).toMatch(/מצב הדגמה[\s\S]*הצוות לא קיבל הודעה/);
+    expect(text(unknown)).toContain("050-5365460");
+    expect(blocks(unknown).find((b) => b.id === "quote-ack")).toMatchObject({ tone: "warning" });
   });
 
   it("confirmed delivery: says it was sent and lists the next steps", async () => {

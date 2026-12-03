@@ -87,7 +87,8 @@ describe("journey (b) banner / שמשונית", () => {
       "לפי הלוגו",
     ]);
     expect(turns[0].response.project).toMatchObject({ journey: "banner", productId: 64, style: "banner" });
-    expect(types(turns[0].response)).toEqual(expect.arrayContaining(["dimensions", "quantity"]));
+    // one question per turn (review round 2, m3): dimensions first, quantity on its own turn
+    expect(types(turns[0].response)).toEqual(["dimensions"]);
     expect(turns[1].response.project).toMatchObject({ widthCm: 300, heightCm: 100, quantity: 2 });
     expect(turns[2].response.project.finishing?.grommets).toBe(true);
     const askAssets = turns[4].response;

@@ -344,15 +344,6 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
     else if (/למטה/.test(ct) && /חץ/.test(ct)) ex.arrow = "down";
   }
 
-  /* sign text */
-  const i = ex.intents;
-  const bareAllowed =
-    !ex.dims.length && !ex.widthCm && !ex.heightCm && !ex.quantity && (!ex.journey || ex.journey === ctx.journey) &&
-    !(i.question || i.compare || i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
-    !/(אני|צריך|צריכה|רוצה|אפשר|יש\s*לי|תודה|\?)/.test(text);
-  ex.logoOnly = LOGO_ONLY_RE.test(t);
-  ex.text = parseSignText(text, bareAllowed ? asked : new Set());
-
   /* material: first non-negated mention in text order (last one when the user is correcting) */
   const mentions: { pos: number; key: string; label: string }[] = [];
   for (const m of MATERIAL_VOCAB) {
@@ -446,6 +437,17 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   if (/(מנהל[ת]?\s*רכש|רכש|מכרז|ספק\s*מאושר|הזמנת\s*רכש|הצעה\s*רשמית)/.test(t)) ex.segmentHints.procurement = true;
   if (/(אני\s*מעצב|אני\s*מעצבת|סטודיו\s*לעיצוב|משרד\s*פרסום|אדריכל|אדריכלית|עבור\s*לקוח\s*שלי|ללקוח\s*שלי)/.test(t)) ex.segmentHints.designer = true;
   if (/(דחוף|בדחיפות|בהקדם|הכי\s*מהר|עד\s*מחר|השבוע|asap)/i.test(t)) ex.urgency = "urgent";
+
+  /* sign text (after the choices: a bare answer that is really a choice is not the wording) */
+  const i = ex.intents;
+  const bareAllowed =
+    !ex.dims.length && !ex.widthCm && !ex.heightCm && !ex.quantity && (!ex.journey || ex.journey === ctx.journey) &&
+    !(i.question || i.compare || i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
+    // an answer that names a style, a light colour or the installation is not the sign's wording ("לבן חם")
+    !ex.style && !ex.colorTemperatureK && ex.installNeeded === undefined &&
+    !/(אני|צריך|צריכה|רוצה|אפשר|יש\s*לי|תודה|\?)/.test(text);
+  ex.logoOnly = LOGO_ONLY_RE.test(t);
+  ex.text = parseSignText(text, bareAllowed ? asked : new Set());
 
   /* city — a bare short answer counts only right after the city was asked and when nothing else was understood */
   const otherFacts =

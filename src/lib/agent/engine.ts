@@ -20,11 +20,13 @@
 import { nanoid } from "nanoid";
 import { getProduct, routeLabels, type Product } from "@/lib/catalog";
 import { business, nationalProjects } from "@/lib/site";
-import { getPricingProvider, type PricingProvider } from "@/lib/pricing";
+import { getPricingProvider, pricingInputsMissing, type PricingProvider, type PricingResult } from "@/lib/pricing";
+import { isolateNumberRuns } from "./bidi";
+import { COMPARE_CLOSE, comparisonFor, styleComparison, type Comparison } from "./compare";
 import { extract, fmtDims, normalize, type Extraction } from "./nlu";
 import { BANNER_BLOCKOUT_PRODUCT, BANNER_MESH_PRODUCT, CHAIN_PRODUCTS, PRIVATE_PARKING_PRODUCT, STYLE_PRODUCT, productFor, searchCatalog } from "./retrieval";
-import { coerceColors, specPatchSchema, type SpecPatch } from "./schema";
-import { BLOCK_TO_SLOT, CITY_LINE, PAIRS, PAIR_SHORT, askFor, cityBlock, dimRange, hasPrintFile, slotsFor, styleForProduct, type Ask, type SlotKey } from "./slots";
+import { coerceColors, specPatchSchema, stripUnsafeChars, type SpecPatch } from "./schema";
+import { BLOCK_TO_SLOT, CITY_LINE, COMPARE_CHIP, SLOT_DEFS, askFor, cityBlock, dimRange, hasPrintFile, slotsFor, styleForProduct, type Ask, type SlotDef, type SlotKey } from "./slots";
 import type { Attachment, AttachmentKind, ChatMessage, ChatRequest, ChatResponse, Journey, ProjectSpec, SignStyle, UIBlock, UserAction } from "./types";
 
 /* ───────────────────────────── public API ───────────────────────────── */
@@ -100,13 +102,14 @@ export async function runTurn(req: ChatRequest, deps: EngineDeps = {}): Promise<
     const merged = planTurn(req, { pricing, llmPatch: out.patch, llmHandoff: out.handoffReason });
     const res = merged.response;
     const msg = res.messages[0];
-    if (msg && out.text && isSafeAssistantText(out.text) && sameList(merged.asked, local.asked)) {
-      const t = out.text.trim();
+    if (msg && out.text && isSafeAssistantText(out.text) && sameList(merged.asked, local.asked) && !merged.keepText) {
+      // the LLM's wording gets the same treatment as the engine's own: no stray bidi controls, W×H width-first (M5)
+      const t = isolateNumberRuns(stripUnsafeChars(out.text.trim(), true));
       // first turn: keep the AI disclosure and the two-sentence cap — LLM wording only as the single second sentence
       if (!merged.firstTurn) msg.text = t;
       else if (sentenceCount(t) <= 1) msg.text = `${TRANSPARENCY}\n${t}`;
     }
-    const extra = (out.extraBlocks ?? []).filter((b) => b.type === "comparison" || b.type === "notice").slice(0, 1);
+    const extra = (out.extraBlocks ?? []).filter((b) => b.type === "comparison" || b.type === "notice").slice(0, 1).map(isolateBlock);
     if (msg && extra.length) msg.ui = [...(msg.ui ?? []), ...extra];
     return { ...res, engine: { mode: "llm", model: out.model, latencyMs: Date.now() - t0 }, usage: out.usage };
   } catch (e) {
@@ -152,6 +155,8 @@ interface Plan {
   terminal?: boolean;
   /** first assistant turn of the conversation (≤ 2 sentences, AI disclosure) */
   firstTurn?: boolean;
+  /** the text carries a sourced answer (comparison) — LLM wording must not replace it */
+  keepText?: boolean;
 }
 
 const STYLE_LABEL: Record<SignStyle, string> = {
@@ -380,7 +385,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   // journey (with mid-flow change of mind)
   if (ex.journey && ex.journey !== p.journey) {
     const strong = ex.journeyScores[ex.journey as Exclude<Journey, "general">] >= 4 || ex.intents.correction || p.journey === "general";
-    if (strong) {
+    // a question that names another kind of sign ("מה עדיף, שלט או שמשונית?") asks — it does not switch mid-flow
+    const asking = !!ex.intents.question && p.journey !== "general" && !ex.intents.correction;
+    if (strong && !asking) {
       if (p.journey !== "general") {
         const kept = p.attachments.length || p.businessType ? " שמרתי את הקבצים ואת פרטי העסק." : "";
         ctx.lead.push(`בסדר גמור — עוברים ל${JOURNEY_LABEL[ex.journey]}.${kept}`);
@@ -419,6 +426,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       ctx.facts.push(rec.acceptedFact);
     } else if (rec?.declinePatch) p = mergePatch(p, onlyMissing(p, rec.declinePatch));
   }
+  // logo only ⇄ sign text: the later decision wins (review round 2, M3)
+  if (p.design?.logoOnly && !before.design?.logoOnly) p.text = undefined;
+  else if (p.design?.logoOnly && p.text && p.text !== before.text) p.design = { ...p.design, logoOnly: false };
   // an optional photo request the customer answered around (gave other details instead) is not repeated
   if (lastAsked.includes("photo") && !received.length && action?.blockId !== "photo" && specChanged(before, p)) ctx.deferred.add("photo");
   ctx.p = p;
@@ -519,8 +529,16 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   /* ── 7. professional recommendations: fresh (never offered) or open (offered, still unanswered) ── */
   const { fresh: freshRec, open: openRec } = pickRecommendations(p, product, ex, ctx);
 
+  // a question about options ("מה ההבדל בין ארגז אור לאותיות?") is answered: one sentence + the comparison table, and
+  // the choices it asks about stay live below — nothing is recorded (review round 2, M2)
+  const cmp: Comparison | undefined = ex.intents.question && text ? comparisonFor(text, p, lastAsked, !!ex.intents.compare) : undefined;
+  if (cmp) {
+    ctx.pre.push(cmp.block);
+    ctx.shown.add(`compare:${cmp.slot}`);
+    ctx.lines.push(cmp.answer);
+  }
   if (p.journey === "store-sign" && !p.style && (lastAsked.includes("goal") || ex.intents.unknownNeed)) showComparison = true;
-  if (showComparison && p.journey === "store-sign") {
+  if (showComparison && !cmp && p.journey === "store-sign") {
     ctx.pre.push(storefrontComparison());
     ctx.lines.push("שלוש אפשרויות נפוצות לחזית בטבלה — בחרו כיוון, ואפשר להחליף בהמשך.");
   }
@@ -545,14 +563,16 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (ex.intents.finish) for (const d of defs) if (!d.filled(p)) ctx.deferred.add(d.key);
   let pending = defs.filter((d) => !d.filled(p) && !ctx.deferred.has(d.key));
   if (showComparison) pending = [...pending.filter((d) => d.key === "style"), ...pending.filter((d) => d.key !== "style")];
+  // the compared slot is asked right under the answer — even when already chosen (the choice can still change)
+  const cmpDef = cmp ? defs.find((d) => d.key === cmp.slot) : undefined;
+  if (cmpDef) pending = [cmpDef, ...pending.filter((d) => d !== cmpDef)];
   let vizMissing: string | undefined;
   if (ex.intents.visualization && !canViz) {
     const prio = pending.filter((d) => d.key === "style" || d.key === "text");
     pending = [...prio, ...pending.filter((d) => !prio.includes(d))];
     vizMissing = prio.map((d) => d.label).join(" ו") || "פרט אחד";
   }
-  const requiredDefs = defs.filter((d) => d.required);
-  const missing = requiredDefs.filter((d) => !d.filled(p)).map((d) => d.label);
+  let missing = computeMissing(p, product, defs);
   p.missing = missing;
 
   /* ── 10. one primary action per turn ── */
@@ -564,7 +584,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       ? "file-kind"
       : chainTurn
         ? "chain"
-        : freshRec && !forcedSummary && !explicitHandoff
+        : freshRec && !forcedSummary && !explicitHandoff && !cmpDef
           ? "rec"
           : pending.length && !forcedSummary
             ? "asks"
@@ -574,17 +594,13 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const askedKeys: string[] = [];
   const asks: Ask[] = [];
   if (primary === "asks") {
+    // ONE question per turn (review round 2, m3): a second block asked alongside it would be re-asked alone next turn
     const first = pending[0];
     const cityOk = !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity") && !p.installation?.city;
-    asks.push(askFor(first.key, p, product, segment, { askCity: cityOk }));
+    const ask = askFor(first.key, p, product, segment, { askCity: cityOk });
+    if (cmp && first.key === cmp.slot) ask.text = COMPARE_CLOSE[cmp.slot];
+    asks.push(ask);
     askedKeys.push(first.key);
-    // a pair of questions only when nothing else competes for attention (no hand-off line, no new visualization)
-    const pair = explicitHandoff || vizShown ? undefined : PAIRS.find(([a]) => a === first.key)?.[1];
-    const second = pair ? pending.find((d) => d.key === pair) : undefined;
-    if (second) {
-      asks.push(askFor(second.key, p, product, segment));
-      askedKeys.push(second.key);
-    }
     if (asks.some((a) => a.blocks.some((b) => b.id === "install-city"))) {
       ctx.shown.add("ask-city");
       askedKeys.push("installCity");
@@ -607,7 +623,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (ctx.question) askedKeys.push("dims");
 
   // variants belong to the visualization moment, next to a regular question — never next to a recommendation
-  if (primary === "asks" && !firstTurn && p.journey === "store-sign" && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
+  // …and once the sign face is decided (text, logo only or a print file) — never on top of the text question itself
+  const faceDecided = !!p.text || !!p.design?.logoOnly || hasPrintFile(p);
+  if (primary === "asks" && !firstTurn && p.journey === "store-sign" && faceDecided && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
     ctx.shown.add("variants");
     ctx.pre.push({ type: "variants", id: "variants", title: "חלופות להשוואה", count: 3 });
   }
@@ -645,6 +663,14 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       p.quantity = 1;
       qtyAssumed = true;
     }
+    // a banner: delivery / pick-up is the stated, changeable assumption — the choice is offered right here (m2)
+    let installAssumed = false;
+    if (p.journey === "banner" && p.installation?.needed === undefined) {
+      p.installation = { ...(p.installation ?? {}), needed: false };
+      installAssumed = true;
+    }
+    missing = computeMissing(p, product, defs);
+    p.missing = missing;
     if (p.needsHuman && !ctx.shown.has("handoff-shown")) handoffNow = true;
     // never "סיימנו לאפיין" while required details are missing; "כמעט" only when little is missing
     const missingHead = missing.length > 3 ? "סיכום ביניים — חסר עוד" : "כמעט סיימנו — חסר עוד";
@@ -663,6 +689,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       ctx.shown.add(relatedRec.id);
       askedKeys.push(`rec:${relatedRec.id}`);
       recFirst = recBlock(relatedRec);
+    } else if (installAssumed) {
+      askedKeys.push("install");
+      related.push(...askFor("install", p, product, segment).blocks);
     } else if (p.installation?.needed && !p.installation.city && !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity")) {
       ctx.shown.add("ask-city");
       askedKeys.push("installCity");
@@ -680,7 +709,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     if (!firstTurn) {
       textParts.push(summaryLine);
       if (qtyAssumed) textParts.push("כמות: 1 — אפשר לשנות.");
-      textParts.push(pricing.explanation);
+      if (installAssumed)
+        textParts.push(related.length ? "הנחתי משלוח או איסוף, בלי התקנה — אם תרצו שצוות מאגרית יתלה את השמשונית, בחרו למטה." : "הנחתי משלוח או איסוף, בלי התקנה — אפשר לשנות.");
+      textParts.push(summaryPricingLine(pricing, missing));
       if (handoffNow && !explicitHandoff && reasons.length) textParts.push(`${reasons[0]}, ולכן מומחה מאגרית ילווה את הפרויקט אישית.`);
       if (relatedLine) textParts.push(relatedLine);
       textParts.push("השלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.");
@@ -731,7 +762,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
         blocks.push(...a.blocks);
         ctx.suggestions.push(...(a.suggestions ?? []));
       }
-      core = asks.length === 2 ? (PAIR_SHORT[`${askedKeys[0]}+${askedKeys[1]}` as keyof typeof PAIR_SHORT] ?? `${asks[0].short} ${asks[1].short}`) : (asks[0]?.short ?? "");
+      core = asks[0]?.short ?? "";
     }
     if (!firstTurn) {
       if (primary === "asks") {
@@ -748,7 +779,12 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (firstTurn) {
     if (primary === "asks" && ex.intents.quote) core = `המחיר נקבע ${methodPhrase(pricing.pricingMethod)} וההצעה תוכן ע״י צוות מאגרית; ${core}`;
     if (primary === "asks" && vizMissing) core = `כדי להציג הדמיה חסר לי עוד ${vizMissing}; ${core}`;
-    const second = explicitHandoff && handoffLine ? handoffLine : composeFirstLine(ctx.fileAck, ackLine, core, primary === "rec" && !!ackLine, FIRST_HEAD[p.journey] || (product ? shortName(product) : ""));
+    const second =
+      explicitHandoff && handoffLine
+        ? handoffLine
+        : cmp
+          ? cmp.answer
+          : composeFirstLine(ctx.fileAck, ackLine, core, primary === "rec" && !!ackLine, FIRST_HEAD[p.journey] || (product ? shortName(product) : ""));
     textParts.push(TRANSPARENCY, second);
     if (!askPrompt) askPrompt = second;
   }
@@ -765,17 +801,19 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     turns: (es.turns ?? 0) + 1,
   };
 
-  const message: ChatMessage = { id: `a_${nanoid(10)}`, role: "assistant", text: textParts.filter(Boolean).join("\n"), ui: blocks, createdAt: now };
-  // quick replies never repeat a button that is on screen in this turn
+  const message = isolateMessage({ id: `a_${nanoid(10)}`, role: "assistant", text: textParts.filter(Boolean).join("\n"), ui: blocks, createdAt: now });
+  // quick replies never repeat a button that is on screen in this turn; an answered comparison question is not offered again
   const onScreen = new Set(blocks.flatMap((b) => ("options" in b ? b.options.map((o) => o.label) : [])));
+  const suggestions = uniq(ctx.suggestions).filter((s) => !onScreen.has(s) && !(s === COMPARE_CHIP && ctx.shown.has("compare:style")));
   return {
-    response: { messages: [message], project: p, suggestions: uniq(ctx.suggestions).filter((s) => !onScreen.has(s)).slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
+    response: { messages: [message], project: p, suggestions: suggestions.slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
     understood: p,
     product,
     candidates: product ? [product] : candidates,
     asked: askedKeys,
     askPrompt,
     firstTurn,
+    keepText: !!cmp,
   };
 }
 
@@ -908,7 +946,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
       } else {
         const w = Math.round(d.widthCm / 100);
         const h = Math.round(d.heightCm / 100);
-        if (dimsSane(p, w, h)) options.push({ id: "as-cm", label: `התכוונתי ל-${w}×${h} ס״מ`, patch: { widthCm: w, heightCm: h } });
+        if (dimsSane(p, w, h)) options.push({ id: "as-cm", label: `התכוונתי ל-${fmtDims(w, h)}`, patch: { widthCm: w, heightCm: h } });
       }
       options.push({ id: "keep", label: `כן, ${fmtDims(d.widthCm, d.heightCm)}`, patch: { widthCm: d.widthCm, heightCm: d.heightCm, notes: "מידה חריגה — לבדיקת צוות" } });
       ctx.question = `${fmtDims(d.widthCm, d.heightCm)} נשמע ${d.widthCm < r.min || d.heightCm < r.min ? "קטן מאוד" : "גדול מאוד"} לשלט כזה — רציתי לוודא את היחידות.`;
@@ -958,6 +996,8 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.needsDesign) design.needsDesign = true;
   if (ex.hasBrandBook !== undefined) design.hasBrandBook = ex.hasBrandBook;
   if (ex.websiteUrl) design.websiteUrl = ex.websiteUrl;
+  // "רק הלוגו" / "בלי טקסט": the sign face is the logo alone (M3) — never from a comparison question
+  if (ex.logoOnly && !ex.intents.compare && !ex.text) design.logoOnly = true;
   if (yesNo && asked.has("designFile") && design.hasPrintReadyFile === undefined) {
     design.hasPrintReadyFile = !!ex.intents.yes;
     if (ex.intents.no) design.needsDesign = true;
@@ -1349,22 +1389,9 @@ function goalChoices(): UIBlock {
   };
 }
 
+/** the three common storefront options side by side (compare.ts keeps the original table) */
 function storefrontComparison(): UIBlock {
-  const ids = [2, 16, 33];
-  const ps = ids.map((id) => getProduct(id)!);
-  return {
-    type: "comparison",
-    id: "storefront-compare",
-    title: "שלוש אפשרויות נפוצות לחזית",
-    columns: ["ארגז אור", "אותיות בנויות מוארות", "לוח אלוקובונד"],
-    rows: [
-      { label: "מראה", values: ["מלבן מואר אחיד", "אותיות תלת-ממד נפרדות וחדות", "לוח שטוח ונקי, מודפס"] },
-      { label: "בלילה", values: ["כל החזית מוארת", "כל אות מוארת", "לא מואר (אפשר פנסי זרוע)"] },
-      { label: "יתרון", values: ["הפתרון הקלאסי והמשתלם לחזית מוארת", "קריא למרחקים ארוכים, מראה מדויק", "לא מחליד ולא מתעוות בחום"] },
-      { label: "שיטת תמחור", values: ps.map((x) => x.pricingMethod) },
-      { label: "מסלול", values: ps.map((x) => x.orderRouteLabel) },
-    ],
-  };
+  return styleComparison();
 }
 
 function handoffBlock(reason?: string): UIBlock {
@@ -1388,7 +1415,7 @@ function finishPlan(req: ChatRequest, p: ProjectSpec, ctx: Ctx, text: string, bl
     answered: [...ctx.answered].slice(-30),
     turns: (p.engineState?.turns ?? 0) + 1,
   };
-  const message: ChatMessage = { id: `a_${nanoid(10)}`, role: "assistant", text, ui: dedupeBlocks(blocks), createdAt: now };
+  const message = isolateMessage({ id: `a_${nanoid(10)}`, role: "assistant", text, ui: dedupeBlocks(blocks), createdAt: now });
   return {
     response: { messages: [message], project: p, suggestions: uniq(suggestions).slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
     understood: p,
@@ -1491,16 +1518,21 @@ function quoteRequested(req: ChatRequest, p: ProjectSpec, ctx: Ctx, opts: PlanOp
           `3. ${business.statedTerms.approvalFlow}.`,
           "שום דבר לא יוצא לייצור ואין חיוב בלי אישור שלכם. אפשר להמשיך לעדכן כאן פרטים בינתיים.",
         ]
-      : [
-          "הבקשה נשמרה במצב הדגמה — לא נשלח מייל בפועל, והצוות לא קיבל הודעה.",
-          `לפנייה אמיתית התקשרו ל-${phone}; המפרט שאספנו כאן שמור, ואפשר להמשיך לעדכן אותו.`,
-        ];
+      : delivery === "mocked"
+        ? // m1: the form's own delivery card (role=status) already says "מצב הדגמה" with its phone / WhatsApp actions —
+          // the reply does not restate it: one short next-step line
+          [`המפרט שמור כאן — אפשר להמשיך לעדכן פרטים או להוסיף קובץ; לפנייה מיידית: ${phone} או וואטסאפ.`]
+        : [
+            "הבקשה נשמרה במצב הדגמה — לא נשלח מייל בפועל, והצוות לא קיבל הודעה.",
+            `לפנייה אמיתית התקשרו ל-${phone}; המפרט שאספנו כאן שמור, ואפשר להמשיך לעדכן אותו.`,
+          ];
   p.stage = "quote-requested";
-  const blocks: UIBlock[] = [
+  const blocks: UIBlock[] =
     delivery === "sent"
-      ? { type: "notice", id: "quote-ack", tone: "success", text: "בקשת הצעת המחיר נשלחה לצוות מאגרית ותיבדק לפני הכנת ההצעה." }
-      : { type: "notice", id: "quote-ack", tone: "warning", text: `נשמר במצב הדגמה — הצוות לא קיבל הודעה. לפנייה אמיתית: ${phone}.` },
-  ];
+      ? [{ type: "notice", id: "quote-ack", tone: "success", text: "בקשת הצעת המחיר נשלחה לצוות מאגרית ותיבדק לפני הכנת ההצעה." }]
+      : delivery === "mocked"
+        ? []
+        : [{ type: "notice", id: "quote-ack", tone: "warning", text: `נשמר במצב הדגמה — הצוות לא קיבל הודעה. לפנייה אמיתית: ${phone}.` }];
   if (p.needsHuman && !ctx.shown.has("handoff-shown")) {
     ctx.shown.add("handoff-shown");
     blocks.push(handoffBlock(p.humanReason));
@@ -1532,6 +1564,7 @@ function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undef
   if (p.quantity && p.quantity !== before.quantity) f.push(p.quantity === 1 ? noun[0] : `${p.quantity} ${noun[1]}`);
   if (p.widthCm && p.heightCm && (p.widthCm !== before.widthCm || p.heightCm !== before.heightCm)) f.push(fmtDims(p.widthCm, p.heightCm));
   if (p.text && p.text !== before.text) f.push(`כיתוב "${p.text}"${p.arrow && p.arrow !== "none" ? ` עם ${ARROW_LABEL[p.arrow]}` : ""}`);
+  else if (p.design?.logoOnly && !before.design?.logoOnly) f.push("רק הלוגו, בלי טקסט");
   else if (p.arrow && p.arrow !== before.arrow) f.push(ARROW_LABEL[p.arrow]);
   if (p.material && p.material !== before.material && !f.some((x) => x.includes(p.material!))) f.push(p.material);
   if (p.style && p.style !== before.style && p.journey === "store-sign") f.push(STYLE_LABEL[p.style]);
@@ -1564,6 +1597,87 @@ function stageFor(asked: string[], vizShown: boolean): ProjectSpec["stage"] {
   return "spec";
 }
 
+/* ───────────────────────────── missing details (review round 2, m2) ───────────────────────────── */
+
+/** pricing inputs (pricingInputsMissing) → the slot that answers them; null = not a customer input / optional */
+const PRICING_SLOT: Record<string, SlotKey | null> = {
+  "סוג השלט": "style",
+  מידות: "dims",
+  כמות: "quantity",
+  "הכיתוב / הלוגו (מספר וגובה האותיות)": "text",
+  "התקנה או משלוח": "install",
+  "מספר סניפים ופריסה": "branches",
+  "עיר ההתקנה": null, // optional: asked once, never blocks the summary
+  "מדידה בשטח ע״י צוות מאגרית": null, // a step of the process (the hand-off line says so), not something the customer gives
+};
+
+/**
+ * What is still missing before a quote request — ONE list for the chat ("חסר עוד…"), `project.missing` (workspace,
+ * project page) and the summary: the journey's required slots + the pricing inputs the customer can still give.
+ */
+export function computeMissing(p: ProjectSpec, product: Product | undefined, defs: SlotDef[]): string[] {
+  const out = defs.filter((d) => d.required && !d.filled(p)).map((d) => d.label);
+  const add = (label: string) => {
+    if (!out.includes(label)) out.push(label);
+  };
+  for (const item of pricingInputsMissing(p, product)) {
+    const key = PRICING_SLOT[item];
+    if (key === null) continue;
+    if (key === undefined) add(item);
+    else if (!SLOT_DEFS[key].filled(p)) add(SLOT_DEFS[key].label);
+  }
+  // a banner's installation / delivery choice is open until decided (assumed — and stated — at the summary)
+  if (p.journey === "banner" && p.installation?.needed === undefined) add(SLOT_DEFS.install.label);
+  return out;
+}
+
+/** the summary's price sentence: how the price is set — never "צריך עוד…" next to "סיימנו" (that list is `missing`) */
+function summaryPricingLine(pricing: PricingResult, missing: string[]): string {
+  if (pricing.status === "estimate") return pricing.explanation;
+  return `המחיר נקבע ${methodPhrase(pricing.pricingMethod)}; הצעת המחיר תוכן ע״י צוות מאגרית לאחר ${missing.length ? "השלמת המפרט ובדיקתו" : "בדיקת המפרט"} — לא מוצג כאן מחיר אוטומטי.`;
+}
+
+/* ───────────────────────────── bidi (review round 2, M5) ───────────────────────────── */
+
+/**
+ * Every "W×H" / range in the engine's own words keeps width-first order in an RTL line (LTR isolate). Only display
+ * strings — never patches or input values (those become spec fields and reach the lead API, which rejects bidi controls).
+ */
+function isolateMessage(m: ChatMessage): ChatMessage {
+  return { ...m, text: isolateNumberRuns(m.text), ui: m.ui?.map(isolateBlock) };
+}
+
+function isolateBlock(b: UIBlock): UIBlock {
+  const iso = isolateNumberRuns;
+  const opt = <T extends { label: string; description?: string }>(o: T): T => ({ ...o, label: iso(o.label), description: o.description && iso(o.description) });
+  switch (b.type) {
+    case "choices":
+      return { ...b, title: iso(b.title), options: b.options.map(opt) };
+    case "material-picker":
+      return { ...b, title: iso(b.title), options: b.options.map((o) => ({ ...opt(o), pros: o.pros?.map(iso), cons: o.cons?.map(iso) })) };
+    case "dimensions":
+      return { ...b, title: iso(b.title), hint: b.hint && iso(b.hint), presets: b.presets?.map((x) => ({ ...x, label: iso(x.label) })) };
+    case "recommendation":
+      return { ...b, title: iso(b.title), body: iso(b.body), accept: { ...b.accept, label: iso(b.accept.label) }, decline: b.decline && { label: iso(b.decline.label) } };
+    case "comparison":
+      return { ...b, title: iso(b.title), columns: b.columns.map(iso), rows: b.rows.map((r) => ({ label: iso(r.label), values: r.values.map(iso) })) };
+    case "upload-request":
+      return { ...b, title: iso(b.title), hint: b.hint && iso(b.hint) };
+    case "text-content":
+      return { ...b, title: iso(b.title), placeholder: b.placeholder && iso(b.placeholder) };
+    case "visualization":
+      return { ...b, title: b.title && iso(b.title), caption: b.caption && iso(b.caption) };
+    case "quote-form":
+      return { ...b, title: iso(b.title), note: b.note && iso(b.note) };
+    case "handoff":
+      return { ...b, title: iso(b.title), reason: b.reason && iso(b.reason) };
+    case "notice":
+      return { ...b, text: iso(b.text) };
+    default:
+      return { ...b, title: iso(b.title) };
+  }
+}
+
 function dedupeBlocks(blocks: UIBlock[]): UIBlock[] {
   const seen = new Set<string>();
   return blocks.filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true)));
@@ -1572,5 +1686,5 @@ function uniq<T>(a: T[]): T[] {
   return [...new Set(a)];
 }
 
-export { SLOT_DEFS } from "./slots";
+export { SLOT_DEFS };
 export type { SlotKey };
