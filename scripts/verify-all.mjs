@@ -27,7 +27,7 @@ const unit = run("npx", ["vitest", "run", "--reporter=json", "--outputFile=docs/
 let unitDetail = `exit ${unit.code}`;
 if (existsSync("docs/reports/unit-results.json")) {
   const u = JSON.parse(readFileSync("docs/reports/unit-results.json", "utf8"));
-  unitDetail += ` · ${u.numPassedTests}/${u.numTotalTests} tests in ${u.numTotalTestSuites} files · failed ${u.numFailedTests}`;
+  unitDetail += ` · ${u.numPassedTests}/${u.numTotalTests} tests in ${u.numTotalTestSuites} suites · failed ${u.numFailedTests}`;
 }
 checks["Unit tests (Vitest)"] = { ok: unit.code === 0, detail: `${unitDetail} · ${unit.sec}s` };
 

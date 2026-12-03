@@ -1,0 +1,18 @@
+{
+ "ESLint": {
+  "ok": true,
+  "detail": "exit 0 · 0 problems · 14s"
+ },
+ "TypeScript (tsc --noEmit, strict)": {
+  "ok": true,
+  "detail": "exit 0 · 0 errors · 4s"
+ },
+ "Unit tests (Vitest)": {
+  "ok": true,
+  "detail": "exit 0 · 373/373 tests in 88 files · failed 0 · 3s"
+ },
+ "Production build (next build)": {
+  "ok": true,
+  "detail": "exit 0 · 50 top-level route entries · no warnings · 21s · ƒ  (Dynamic)  server-rendered on demand"
+ }
+}

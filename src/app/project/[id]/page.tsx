@@ -173,7 +173,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
               </span>
             </h2>
             <SpecSheet project={p} tone="day" className="[&_dt]:w-28" />
-            {p.notes && <p className="mt-4 text-sm leading-relaxed text-iron">הערות: {p.notes}</p>}
+            {p.notes && (
+              <figure className="mt-4 border-s-2 border-line ps-4">
+                <figcaption className="text-xs font-medium text-steel">הערות הלקוח — טקסט שהוזן ע״י הלקוח, לא נבדק ע״י מאגרית</figcaption>
+                <blockquote className="mt-1 text-sm leading-relaxed whitespace-pre-line text-iron">{p.notes}</blockquote>
+              </figure>
+            )}
           </div>
 
           <div className="grid content-start gap-8">
