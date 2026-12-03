@@ -51,7 +51,7 @@ export function answerFromProject(block: UIBlock, p: ProjectSpec): string | unde
     case "quantity":
       return p.quantity ? String(p.quantity) : undefined;
     case "text-content":
-      return p.text?.trim() || undefined;
+      return (block.id === "install-city" ? p.installation?.city : p.text)?.trim() || undefined;
     case "color-picker": {
       const fg = p.colors?.foreground;
       if (!fg) return undefined;

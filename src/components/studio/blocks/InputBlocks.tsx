@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { STYLE_DEFAULTS, inferStyle } from "@/lib/visualizer/scene";
 import { ARROW_GLYPH, ARROW_LABEL, isoLtr, safeColor } from "../labels";
 import type { BlockCtx, BlockOf } from "./types";
-import { PrimaryButton } from "./ui";
+import { GhostButton, PrimaryButton } from "./ui";
 
 const field =
   "h-12 w-full rounded-sm border border-iron bg-ink/60 px-3 text-lg text-chalk outline-none transition-colors duration-300 placeholder:text-steel focus:border-amber/60";
@@ -214,12 +214,18 @@ const ARROWS: Arrow[] = ["right", "up-right", "up", "none", "down", "up-left", "
 
 export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content">; ctx: BlockCtx }) {
   const id = useId();
-  const [text, setText] = useState(block.text ?? ctx.project.text ?? "");
+  /** the engine reuses this block for the installation city — that answer must never touch the sign text */
+  const isCity = block.id === "install-city";
+  const [text, setText] = useState(block.text ?? (isCity ? ctx.project.installation?.city : ctx.project.text) ?? "");
   const [arrow, setArrow] = useState<Arrow>(block.arrow ?? ctx.project.arrow ?? "none");
   const ok = text.trim().length > 0;
   const submit = () => {
     if (!ok || ctx.busy) return;
     const t = text.trim();
+    if (isCity) {
+      ctx.act({ blockId: block.id, type: "submit", patch: { installation: { ...(ctx.project.installation ?? {}), city: t } }, label: t });
+      return;
+    }
     ctx.act({
       blockId: block.id,
       type: "submit",
@@ -239,10 +245,11 @@ export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content"
         maxLength={120}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && submit()}
-        placeholder={block.placeholder || "מה ייכתב על השלט?"}
+        placeholder={block.placeholder || (isCity ? "למשל: חיפה" : "מה ייכתב על השלט?")}
+        autoComplete={isCity ? "address-level2" : "off"}
         className={field}
       />
-      {block.allowArrow && (
+      {block.allowArrow && !isCity && (
         <fieldset>
           <legend className="mb-2 text-[0.8125rem] text-steel">חץ הכוונה</legend>
           <div className="grid grid-cols-7 gap-1.5">
@@ -266,15 +273,20 @@ export function TextContentBlock({ block, ctx }: { block: BlockOf<"text-content"
         </fieldset>
       )}
       {/* preview: what the sign reads */}
-      {ok && (
+      {ok && !isCity && (
         <div className="flex items-center justify-center gap-4 rounded-sm bg-paper px-4 py-5 text-ink" aria-hidden>
           <span className="text-2xl font-[850] tracking-tight">{text}</span>
           {block.allowArrow && arrow !== "none" && <span className="text-3xl font-bold leading-none">{ARROW_GLYPH[arrow]}</span>}
         </div>
       )}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        {isCity && (
+          <GhostButton disabled={ctx.busy} onClick={() => !ctx.busy && ctx.act({ blockId: block.id, type: "skip", label: "נמסור את העיר בהמשך" })}>
+            בהמשך
+          </GhostButton>
+        )}
         <PrimaryButton data-testid="text-submit" disabled={!ok || ctx.busy} onClick={submit}>
-          אישור טקסט
+          {isCity ? "אישור" : "אישור טקסט"}
         </PrimaryButton>
       </div>
     </div>

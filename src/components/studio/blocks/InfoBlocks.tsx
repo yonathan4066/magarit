@@ -207,6 +207,8 @@ export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: 
           ctx.act({
             blockId: block.id,
             type: "submit",
+            // the engine words its confirmation from this — never "sent" unless the server said so
+            optionId: r.delivery,
             patch: {
               stage: "quote-requested",
               ...(r.city ? { installation: { ...(ctx.project.installation ?? {}), city: r.city } } : {}),
