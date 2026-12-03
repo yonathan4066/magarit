@@ -338,7 +338,7 @@ export function mountPoint(kind: SceneKind, sign: Pick<SignRender, "widthCm" | "
     case "parking-outdoor":
       return { x: 0, y: -(210 + h / 2) }; // 2.1 m pedestrian clearance under a pole sign
     case "lobby":
-      return { x: 0, y: -(Math.max(90, 165 - h / 2) + h / 2) };
+      return { x: 0, y: -(Math.max(125, 165 - h / 2) + h / 2) }; // always clears a 105 cm reception desk
     default:
       return { x: 0, y: 0 };
   }
@@ -413,6 +413,7 @@ export function projectToScene(p: ProjectSpec, opts: SceneOptions = {}): SceneSp
       aspect: width / height,
       pxPerCm: round((pxPerCmPhoto * OUTPUT_WIDTH) / width),
       reference: { kind: "none", label: "", heightCm: 0 },
+      figures: [],
       photo: { url: att.url, width, height },
       environment: p.environment ?? "outdoor",
       notes,
@@ -438,9 +439,43 @@ export function projectToScene(p: ProjectSpec, opts: SceneOptions = {}): SceneSp
     aspect,
     pxPerCm: round(OUTPUT_WIDTH / camera.width),
     reference,
+    figures: placeFigures(kind, m.x, m.y, sign.widthCm, sign.heightCm, camera),
     environment: p.environment ?? (kind === "lobby" || kind === "parking-indoor" ? "indoor" : "outdoor"),
     notes,
   };
+}
+
+const FIGURE_W = { person: 55, car: 450 } as const;
+const FIGURE_H = { person: 175, car: 150 } as const;
+
+/**
+ * Put human-scale references in free space: never in front of the sign (would hide it),
+ * always standing on the ground, inside the frame when possible.
+ */
+export function placeFigures(kind: Exclude<SceneKind, "photo">, sx: number, sy: number, w: number, h: number, cam: SceneCamera) {
+  const figs: SceneSpec["figures"] = [];
+  const left = cam.x;
+  const right = cam.x + cam.width;
+  const signL = sx - w / 2;
+  const signR = sx + w / 2;
+  const signBottom = -(sy + h / 2); // height above ground of the sign's lower edge
+  const fits = (kindF: "person" | "car", x: number, partial = 0) => {
+    const half = FIGURE_W[kindF] / 2;
+    const inFrame = x - half >= left - partial && x + half <= right + partial;
+    const clearsSign = signBottom > FIGURE_H[kindF] + 5 || x + half < signL - 10 || x - half > signR + 10;
+    return inFrame && clearsSign;
+  };
+  const wantsCar = kind === "parking-indoor" || kind === "parking-outdoor";
+  if (wantsCar) {
+    // a car parked at the edge of the frame — may be partly cropped, like a real photo
+    const xs = [right - 140, left + 140, right - 60, left + 60];
+    const x = xs.find((c) => fits("car", c, 300));
+    if (x !== undefined) figs.push({ kind: "car", x, flip: x < sx });
+  }
+  const personXs = kind === "storefront" ? [left + cam.width * 0.12, signL - 60, right - cam.width * 0.12] : [signL - 70, signR + 70, left + 60, right - 60];
+  const px = personXs.find((c) => fits("person", c) && !figs.some((f) => Math.abs(f.x - c) < FIGURE_W[f.kind] / 2 + 40));
+  if (px !== undefined) figs.push({ kind: "person", x: Math.round(px), flip: px > sx });
+  return figs;
 }
 
 /** Scale the sign envelope by a factor, keeping proportions (size ± quick edit). */

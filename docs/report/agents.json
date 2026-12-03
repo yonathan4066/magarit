@@ -1,0 +1,3 @@
+[
+  {"name": "G — אסטרטגיה, מחקר ועמודים משפטיים", "model": "Sonnet 5.5 · effort medium", "scope": "מסמכי אסטרטגיה (9), מודיעין תחרותי, Measurement Plan, עמודי נגישות/פרטיות/תנאים/שקיפות AI", "output": "docs/strategy/01–09, src/app/(site)/{accessibility,privacy,terms,ai-transparency}, src/components/legal · 27 פעולות · ~9 דק׳", "integrated": true}
+]

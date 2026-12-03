@@ -1,0 +1,45 @@
+import { jsonError, jsonOk, parseJson } from "@/lib/server/http";
+import { guard, ipHash } from "@/lib/server/request";
+import { leadInputSchema, spamVerdict } from "@/lib/server/lead-rules";
+import { createLead, spamLog } from "@/lib/server/leads";
+import { newId } from "@/lib/server/ids";
+import { audit } from "@/lib/server/audit";
+import { business } from "@/lib/site";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const FAILED_MSG = `הפרטים נשמרו אצלנו, אבל שליחת הפנייה לצוות במייל נכשלה — ולכן איננו יכולים לאשר שהיא התקבלה. נסו לשלוח שוב, או פנו ישירות: ${business.phone.display} · ${business.leadsEmail}`;
+
+/**
+ * POST /api/leads — contact / quote request.
+ * 201 { ok:true, leadId, delivery:'sent'|'mocked' }   — persisted AND delivered (or explicit demo mode)
+ * 502 { ok:false, leadId, saved:true, delivery:'failed', error } — persisted, but NOT delivered (E3: no false confirmation)
+ * 4xx { ok:false, error, issues? }
+ */
+export async function POST(req: Request) {
+  const blocked = guard(req, "leads", 5, 10 * 60_000);
+  if (blocked) return blocked;
+  const [body, err] = await parseJson(req, leadInputSchema, 32_000);
+  if (err) return err;
+
+  const verdict = spamVerdict(body);
+  if (verdict === "honeypot") {
+    // silent drop: bots get a plausible response; nothing is stored or sent
+    void spamLog.append({ ts: new Date().toISOString(), reason: verdict, kind: body.kind }).catch(() => undefined);
+    return jsonOk({ ok: true, leadId: newId(), delivery: "mocked" }, { status: 201 });
+  }
+  if (verdict === "too-fast") {
+    void spamLog.append({ ts: new Date().toISOString(), reason: verdict, kind: body.kind }).catch(() => undefined);
+    return jsonError(422, "הטופס נשלח מהר מדי. בדקו את הפרטים ונסו לשלוח שוב.");
+  }
+
+  try {
+    const { lead, delivery } = await createLead(body);
+    void audit({ action: delivery === "failed" ? "lead.delivery_failed" : "lead.created", actor: "customer", target: lead.id, detail: { kind: lead.kind, tier: lead.tier, delivery }, ipHash: ipHash(req) });
+    if (delivery === "failed") return jsonError(502, FAILED_MSG, { leadId: lead.id, saved: true, delivery });
+    return jsonOk({ ok: true, leadId: lead.id, delivery, customerCopy: lead.delivery.customer }, { status: 201 });
+  } catch {
+    return jsonError(500, `לא הצלחנו לשמור את הפנייה. נסו שוב, או פנו ישירות: ${business.phone.display} · ${business.leadsEmail}`, { saved: false });
+  }
+}

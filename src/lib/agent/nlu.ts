@@ -41,13 +41,14 @@ const NUM_WORD_RE = new RegExp(
 /** "מטר על מטר" → "1 מטר על 1 מטר", "מטר וחצי" → "1.5 מטר", number words before units → digits */
 function normalizeNumbers(t: string): string {
   let s = t
-    .replace(/(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')\s*וחצי/g, (_, n) => `${parseFloat(n.replace(",", ".")) + 0.5} מטר`)
-    .replace(/(?<![\d.])מטר\s*וחצי/g, "1.5 מטר")
-    .replace(/חצי\s*מטר/g, "0.5 מטר")
-    .replace(/(?<![\d.\s]\s?)(?<!\d\s)(?<![֐-׿])מטר\s*(על|x|X|×|\*)\s*מטר/g, "1 מטר $1 1 מטר")
-    .replace(/(על|x|X|×)\s*מטר(?![֐-׿])/g, (m, sep) => (/\d\s*$/.test(m) ? m : `${sep} 1 מטר`));
-  // number words directly before a unit / "על" → digits
+    .replace(/(\d+(?:[.,]\d+)?)\s*(?:מטר|מ')\s*וחצי/g, (_m, n: string) => `${parseFloat(n.replace(",", ".")) + 0.5} מטר`)
+    .replace(/(?<![\u0590-\u05FF])מטר\s*וחצי/g, "1.5 מטר")
+    .replace(/(?<![\u0590-\u05FF])חצי\s*מטר/g, "0.5 מטר");
+  // number words directly before a unit / "על" → digits ("שלושה מטר", "שניים על שלושה")
   s = s.replace(new RegExp(`${NUM_WORD_RE.source}(?=\\s*(?:מטר|מ'|ס"מ|סמ|סנטימטר|על\\s))`, "g"), (_m, w: string) => String(NUMBER_WORDS[w]));
+  s = s.replace(new RegExp(`(על|x|X|×)\\s*${NUM_WORD_RE.source}`, "g"), (_m, sep: string, w: string) => `${sep} ${NUMBER_WORDS[w]}`);
+  // a bare "מטר" without a number means one metre ("מטר על מטר", "רוחב מטר")
+  s = s.replace(/(?<!\d[.,]?\d*\s*)(?<![\u0590-\u05FF])מטר(?![\u0590-\u05FF])/g, "1 מטר");
   return s;
 }
 
@@ -120,7 +121,7 @@ export interface Extraction {
 
 /* ───────── vocab ───────── */
 
-const STORE_WORDS = ["חנות", "החנות", "חזית", "עסק", "העסק", "שלט ראשי", "מסעדה", "בית קפה", "קפה", "מספרה", "ברברשופ", "קליניקה", "מרפאה", "בוטיק", "מאפייה", "פיצרייה", "סלון", "שם העסק", "פתיחת עסק", "חלון ראווה"];
+const STORE_WORDS = ["חנות", "חזית", "עסק", "שלט ראשי", "מסעדה", "בית קפה", "קפה", "מספרה", "ברברשופ", "קליניקה", "מרפאה", "בוטיק", "מאפייה", "פיצרייה", "סלון", "שם העסק", "פתיחת עסק", "חלון ראווה"];
 const BANNER_STRONG = ["שמשונית", "שמשוניות", "באנר", "באנרים", "בנר", "פלקס"];
 const BANNER_WEAK = ["טבעות", "מאש", "בלוקאאוט", "גדר", "פיגום"];
 const PARKING_STRONG = ["חניון", "חניונים", "חניה", "חנייה", "חניות", "מקומות חניה"];
@@ -128,20 +129,20 @@ const PARKING_WEAK = ["יציאה", "כניסה", "חץ", "חצים", "הכוו�
 const PRIVATE_PARKING = ["דיירים", "רכב זר", "ייגרר", "יגרר", "חניה פרטית", "חנייה פרטית", "בניין מגורים", "ועד בית", "ועד הבית", "פרטי"];
 
 export const BUSINESS_TYPES: { words: string[]; label: string; productId?: number }[] = [
-  { words: ["מסעדה", "בית קפה", "קפה", "בר", "פיצרייה", "המבורגר"], label: "מסעדנות / בית קפה", productId: 172 },
+  { words: ["מסעדה", "בית קפה", "קפה", "פיצרייה", "המבורגר", "בר מסעדה"], label: "מסעדנות / בית קפה", productId: 172 },
   { words: ["מספרה", "ברברשופ", "מכון יופי", "קוסמטיקה", "ציפורניים"], label: "מספרה / יופי", productId: 173 },
   { words: ["קליניקה", "מרפאה", "רופא", "רופאת", "שיניים", "אסתטיקה"], label: "קליניקה / מרפאה", productId: 170 },
   { words: ["עורך דין", "עורכי דין", "עו\"ד", "רואה חשבון", "רואי חשבון", "נוטריון"], label: "משרד מקצועי", productId: 171 },
   { words: ["חדר כושר", "סטודיו פילאטיס", "פילאטיס", "יוגה", "מועדון ספורט"], label: "כושר וספורט", productId: 174 },
   { words: ["הייטק", "סטארטאפ", "היי טק"], label: "משרדי הייטק", productId: 175 },
   { words: ["תיווך", "נדל\"ן", "נדלן"], label: "תיווך ונדל״ן", productId: 177 },
-  { words: ["בית ספר", "גן ילדים", "גן"], label: "חינוך", productId: 178 },
+  { words: ["בית ספר", "גן ילדים"], label: "חינוך", productId: 178 },
   { words: ["מלון", "צימר", "צימרים"], label: "אירוח", productId: 179 },
   { words: ["מוסך", "פנצריה", "פנצ'ריה", "שטיפת רכב"], label: "רכב ומוסכים", productId: 181 },
   { words: ["בית מרקחת", "פארם", "אופטיקה"], label: "פארם ואופטיקה", productId: 182 },
   { words: ["מאפייה", "קונדיטוריה", "מעדנייה", "חנות יין"], label: "מאפייה / מעדנייה", productId: 183 },
   { words: ["חנות בגדים", "אופנה", "נעליים", "תכשיטים", "בוטיק"], label: "אופנה ותכשיטים", productId: 184 },
-  { words: ["בית כנסת", "כולל", "ישיבה"], label: "מוסד דת", productId: 187 },
+  { words: ["בית כנסת", "ישיבה"], label: "מוסד דת", productId: 187 },
   { words: ["מפעל", "בית מלאכה", "אזור תעשייה", "מחסן"], label: "תעשייה", productId: 188 },
   { words: ["סופר", "סופרמרקט", "מכולת", "מינימרקט"], label: "מזון וקמעונאות" },
 ];
@@ -171,9 +172,9 @@ const MATERIAL_VOCAB: { key: string; words: string[]; label: string }[] = [
 
 /* ───────── dimension parsing ───────── */
 
-const UNIT_RE = `(מטרים|מטר|מ'|מ"|מ\\b|ס"מ|סמ|סנטימטר|סנטימטרים|cm|m)?`;
+const UNIT_RE = `(מטרים|מטר|מ'|מ"|ס"מ|סמ|סנטימטרים|סנטימטר|מ(?![\\u0590-\\u05FF])|cm|m(?![a-z]))?`;
 const DIM_RE = new RegExp(
-  `(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}\\s*(?:על|x|X|×|\\*|ב-|ב)\\s*(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}`,
+  `(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}\\s*(?:על|x|X|×|\\*|ב-)\\s*(\\d+(?:[.,]\\d+)?)\\s*${UNIT_RE}`,
   "g",
 );
 
@@ -243,9 +244,9 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
 
   /* journey scoring */
   const sc = ex.journeyScores;
-  for (const w of BANNER_STRONG) if (has(t, w)) sc.banner += 3;
+  for (const w of BANNER_STRONG) if (has(t, w)) sc.banner += 4;
   for (const w of BANNER_WEAK) if (has(t, w)) sc.banner += 1;
-  for (const w of PARKING_STRONG) if (has(t, w)) sc.parking += 3;
+  for (const w of PARKING_STRONG) if (has(t, w)) sc.parking += 4;
   for (const w of PARKING_WEAK) if (has(t, w)) sc.parking += 1;
   for (const w of STORE_WORDS) if (has(t, w)) sc["store-sign"] += w === "קפה" ? 1 : 3;
   if (/אותיות|ארגז\s*(?:אור|מואר)|לייטבוקס|שלט\s*מואר|ספייסרים/.test(t)) sc["store-sign"] += 2;
@@ -292,17 +293,21 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   /* sign text */
   ex.text = parseSignText(text, asked);
 
-  /* material (ignore negated mentions: "לא פח") */
+  /* material: first non-negated mention in text order (last one when the user is correcting) */
+  const mentions: { pos: number; key: string; label: string }[] = [];
   for (const m of MATERIAL_VOCAB) {
-    const re = heWord(m.words);
-    const mm = re.exec(lower);
-    if (!mm) continue;
-    const before = lower.slice(Math.max(0, mm.index - 8), mm.index);
-    if (/(לא|בלי|ללא|במקום)\s*$/.test(before)) continue;
-    // "שלט זכוכית עם ספייסרים" is a style; still record material
-    ex.material = m.label;
-    ex.materialKey = m.key;
-    if (!ex.intents.correction) break;
+    const re = heWord(m.words, "gi");
+    for (const mm of lower.matchAll(re)) {
+      const before = lower.slice(Math.max(0, (mm.index ?? 0) - 8), mm.index);
+      if (/(לא|בלי|ללא|במקום)\s*$/.test(before)) continue;
+      mentions.push({ pos: mm.index ?? 0, key: m.key, label: m.label });
+    }
+  }
+  mentions.sort((a, b) => a.pos - b.pos);
+  const pick = ex.intents.correction ? mentions[mentions.length - 1] : mentions[0];
+  if (pick) {
+    ex.material = pick.label;
+    ex.materialKey = pick.key;
   }
   if (ex.materialKey === "banner-mesh" && !/(שמשונית|באנר|מאש|mesh)/.test(lower)) {
     ex.material = undefined;
@@ -378,7 +383,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   if (/(רשת\s*(?:של|חנויות|סניפים|ארצית)|כל\s*הסניפים|לכל\s*הסניפים|הסבת\s*מיתוג|ריברנדינג|rebranding|מיתוג\s*מחדש\s*לרשת)/i.test(t)) ex.chainHint = true;
   if (/(מנהל[ת]?\s*רכש|רכש|מכרז|ספק\s*מאושר|הזמנת\s*רכש|הצעה\s*רשמית)/.test(t)) ex.segmentHints.procurement = true;
   if (/(אני\s*מעצב|אני\s*מעצבת|סטודיו\s*לעיצוב|משרד\s*פרסום|אדריכל|אדריכלית|עבור\s*לקוח\s*שלי|ללקוח\s*שלי)/.test(t)) ex.segmentHints.designer = true;
-  if (/(דחוף|בדחיפות|בהקדם|הכי\s*מהר|עד\s*מחר|השבוע|asap|מחר)/i.test(t)) ex.urgency = "urgent";
+  if (/(דחוף|בדחיפות|בהקדם|הכי\s*מהר|עד\s*מחר|השבוע|asap)/i.test(t)) ex.urgency = "urgent";
 
   /* city */
   for (const c of CITIES) if (has(t, c)) { ex.city = c === "פתח תקוה" ? "פתח תקווה" : c; break; }
@@ -426,7 +431,7 @@ function parseQuantity(t: string, asked: Set<string>): number | undefined {
 }
 
 const TEXT_STOP =
-  /\s+(?:עם\s+חץ|וחץ|חץ|ו?בגודל|ו?במידה|במידות|ו?מפח|ו?מאלוקובונד|ו?מפרספקס|ו?מזכוכית|ו?על\s+רקע|בצבע|באותיות|ו?בכמות|\d+\s*(?:על|x|X|×)|ש?יהיה\s+מואר|מואר|,|\.|!|\?|;)/;
+  /\s*(?:,|\.(?!\w)|!|\?|;)|\s+(?:עם\s+חץ|וחץ|חץ|ו?בגודל|ו?במידה|במידות|ו?מפח|ו?מאלוקובונד|ו?מפרספקס|ו?מזכוכית|ו?על\s+רקע|בצבע|באותיות|ו?בכמות|\d+\s*(?:על|x|X|×)|ש?יהיה\s+מואר|מואר|ו?בלי\s+חץ|ו?ללא\s+חץ)/;
 
 export function parseSignText(rawText: string, asked: Set<string> = new Set()): string | undefined {
   const text = normalize(rawText);
@@ -434,7 +439,7 @@ export function parseSignText(rawText: string, asked: Set<string> = new Set()): 
   const q = /(?:^|[\s:(])["'](.{1,80}?)["'](?=$|[\s.,!?;:)])/.exec(text);
   if (q && !/^(מ|ס"מ)$/.test(q[1])) return clean(q[1]);
   // 2. after a "written" marker
-  const m = /(?:שיהיה\s+כתוב|שיהיה\s+רשום|יהיה\s+כתוב|יהיה\s+רשום|עם\s+הכיתוב|הכיתוב\s+(?:יהיה\s+)?|הטקסט\s+(?:יהיה\s+)?|ייכתב|שייכתב|כתוב\s+(?:עליו|עליהם|עליה)?\s*|רשום\s+(?:עליו|עליהם)?\s*|עם\s+השם|שם\s+העסק\s+(?:הוא\s+)?|העסק\s+נקרא|החנות\s+נקראת|נקרא[ת]?)\s*[:-]?\s*(.+)$/.exec(text);
+  const m = /(?:שיהיה\s+כתוב|שיהיה\s+רשום|יהיה\s+כתוב|יהיה\s+רשום|עם\s+הכיתוב|הכיתוב\s+(?:יהיה\s+)?|הטקסט\s+(?:יהיה\s+)?|ייכתב|שייכתב|כתוב\s+(?:עליו|עליהם|עליה)?\s*|רשום\s+(?:עליו|עליהם)?\s*|עם\s+השם|שם\s+העסק\s+(?:הוא\s+)?|העסק\s+(?:שלי\s+)?נקרא|החנות\s+(?:שלי\s+)?נקראת)\s*[:-]?\s*(.+)$/.exec(text);
   if (m) {
     const cut = m[1].split(TEXT_STOP)[0];
     const v = clean(cut);
@@ -459,6 +464,7 @@ function clean(s: string): string {
 /** Human readable echo for dims */
 export function fmtDims(w?: number, h?: number): string {
   if (!w || !h) return "";
-  const f = (n: number) => (n >= 100 && n % 100 === 0 ? `${n / 100} מ׳` : `${n} ס״מ`);
-  return w >= 100 && h >= 100 && w % 100 === 0 && h % 100 === 0 ? `${w / 100}×${h / 100} מ׳` : `${w}×${h} ס״מ`.replace(/^(.*)$/, (x) => (f(w).endsWith("מ׳") && f(h).endsWith("מ׳") ? x : x));
+  if (w % 100 === 0 && h % 100 === 0) return `${w / 100}×${h / 100} מ׳`;
+  if (w % 10 === 0 && h % 10 === 0 && w >= 100 && h >= 100) return `${w / 100}×${h / 100} מ׳`;
+  return `${w}×${h} ס״מ`;
 }

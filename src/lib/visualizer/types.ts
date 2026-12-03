@@ -73,10 +73,19 @@ export interface SceneSpec {
   pxPerCm: number;
   /** honest scale reference drawn in the scene */
   reference: { kind: "door" | "person" | "car" | "none"; label: string; heightCm: number };
+  /** human-scale figures placed in free space next to the sign (world cm x of the figure's centre) */
+  figures: SceneFigure[];
   photo?: ScenePhoto;
   environment: "indoor" | "outdoor";
   /** short Hebrew notes shown next to the stage (assumptions / honesty) */
   notes: string[];
+}
+
+export interface SceneFigure {
+  kind: "person" | "car";
+  x: number;
+  /** face left instead of right */
+  flip?: boolean;
 }
 
 export interface SignPlacement {

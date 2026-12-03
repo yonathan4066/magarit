@@ -1,0 +1,102 @@
+/* ═══ Idea → spec demo (WOW #2) ═══════════════════════════════════════
+   Server-rendered in its final state (readable without JS). The client
+   resets it to "idle" only while it is still off-screen, then plays it. */
+
+.device {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgb(255 255 255 / 0.05), transparent 70%),
+    linear-gradient(180deg, #1d1d21, #141416);
+  color: var(--color-chalk);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.06) inset,
+    0 40px 80px -40px rgb(10 10 11 / 0.55);
+}
+.prompt {
+  border-radius: var(--radius-pill);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.03);
+  min-height: 3.5rem;
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-inline-start: 2px;
+  vertical-align: -0.18em;
+  background: var(--color-amber);
+}
+.root[data-phase="typing"] .caret {
+  animation: none;
+}
+.root:not([data-phase="typing"]) .caret {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.reveal {
+  transition:
+    opacity 0.7s var(--ease-out-expo),
+    translate 0.7s var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.root[data-phase="idle"] .reveal,
+.root[data-phase="typing"] .reveal {
+  opacity: 0;
+  translate: 0 10px;
+  transition-duration: 0s;
+  transition-delay: 0s;
+}
+
+/* dimension lines draw outward from the centre */
+.dimH,
+.dimV {
+  transition: scale 0.9s var(--ease-out-expo) 0.35s;
+}
+.dimH {
+  transform-origin: center;
+}
+.dimV {
+  transform-origin: center;
+}
+.root[data-phase="idle"] .dimH,
+.root[data-phase="typing"] .dimH {
+  scale: 0 1;
+  transition: none;
+}
+.root[data-phase="idle"] .dimV,
+.root[data-phase="typing"] .dimV {
+  scale: 1 0;
+  transition: none;
+}
+
+/* 4 identical units, stacked */
+.stack {
+  position: relative;
+}
+.stack > .ghost {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 3px;
+  transition: translate 0.8s var(--ease-out-expo) 0.5s;
+}
+.root[data-phase="idle"] .ghost,
+.root[data-phase="typing"] .ghost {
+  translate: 0 0 !important;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .dimH,
+  .dimV,
+  .ghost {
+    transition: none !important;
+  }
+}

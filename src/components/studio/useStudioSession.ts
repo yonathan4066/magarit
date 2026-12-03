@@ -67,7 +67,7 @@ export function newSession(seed?: Partial<ProjectSpec>): StudioSession {
   return {
     v: 1,
     sessionId: nanoid(16),
-    project: { ...emptyProject(nanoid(14), now), ...seed },
+    project: { ...emptyProject(nanoid(21), now), ...seed },
     messages: [],
     suggestions: [],
     answers: {},
@@ -261,4 +261,27 @@ export function useStudioSession() {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   return { session, pending, error, optimistic, init, send, retry, dismissError, commit, patchLocal };
+}
+
+/* ───────── owner tokens for saved projects (needed to update / approve / delete) ───────── */
+
+const TOKENS_KEY = "magarit:tokens";
+
+export function getShareToken(projectId: string): string | undefined {
+  try {
+    return (JSON.parse(localStorage.getItem(TOKENS_KEY) || "{}") as Record<string, string>)[projectId];
+  } catch {
+    return undefined;
+  }
+}
+
+export function setShareToken(projectId: string, token: string | undefined) {
+  try {
+    const all = JSON.parse(localStorage.getItem(TOKENS_KEY) || "{}") as Record<string, string>;
+    if (token) all[projectId] = token;
+    else delete all[projectId];
+    localStorage.setItem(TOKENS_KEY, JSON.stringify(all));
+  } catch {
+    /* ignore */
+  }
 }

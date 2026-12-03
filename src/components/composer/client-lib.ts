@@ -40,7 +40,7 @@ export function readHandoff(): Handoff | null {
 
 export const ACCEPT_FILES =
   "image/jpeg,image/png,image/webp,image/heic,image/heif,image/svg+xml,application/pdf,application/postscript,application/illustrator,.ai,.eps,.svg,.pdf,.heic";
-export const MAX_FILE_MB = 25;
+export const MAX_FILE_MB = 15;
 
 export function guessKind(file: File, fallback: AttachmentKind = "other"): AttachmentKind {
   const n = file.name.toLowerCase();

@@ -11,7 +11,7 @@ export function SiteHeader({ tone = "day" }: { tone?: "day" | "night" }) {
       data-site-header
       className={
         "sticky top-0 z-40 h-[var(--header-h)] border-b backdrop-blur-md " +
-        (night ? "bg-ink/70 border-white/10 text-chalk" : "bg-paper/80 border-ink/10 text-ink")
+        (night ? "bg-ink/[.92] border-white/[.08] text-chalk" : "bg-paper/80 border-ink/10 text-ink")
       }
     >
       <a href="#main" className="sr-only-focusable absolute start-4 top-3 z-50 rounded-sm bg-amber px-3 py-2 text-ink">
