@@ -24,7 +24,7 @@ e2e = rd("docs/reports/e2e-results.json", {}) or {}
 st = e2e.get("stats", {})
 E2E = f"E2E (Playwright, build ייצור): {st.get('expected','?')} עברו · {st.get('unexpected','?')} נכשלו · {st.get('flaky','?')} flaky · {st.get('skipped','?')} דולגו בכוונה"
 unit = rd("docs/reports/unit-results.json", {}) or {}
-UNIT = f"Vitest: {unit.get('numPassedTests','?')}/{unit.get('numTotalTests','?')} בדיקות יחידה ({unit.get('numTotalTestSuites','?')} קבצים)"
+UNIT = f"Vitest: {unit.get('numPassedTests','?')}/{unit.get('numTotalTests','?')} בדיקות יחידה ({len(unit.get('testResults', []) or []) or '?'} קבצים)"
 lh = rd("docs/reports/lighthouse/summary.json", {}) or {}
 def lh_of(url, ff):
     for r in lh.get("results", []):
@@ -105,7 +105,7 @@ V = {
  "D4": ("PASS", "3 חלופות דטרמיניסטיות עם תמונות ממוזערות ובחירה שמעדכנת את המפרט"),
  "D5": ("PASS", "עריכה מהירה (טקסט, צבעים, סגנון, תאורה, ±10%) מסונכרנת למפרט דרך onPatch"),
  "D6": ("PASS", "יום/לילה עם crossfade + 3000/4000/6500K — נבדק E2E"),
- "D7": ("PASS", "לפני/אחרי עם מחיצה נגררת ונגישה למקלדת"),
+ "D7": ("PASS", "לפני/אחרי עם מחיצה נגררת, נגישה למקלדת, ולחיצה אחת על הבמה מזיזה אותה (WCAG 2.5.7)"),
  "D8": ("PASS", "4 מצבי תוצר מוצגים: הדמיה רעיונית / טיוטת עיצוב / גרסה לאישור / קובץ ייצור; תגים בסיכום ובעמוד הפרויקט"),
  "D9": ("MOCK", "ממשק ImageGenerationProvider מוכן (D-011); מודל גנרטיבי דורש מפתח בתשלום — לא חובר"),
  "E1": ("PASS", "סיכום פרויקט בצ׳אט + /project/[id] על נייר פירמה, מודפס, עם שיתוף ומחיקה"),
@@ -131,9 +131,9 @@ V = {
  "F11": ("PASS", "אין עמודים גנריים/כפולים; פילטרים noindex עם canonical למרכז"),
  "G1": ("PASS", LH),
  "G2": ("PASS", "הדמיה ו-motion נטענים lazy רק בסטודיו; אפקטים כבים במגע/reduced-motion"),
- "G3": ("PASS", AXE + " · ביקורת נגישות ידנית בסבבי הביקורת · הצהרת נגישות /accessibility"),
+ "G3": ("PASS", AXE + " · ביקורת נגישות ידנית (מקלדת, פוקוס, קורא מסך) בשני סבבים — A1–A14 תוקנו · הצהרת נגישות /accessibility עם מגבלות ידועות"),
  "G4": ("PASS", "כל פעולה זמינה בממשק רגיל (טפסים, קטלוג, טלפון/מייל); קול אופציונלי"),
- "G5": ("PASS", "העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; Rate limit לכל API; Audit log עם IP מגובב; הפרדת פרויקטים בטוקן"),
+ "G5": ("PASS", "העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; גוף JSON בזרימה עם תקרה (413 מיידי); Rate limit לכל API + תקרה גלובלית ונעילת כניסת מנהל; מייל ללקוח בטקסט קבוע עם מכסות; ליד מקושר לפרויקט רק עם טוקן; סינון CR/LF ו-bidi; Audit log עם IP מגובב — ממצאי S1–S7 מסבב 1 תוקנו ונבדקו מחדש · " + reviews_note()),
  "G6": ("PASS", "LLM רק מציע עדכון מפרט מאומת בסכמה, ללא שדות מחיר; Guardrail טקסטואלי; אין הרצת כלים לא מורשים"),
  "G7": ("PASS", "CSP, HSTS (ייצור), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP — נבדק E2E"),
  "G8": ("PASS", "Consent לפני אנליטיקס, ללא PII, מחיקת פרויקט ע״י הלקוח, שמירת מינימום"),
@@ -205,7 +205,7 @@ gaps = [
     "מחירון בסיס, זמני אספקה, תנאי אחריות ומדיניות ביטולים — דורשים החלטה עסקית ובדיקת עו״ד.",
     "מפתחות חיבור: RESEND_API_KEY (מייל אמיתי), ANTHROPIC_API_KEY (LLM), WhatsApp, CRM, GA4/Meta, סליקה — כולם MOCK עד הגדרה.",
     "NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.",
-    "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר TRUSTED_PROXY_HOPS ו-ADMIN_PASSWORD.",
+    "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר CLIENT_IP_HEADER/TRUSTED_PROXY_HOPS לפי הפלטפורמה (docs/PLATFORM.md › Deployment security), ADMIN_PASSWORD ו-RATE_LIMIT_SECRET.",
     "מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.",
     "Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים.",
 ]
