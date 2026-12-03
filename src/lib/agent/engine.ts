@@ -234,8 +234,10 @@ interface Ctx {
   suggestions: string[];
   facts: string[];
   corrected: boolean;
-  /** one-sentence acknowledgement of the files received this turn (no final period) */
+  /** short acknowledgement of the files received this turn (no final period), e.g. "קיבלתי את הלוגו" */
   fileAck?: string;
+  /** what the files change, appended after the acknowledgement from the second turn on */
+  fileDetail?: string;
   /** a received file could not be classified → the turn asks "logo / storefront / print file?" */
   fileKindQuestion?: boolean;
   /** a clarification question that must be answered before anything else (conflicting / implausible size) */
@@ -269,14 +271,18 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const action = req.action;
   let showComparison = false;
   let explicitHandoff = false;
+  // the CTA while no form is live (e.g. after "לשנות פרט") → straight to summary + quote form
   let wantsQuoteForm = false;
 
   /* ── 0. the summary's quick reply typed/sent again while the quote form is already on screen ── */
   const rawText = (req.message?.text ?? "").trim();
-  if (!action && !req.message?.attachments?.length && rawText.replace(/[.!]+$/, "") === QUOTE_CTA && quoteFormShown(req, ctx.shown)) {
+  const ctaTyped = !action && !req.message?.attachments?.length && rawText.replace(/[.!]+$/, "") === QUOTE_CTA;
+  if (ctaTyped && quoteFormLive(req, p, ctx.shown)) {
     const line = p.stage === "quote-requested" ? "כבר מילאתם את הטופס להצעת מחיר — אפשר להמשיך לעדכן כאן פרטים." : "הטופס להצעת מחיר נמצא כאן למטה — נשאר רק למלא פרטי קשר.";
     return finishPlan(req, p, ctx, line, [], ["לשנות פרט"], now, lastAsked, { terminal: true });
   }
+
+  if (ctaTyped) wantsQuoteForm = true;
 
   /* ── 1. structured action from the UI ── */
   let fileKindChoice: AttachmentKind | undefined;
@@ -366,7 +372,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   if (ex.intents.restart && text) {
     const fresh: ProjectSpec = { id: p.id, createdAt: p.createdAt, updatedAt: now, journey: "general", stage: "discover", attachments: [] };
-    return discovery(req, fresh, { ...ctx, p: fresh, shown: new Set(), deferred: new Set(), answered: new Set(), fileAck: undefined, fileKindQuestion: false, pre: [] }, opts, now, "מתחילים מחדש — ספרו לי מה תרצו לשלט, במילים שלכם.");
+    return discovery(req, fresh, { ...ctx, p: fresh, shown: new Set(), deferred: new Set(), answered: new Set(), fileAck: undefined, fileDetail: undefined, fileKindQuestion: false, pre: [] }, opts, now, "מתחילים מחדש — ספרו לי מה תרצו לשלט, במילים שלכם.");
   }
 
   if (ex.intents.outOfScope) return outOfScope(req, p, ctx, opts, now, ex.intents.outOfScope);
@@ -470,7 +476,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     ctx.shown.add("chain");
     chainTurn = true;
     const ref = nationalProjects.slice(0, 1).map((x) => `${x.summary.replace("החלפת", "החלפנו את")} של ${x.client}`)[0];
-    ctx.core = `פרויקט רב-סניפי מתחיל בסקר שטח ומנוהל ע״י מומחה — למשל, ${ref ?? "הסבות מיתוג ארציות"}.`;
+    ctx.core = `פרויקט רב-סניפי מתחיל בסקר שטח ומנוהל ע״י מומחה מאגרית${ref ? `; למשל, ${ref}` : ""}.`;
     ctx.lines.push(
       `פרויקטים רב-סניפיים הם תחום שבו למאגרית ניסיון מוכח — למשל ${ref ?? "הסבות מיתוג ארציות"}, ופרויקטים בפריסה ארצית גם עבור ${nationalProjects.slice(1).map((x) => x.client).join(", ")}. פרויקט כזה מתחיל בסקר שטח ומנוהל ע״י מומחה.`,
     );
@@ -572,7 +578,8 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     const cityOk = !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity") && !p.installation?.city;
     asks.push(askFor(first.key, p, product, segment, { askCity: cityOk }));
     askedKeys.push(first.key);
-    const pair = explicitHandoff ? undefined : PAIRS.find(([a]) => a === first.key)?.[1];
+    // a pair of questions only when nothing else competes for attention (no hand-off line, no new visualization)
+    const pair = explicitHandoff || vizShown ? undefined : PAIRS.find(([a]) => a === first.key)?.[1];
     const second = pair ? pending.find((d) => d.key === pair) : undefined;
     if (second) {
       asks.push(askFor(second.key, p, product, segment));
@@ -600,7 +607,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   if (ctx.question) askedKeys.push("dims");
 
   // variants belong to the visualization moment, next to a regular question — never next to a recommendation
-  if (primary === "asks" && p.journey === "store-sign" && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
+  if (primary === "asks" && !firstTurn && p.journey === "store-sign" && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
     ctx.shown.add("variants");
     ctx.pre.push({ type: "variants", id: "variants", title: "חלופות להשוואה", count: 3 });
   }
@@ -617,7 +624,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   if (!firstTurn) {
     textParts.push(...ctx.lead);
-    if (ctx.fileAck) textParts.push(`${ctx.fileAck}.`);
+    if (ctx.fileAck) textParts.push(`${ctx.fileAck}${ctx.fileDetail ? ` — ${ctx.fileDetail}` : ""}.`);
     if (ackLine) textParts.push(ackLine);
     if (intro) textParts.push(intro);
     if (handoffLine) textParts.push(handoffLine);
@@ -639,10 +646,12 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       qtyAssumed = true;
     }
     if (p.needsHuman && !ctx.shown.has("handoff-shown")) handoffNow = true;
+    // never "סיימנו לאפיין" while required details are missing; "כמעט" only when little is missing
+    const missingHead = missing.length > 3 ? "סיכום ביניים — חסר עוד" : "כמעט סיימנו — חסר עוד";
     const summaryLine = missing.length
-      ? `כמעט סיימנו — חסר עוד: ${missing.join(", ")}. אפשר להשלים כאן, או שהצוות ישלים איתכם.`
+      ? `${missingHead}: ${missing.join(", ")}. אפשר להשלים כאן, או שהצוות ישלים איתכם.`
       : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${shortName(product)}` : ""}.`;
-    core = missing.length ? `כמעט סיימנו — חסר עוד: ${missing.join(", ")}.` : "סיימנו לאפיין — הנה סיכום הפרויקט.";
+    core = missing.length ? `${missingHead}: ${missing.join(", ")}.` : "סיימנו לאפיין — הנה סיכום הפרויקט.";
 
     // one related block next to summary + quote form: an open recommendation (re-offered ABOVE the summary, so it is
     // never silently dropped) › the optional installation city › a catalog upsell
@@ -839,8 +848,8 @@ function applyFileEffects(ctx: Ctx, received: Attachment[]) {
       return n > 1 ? `${n} ${KIND_ACK[k]![1]}` : KIND_ACK[k]![0];
     });
     const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} ו${parts[parts.length - 1]}` : parts[0];
-    const suffix = known.includes("design-file") ? " — הטקסט והצבעים יהיו לפי הקובץ, והוא ייבדק מקצועית לפני ייצור" : known.includes("storefront-photo") ? " — ההדמיה תוצג עליה" : "";
-    ctx.fileAck = `קיבלתי ${list}${suffix}`;
+    ctx.fileAck = `קיבלתי ${list}`;
+    ctx.fileDetail = known.includes("design-file") ? "הטקסט והצבעים יהיו לפי הקובץ, והוא ייבדק מקצועית לפני ייצור" : known.includes("storefront-photo") ? "ההדמיה תוצג עליה" : undefined;
   } else if (kinds.length && kinds.every((k) => k === "voice-note")) ctx.fileAck = "תמללתי את ההודעה הקולית";
   if (kinds.includes("other")) {
     ctx.fileKindQuestion = true;
@@ -868,6 +877,8 @@ function dimsSane(p: ProjectSpec, w: number, h: number) {
 function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: string) {
   let p = ctx.p;
   const asked = new Set(lastAsked);
+  // a bare "כן" / "לא" answers the recommendation that leads the turn — never also its companion question
+  const yesNo = (ex.intents.yes || ex.intents.no) && !lastAsked.some((k) => k.startsWith("rec:"));
   const patch: Partial<ProjectSpec> = {};
 
   // dimensions: conflict / sanity
@@ -935,7 +946,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.surface) inst.surface = ex.surface;
   if (ex.city) inst.city = ex.city;
   // short yes/no answers to the question we just asked
-  if (ex.intents.yes || ex.intents.no) {
+  if (yesNo) {
     const yes = !!ex.intents.yes;
     if (asked.has("install") && inst.needed === undefined) inst.needed = yes;
     if (asked.has("installDetails") && isLitP(p) && inst.electricityPoint === undefined && p.installation?.electricityPoint === undefined) inst.electricityPoint = yes;
@@ -947,7 +958,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.needsDesign) design.needsDesign = true;
   if (ex.hasBrandBook !== undefined) design.hasBrandBook = ex.hasBrandBook;
   if (ex.websiteUrl) design.websiteUrl = ex.websiteUrl;
-  if ((ex.intents.yes || ex.intents.no) && asked.has("designFile") && design.hasPrintReadyFile === undefined) {
+  if (yesNo && asked.has("designFile") && design.hasPrintReadyFile === undefined) {
     design.hasPrintReadyFile = !!ex.intents.yes;
     if (ex.intents.no) design.needsDesign = true;
   }
@@ -976,7 +987,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.reflective !== undefined) fin.reflective = ex.reflective;
   if (ex.mountingHoles !== undefined) fin.mountingHoles = ex.mountingHoles;
   if (ex.doubleSided) fin.doubleSided = true;
-  if ((ex.intents.no || /^(בלי|ללא)\s*(תוספות)?$/.test(text.trim())) && asked.has("finishing") && p.journey === "parking") {
+  if (((yesNo && ex.intents.no) || /^(בלי|ללא)\s*(תוספות)?$/.test(text.trim())) && asked.has("finishing") && p.journey === "parking") {
     fin.reflective = false;
     fin.mountingHoles = false;
   }
@@ -988,7 +999,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
     ctx.deferred.add("designAssets");
     ctx.deferred.add("brandBook");
   }
-  if (/^(דלג|תדלג|דלגו|נמשיך|אחר\s*כך|נשלח\s*(?:אחר\s*כך|בהמשך)|לא\s*עכשיו)[\s.!]*$/.test(text.trim()) || (ex.intents.no && lastAsked.some((k) => ["photo", "designAssets", "designUpload", "colors", "brandBook", "installCity"].includes(k)))) {
+  if (/^(דלג|תדלג|דלגו|נמשיך|אחר\s*כך|נשלח\s*(?:אחר\s*כך|בהמשך)|לא\s*עכשיו)[\s.!]*$/.test(text.trim()) || (yesNo && ex.intents.no && lastAsked.some((k) => ["photo", "designAssets", "designUpload", "colors", "brandBook", "installCity"].includes(k)))) {
     for (const k of lastAsked) if (!k.startsWith("rec:")) ctx.deferred.add(k);
   }
   if (/(לפי\s*הלוגו|תבחרו\s*אתם|לא\s*משנה)/.test(text) && asked.has("colors")) ctx.deferred.add("colors");
@@ -1360,8 +1371,11 @@ function handoffBlock(reason?: string): UIBlock {
   return { type: "handoff", id: "handoff", title: "לדבר עם מומחה מאגרית", reason: reason ?? `אפשר גם להתקשר: ${business.phone.display}` };
 }
 
-function quoteFormShown(req: ChatRequest, shown: Set<string>): boolean {
-  return shown.has("quote-form") || req.history.some((m) => m.role === "assistant" && (m.ui ?? []).some((b) => b?.type === "quote-form"));
+/** the quote form is live = it is in the latest assistant message (older blocks collapse in the UI) */
+function quoteFormLive(req: ChatRequest, p: ProjectSpec, shown: Set<string>): boolean {
+  const lastAssistant = [...req.history].reverse().find((m) => m.role === "assistant");
+  if (lastAssistant) return (lastAssistant.ui ?? []).some((b) => b?.type === "quote-form");
+  return shown.has("quote-form") && (p.stage === "summary" || p.stage === "quote-requested"); // resumed project, no history
 }
 
 function finishPlan(req: ChatRequest, p: ProjectSpec, ctx: Ctx, text: string, blocks: UIBlock[], suggestions: string[], now: string, askedKeys: string[] = [], extra: Partial<Plan> = {}): Plan {
@@ -1417,7 +1431,7 @@ function discovery(req: ChatRequest, p: ProjectSpec, ctx: Ctx, _opts: PlanOpts, 
     // ≤ 2 sentences: greeting with AI disclosure + one sentence (a file question wins over the general lead)
     parts.push(GREETING, ctx.fileKindQuestion ? `${ctx.fileAck ? `${ctx.fileAck}, ו` : ""}${FILE_KIND_QUESTION.replace(/^קיבלתי — /, "קיבלתי קובץ — ")}` : composeFirstLine(ctx.fileAck, undefined, core, false, ""));
   } else {
-    if (ctx.fileAck) parts.push(`${ctx.fileAck}.`);
+    if (ctx.fileAck) parts.push(`${ctx.fileAck}${ctx.fileDetail ? ` — ${ctx.fileDetail}` : ""}.`);
     if (ctx.fileKindQuestion) parts.push(FILE_KIND_QUESTION);
     parts.push(...ctx.lines, core);
     if (extra) parts.push(extra);

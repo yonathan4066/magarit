@@ -219,7 +219,7 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
       const hasLogo = p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file");
       return {
         text: hasLogo ? "מה ייכתב על השלט? בדרך כלל שם העסק." : "מה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).",
-        short: "מה ייכתב על השלט — בדרך כלל שם העסק?",
+        short: "מה ייכתב על השלט (בדרך כלל שם העסק)?",
         blocks: [
           { type: "text-content", id: "text", title: "שם העסק / הכיתוב", text: p.text, placeholder: "שם העסק" },
           ...(hasLogo ? [] : [{ type: "upload-request" as const, id: "logo", title: "לוגו (לא חובה)", kinds: ["logo" as const], hint: "AI / PDF / SVG — או PNG באיכות גבוהה", optional: true }]),

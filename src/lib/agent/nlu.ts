@@ -241,7 +241,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   ex.intents.yes = /^(כן|בטח|בהחלט|מאשר|מאשרת|אוקיי|אוקי|ok|סגור|מעולה|יאללה|נשמע טוב|כן תודה|כן,? בבקשה|למה לא|קדימה)[\s!.,]*$/i.test(text);
   ex.intents.no = /^(לא|לא תודה|לא צריך|לא,? תודה|עדיף שלא|לא רוצה)[\s!.,]*$/.test(text);
   ex.intents.finish = /(זהו|זה הכל|זה הכול|סיימנו|תסכם|תסכמו|סכם|סיכום|אפשר\s*לסכם)/.test(t);
-  ex.intents.restart = /(להתחיל\s*מחדש|מההתחלה|פרויקט\s*חדש|התחל\s*מחדש)/.test(t);
+  ex.intents.restart = /(להתחיל\s*מחדש|מההתחלה|פרויקט\s*חדש|התחל\s*מחדש|נתחיל\s*מחדש|מתחילים\s*מחדש)/.test(t);
 
   /* journey scoring */
   const sc = ex.journeyScores;

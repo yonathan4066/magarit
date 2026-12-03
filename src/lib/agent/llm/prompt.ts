@@ -65,6 +65,8 @@ export function buildSystemPrompt(input: LlmAssistInput): string {
     "",
     `מצב הפרויקט כפי שהמערכת הבינה: ${projectSummary(input.project)}`,
     `השאלה הבאה שהמערכת תציג בממשק (נסחו הקדמה קצרה אליה): ${input.next.slots.join(", ") || "סיכום / אין"} — "${input.next.prompt.slice(0, 300)}"`,
+    // first assistant turn: the engine prepends the AI disclosure and keeps the reply to two short sentences in total
+    ...(input.req.history.some((m) => m.role === "assistant") ? [] : ["זו התשובה הראשונה בשיחה: כתבו משפט אחד קצר בלבד (בלי ברכה ובלי הצגה עצמית — הגילוי שאתם עוזר AI מתווסף אוטומטית)."]),
   ].join("\n");
 }
 
