@@ -135,6 +135,7 @@
   pointer-events: none;
 }
 .sign::before {
+  text-shadow: none;
   color: transparent;
   background: linear-gradient(180deg, #5d5a55 0%, #46443f 46%, #3a3834 54%, #4d4a45 100%);
   -webkit-background-clip: text;
