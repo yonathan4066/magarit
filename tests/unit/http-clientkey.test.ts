@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { __resetClientIdentityWarningsForTests, clientIdentity, clientKey, normalizeIp, RL_SESSION_COOKIE } from "@/lib/server/http";
-import { guard } from "@/lib/server/request";
-import { __resetRateLimitsForTests } from "@/lib/server/rate-limit";
+import { chargeGlobal, guard } from "@/lib/server/request";
+import { __resetRateLimitsForTests, hitCount } from "@/lib/server/rate-limit";
 
 const req = (h: Record<string, string>) => new Request("http://localhost/api/x", { method: "POST", headers: h });
 
@@ -63,17 +63,80 @@ describe("clientKey (rate-limit identity): configured trusted header", () => {
   });
 });
 
-describe("local E2E profile: next start fills X-Forwarded-For with the socket address when the client sent none", () => {
-  it("all Playwright traffic shares the loopback key; ×50 per-key limits cover ~30 leads and ~200 chat turns", async () => {
+describe("S2 residual: production with NOTHING configured fails safe (as CLIENT_IP_HEADER=none)", () => {
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  it("ignores client-sent X-Forwarded-For / X-Real-IP and uses the per-browser cookie identity", () => {
+    const a = clientIdentity(req({ "x-forwarded-for": "203.0.113.5" }));
+    const b = clientIdentity(req({ "x-forwarded-for": "203.0.113.5", "x-real-ip": "203.0.113.5" }));
+    expect(a.source).toBe("anonymous");
+    expect(a.key).not.toBe("203.0.113.5");
+    expect(a.key).not.toBe(b.key); // rotating XFF no longer selects (or shares) a bucket
+  });
+
+  it("logs ONE [security] warning that says what it does instead", () => {
+    for (let i = 0; i < 5; i++) clientKey(req({ "x-forwarded-for": `203.0.113.${i}` }));
+    const msgs = vi.mocked(console.warn).mock.calls.map((c) => String(c[0]));
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0]).toMatch(/^\[security\] CLIENT_IP_HEADER \/ TRUSTED_PROXY_HOPS are not set\. Fail-safe/);
+  });
+
+  it("an explicit configuration is honoured in production: TRUSTED_PROXY_HOPS alone implies X-Forwarded-For", () => {
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "1");
+    expect(clientKey(req({ "x-forwarded-for": "6.6.6.6, 203.0.113.7" }))).toBe("203.0.113.7");
+    vi.stubEnv("TRUSTED_PROXY_HOPS", "");
+    vi.stubEnv("CLIENT_IP_HEADER", "x-forwarded-for");
+    expect(clientKey(req({ "x-forwarded-for": "6.6.6.6, 203.0.113.8" }))).toBe("203.0.113.8");
+    expect(vi.mocked(console.warn)).not.toHaveBeenCalled();
+  });
+
+  it("development / tests keep the X-Forwarded-For default (next dev fills it with the socket address)", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    expect(clientKey(req({ "x-forwarded-for": "::ffff:127.0.0.1" }))).toBe("127.0.0.1");
+  });
+});
+
+describe("local E2E profile: next start, NODE_ENV=production, no CLIENT_IP_HEADER, RATE_LIMIT_SCALE=50, all from localhost", () => {
+  beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("RATE_LIMIT_SCALE", "50");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const loopback = (i: number) => req({ "x-forwarded-for": i % 2 ? "::1" : "::ffff:127.0.0.1" });
-    expect(clientKey(loopback(0))).toBe("127.0.0.1");
+  });
+  // next start adds the socket address as X-Forwarded-For; with the fail-safe it is ignored → cookie identities
+  const loopback = (i: number, cookie?: string) => req({ "x-forwarded-for": i % 2 ? "::1" : "::ffff:127.0.0.1", ...(cookie ? { cookie } : {}) });
+
+  it("one browser context (keeps its magarit_rl cookie): ~30 leads and ~200 chat turns pass", async () => {
+    const first = clientIdentity(loopback(0));
+    if (first.source !== "anonymous") throw new Error("unreachable");
+    const cookie = `${RL_SESSION_COOKIE}=${first.cookieValue}`;
     const out = [];
-    for (let i = 0; i < 30; i++) out.push(await guard(loopback(i), "leads", 5, 600_000, { globalLimit: 100 }));
-    for (let i = 0; i < 200; i++) out.push(await guard(loopback(i), "chat", 30, 60_000, { globalLimit: 600 }));
+    for (let i = 0; i < 30; i++) {
+      const r = loopback(i, cookie);
+      out.push(await guard(r, "leads", 5, 600_000, { globalLimit: 100, charge: "on-commit" }), chargeGlobal(r));
+    }
+    for (let i = 0; i < 200; i++) {
+      const r = loopback(i, cookie);
+      out.push(await guard(r, "chat", 30, 60_000, { globalLimit: 600, charge: "on-commit" }), chargeGlobal(r));
+    }
     expect(out.every((r) => r === null)).toBe(true);
+  });
+
+  it("cookieless API calls (fresh key each) stay far below the ×50 global ceilings, even if every one is valid", async () => {
+    const out = [];
+    for (let i = 0; i < 30; i++) {
+      const r = loopback(i);
+      out.push(await guard(r, "leads", 5, 600_000, { globalLimit: 100, charge: "on-commit" }), chargeGlobal(r));
+    }
+    for (let i = 0; i < 200; i++) {
+      const r = loopback(i);
+      out.push(await guard(r, "chat", 30, 60_000, { globalLimit: 600, charge: "on-commit" }), chargeGlobal(r));
+    }
+    expect(out.every((r) => r === null)).toBe(true);
+    expect(hitCount("leads:*", { global: true })).toBe(30); // charged, and far below 100 × 50
+    expect(hitCount("chat:*", { global: true })).toBe(200); // far below 600 × 50
   });
 });
 
@@ -109,12 +172,26 @@ describe("production without a trusted IP (S2): per-browser cookie, never one sh
     expect(forged.source).toBe("anonymous");
   });
 
-  it("warns once when CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS are unset, and once when no trusted IP is present", () => {
+  it("warns once when CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS are unset (the fail-safe), with no per-request noise", () => {
     const warn = vi.mocked(console.warn);
     for (let i = 0; i < 5; i++) clientKey(req({}));
     const msgs = warn.mock.calls.map((c) => String(c[0]));
     expect(msgs.filter((m) => m.includes("CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS are not set"))).toHaveLength(1);
-    expect(msgs.filter((m) => m.includes("no trusted client IP"))).toHaveLength(1);
+    expect(msgs).toHaveLength(1);
+  });
+
+  it("warns once when a header IS configured but requests arrive without it (proxy bypassed / misconfigured)", () => {
+    vi.stubEnv("CLIENT_IP_HEADER", "x-real-ip");
+    for (let i = 0; i < 5; i++) expect(clientIdentity(req({})).source).toBe("anonymous");
+    const msgs = vi.mocked(console.warn).mock.calls.map((c) => String(c[0]));
+    expect(msgs).toHaveLength(1);
+    expect(msgs[0]).toMatch(/no usable client IP in the configured header \(CLIENT_IP_HEADER=x-real-ip\)/);
+  });
+
+  it("CLIENT_IP_HEADER=none: the cookie fallback is the intended mode — no warning", () => {
+    vi.stubEnv("CLIENT_IP_HEADER", "none");
+    for (let i = 0; i < 5; i++) clientKey(req({ "x-forwarded-for": "203.0.113.5" }));
+    expect(vi.mocked(console.warn)).not.toHaveBeenCalled();
   });
 
   it("no config warning when the deployment configured its header", () => {
@@ -135,20 +212,14 @@ describe("production without a trusted IP (S2): per-browser cookie, never one sh
     expect(await guard(req({}), "leads", 5, 600_000)).toBeNull(); // a different (new) browser
   });
 
-  it("clients that drop the cookie are held by the route's global ceiling", async () => {
+  it("clients that drop the cookie are held by the route's global ceiling (charged per valid request)", async () => {
     vi.stubEnv("RATE_LIMIT_SCALE", "1");
     const out = [];
-    for (let i = 0; i < 120; i++) out.push(await guard(req({}), "leads", 5, 600_000));
+    for (let i = 0; i < 120; i++) {
+      const r = req({});
+      out.push((await guard(r, "leads", 5, 600_000, { charge: "on-commit" })) ?? chargeGlobal(r));
+    }
     expect(out.filter((r) => r === null)).toHaveLength(100);
     expect(out.filter((r) => r?.status === 429)).toHaveLength(20);
-  });
-
-  it("cookie-fallback profile (RATE_LIMIT_SCALE=50, no trusted IP): 30 leads and 200 chat turns stay below the ceilings", async () => {
-    vi.stubEnv("RATE_LIMIT_SCALE", "50");
-    const leads = [];
-    for (let i = 0; i < 30; i++) leads.push(await guard(req({}), "leads", 5, 600_000, { globalLimit: 100 }));
-    const chat = [];
-    for (let i = 0; i < 200; i++) chat.push(await guard(req({}), "chat", 30, 60_000, { globalLimit: 600 }));
-    expect([...leads, ...chat].every((r) => r === null)).toBe(true);
   });
 });

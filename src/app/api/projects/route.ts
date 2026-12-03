@@ -1,5 +1,5 @@
 import { jsonError, jsonOk, parseJson } from "@/lib/server/http";
-import { guard, ipHash } from "@/lib/server/request";
+import { chargeGlobal, guard, ipHash } from "@/lib/server/request";
 import { LEAD_LINK_COOKIE_PATH, LEAD_LINK_MAX_AGE_SEC, leadLinkCookieName, saveProject, saveProjectInput } from "@/lib/server/projects";
 import { specHash } from "@/lib/server/canonical";
 import { audit } from "@/lib/server/audit";
@@ -16,11 +16,13 @@ export const dynamic = "force-dynamic";
  * project it owns (S5) — see leadLinkCookieName in lib/server/projects.
  */
 export async function POST(req: Request) {
-  const blocked = await guard(req, "projects", 60, 60_000);
+  const blocked = await guard(req, "projects", 60, 60_000, { charge: "on-commit" });
   if (blocked) return blocked;
   // ~8MB: allows one PNG visualization data URL (persisted as an upload and replaced by its URL)
   const [body, err] = await parseJson(req, saveProjectInput, 12_000_000);
   if (err) return err;
+  const over = chargeGlobal(req); // global ceiling: valid requests only (N2)
+  if (over) return over;
   try {
     const token = req.headers.get("x-share-token") || body.shareToken;
     const res = await saveProject({ project: body.project as ProjectSpec, transcript: body.transcript as ChatMessage[] | undefined }, { shareToken: token || undefined });

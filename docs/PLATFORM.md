@@ -1,10 +1,11 @@
 # Platform / Backend (Agent F)
 
 ## Endpoints
-| Endpoint | Purpose | Guard |
-|---|---|---|
-Limits are "per client / whole route" per window (see "Deployment security" for what a client is). JSON bodies are
-streamed with a byte cap and answered `413` as soon as it is crossed.
+Limits are "per client / whole route" per window (see "Deployment security" for what a client is). The per-client
+limit counts **every** request; the whole-route ceiling counts only requests that passed validation and the anti-bot
+checks and are about to do real work (N2), so a flood of invalid requests cannot switch a route off for everyone.
+Every body — JSON, multipart and urlencoded forms — is streamed with a byte cap and answered `413` as soon as the cap
+is crossed; `req.formData()` / `req.json()` / `req.text()` are never called on an unbounded body.
 
 | Endpoint | Purpose | Guard |
 |---|---|---|
@@ -20,9 +21,17 @@ streamed with a byte cap and answered `413` as soon as it is crossed.
 | `POST /api/brand-scan` | `{url}` → brand signals (never raw HTML) | SSRF-hardened, 10 / 100 per min, 2 KB |
 | `POST /api/payments` | MOCK — never charges | `x-share-token`, 10 / 200 per min, 1 KB |
 | `GET /api/health` | `{ok, status}` only (integration modes are on `/admin/integrations`) | — |
-| `/admin/**` | back-office | HMAC cookie, login 10/15 min per client + 30 failed logins / 15 min globally, noindex |
+| `POST /admin/api/login` | form `password` → `303 /admin` or `/admin/login?e=…` | urlencoded only, 4 KB (`413` above), 10 attempts / 15 min per client, "under attack" mode after 30 failed logins / 15 min (see below) |
+| `POST /admin/api/leads/:id/status` | form `status` | admin session, urlencoded only, 1 KB |
+| `/admin/**` | back-office | HMAC cookie, `ADMIN_PASSWORD` of 12+ characters in production, noindex |
 
 `RATE_LIMIT_SCALE` (default 1) multiplies every limit and ceiling (applied centrally in `rateLimit()`) — set only for local E2E.
+
+What counts toward a whole-route ceiling (`guard(…, { charge: "on-commit" })` + `chargeGlobal(req)`):
+leads — schema-valid, not honeypot, not too fast; chat / events / approvals / projects — schema-valid; brand-scan — a
+URL that passed the static SSRF check; uploads — a file that passed the type sniff, per-kind policy, size and
+dimension checks; payments — an authorised request (project + share token); `GET`/`DELETE /api/projects/:id` — a
+well-formed id. A saturated route still answers `429` before reading any body.
 
 ## Access model for files and projects
 Uploaded files and projects are **capability URLs**: reachable only by a random nanoid (~126 bits); there is no public listing. Write/delete/approve need the project `shareToken`, kept only in the creator's browser (`localStorage["magarit:project-token:<id>"]`). Raster uploads (JPEG/PNG/WEBP) are re-encoded with sharp, which strips EXIF/GPS metadata.
@@ -42,9 +51,14 @@ so the IP can only come from a header that **your** proxy or platform sets. Whic
 configuration; nothing else is consulted (X-Real-IP is ignored unless it is the configured header).
 
 `next start` fills `X-Forwarded-For` with the socket address only when the client sent none and keeps a client-sent
-value unchanged. So the default (`x-forwarded-for`, 1 hop) is safe only behind a proxy that appends or overwrites it;
-an app reachable directly must use `CLIENT_IP_HEADER=none`. (Local E2E: Playwright talks to `localhost`, so every
-request keys on the loopback address, exactly as before; `RATE_LIMIT_SCALE=50` covers it.)
+value unchanged. So `x-forwarded-for` is safe only behind a proxy that appends or overwrites it, and it must be chosen
+explicitly.
+
+**Production with nothing configured fails safe** (neither `CLIENT_IP_HEADER` nor `TRUSTED_PROXY_HOPS` set): no header
+is trusted, exactly as with `CLIENT_IP_HEADER=none` — limits key on the signed per-browser cookie plus the per-route
+global ceilings (below), and one `[security]` warning is logged at the first request. Configure the header for your
+host to get per-IP limits. Development and unit tests (`NODE_ENV` ≠ `production`) keep the old default,
+`x-forwarded-for` with 1 hop (`next dev` fills it with the socket address).
 
 | Host | Setting | Notes |
 |---|---|---|
@@ -54,16 +68,40 @@ request keys on the loopback address, exactly as before; `RATE_LIMIT_SCALE=50` c
 | Cloudflare in front | `CLIENT_IP_HEADER=cf-connecting-ip` | Only if the origin accepts traffic from Cloudflare IPs only. |
 | No proxy (exposed directly) | `CLIENT_IP_HEADER=none` | Not recommended. Every limit then works per browser cookie + global ceilings only. |
 
-- Unset in production → the app assumes `x-forwarded-for` with one proxy and logs a one-time `[security]` warning.
+- Setting only `TRUSTED_PROXY_HOPS` implies `CLIENT_IP_HEADER=x-forwarded-for`.
 - IPv6 clients are grouped per /64.
-- **No trusted IP in production** (misconfigured proxy, direct access, local E2E): limits key on a signed, httpOnly,
-  `SameSite=Lax` per-browser cookie `magarit_rl` (24 h; `RATE_LIMIT_SECRET` signs it). It is a strictly-necessary
-  security cookie, set only in this fallback, and logged once as a warning. Clients that drop or forge it get a fresh
-  key per request and are held by the **per-route global ceilings** (second number in the table above), which apply
-  in every mode, so rotating keys (spoofed headers, dropped cookies) always hits a ceiling.
-- **Admin login:** besides 10 attempts / 15 min per client, a global ceiling of **30 failed logins / 15 min** locks every
-  login (even with the right password) until the window ends. The login route still shows "wrong password" while it is
-  locked; `adminLoginLocked()` is exported for a route that wants to show the rate message instead.
+- **No trusted IP in production** (nothing configured, `none`, a configured header missing from the request, local
+  E2E): limits key on a signed, httpOnly, `SameSite=Lax` per-browser cookie `magarit_rl` (24 h; `RATE_LIMIT_SECRET`
+  signs it). It is a strictly-necessary security cookie, set only in this fallback. Clients that drop or forge it get a
+  fresh key per request and are held by the **per-route global ceilings** (second number in the table above), which
+  apply in every mode, so rotating keys with *valid* requests always hits a ceiling. A configured header that is
+  missing from a request is logged once as a warning (proxy bypassed or misconfigured).
+- **Local E2E** (`next start`, `NODE_ENV=production`, no `CLIENT_IP_HEADER`, all from `localhost`): the fail-safe
+  applies, so each Playwright browser context gets its own `magarit_rl` key and cookieless API calls get a fresh key
+  each. With `RATE_LIMIT_SCALE=50` the whole-route ceilings (leads 5 000 / 10 min, chat 30 000 / min) are far above the
+  suite's ~30 leads and ~200 chat turns.
+
+### Admin login (`/admin/api/login`)
+- **Password:** in production `ADMIN_PASSWORD` must be set and at least **12 characters**; otherwise `/admin` is
+  disabled (the login page shows the "disabled" message) and a one-time `[security]` warning says why. Development
+  without it uses `magarit-admin`.
+- **Body:** `application/x-www-form-urlencoded` only, at most 4 KB, streamed (`413` as soon as it is crossed). Other
+  content types redirect to `e=1` without reading the body; neither counts as a failed login.
+- **Per client:** 10 attempts (right or wrong) per 15 min → `e=rate`.
+- **Under attack:** after **30 failed logins / 15 min** across all clients (fixed window), the login is *not* locked.
+  While the signal holds, an attempt is refused with `e=rate` only when it comes from
+  - a client that has itself failed in the window (IPv6: anywhere in the same /48), or
+  - a cookie-fallback identity (no trusted client IP), because those are free to mint,
+
+  unless the browser holds the **trusted-device cookie** `magarit_admin_device` (httpOnly, `SameSite=Strict`, Secure,
+  `Path=/admin/api/login`, 30 days), set on every successful login and signed with the admin secret bound to the
+  current password (changing `ADMIN_PASSWORD` revokes it). So the real admin can always log in from a browser that
+  logged in before, and — when a client-IP header is configured — from any clean IP; a brute force gets one guess per
+  fresh IP (or /48) per window once the ceiling is reached. Failure markers are kept in the never-evicted store.
+  With the cookie fallback (no trusted IP), a *new* browser cannot log in while under attack: configure
+  `CLIENT_IP_HEADER`.
+- The login page shows `e=rate` as "too many attempts, try again in 15 minutes" for both the per-client limit and the
+  under-attack refusal. Every failure is in the audit log (`admin.login_failed`, hashed client key).
 
 ### Leads and outbound email
 - **Project link (S5):** a lead is linked to `projectId` (status → `quote-requested`, spec in the emails, project link)
@@ -71,16 +109,21 @@ request keys on the loopback address, exactly as before; `RATE_LIMIT_SCALE=50` c
   `magarit_pl_<projectId>` (`Path=/api/leads`, `SameSite=Strict`, 2 h) that `POST /api/projects` hands to the owner's
   browser — the quote form always saves the project right before sending the lead. Otherwise the lead is stored
   unlinked with `unverifiedProjectId` and a note in its summary.
-- **Customer confirmation (S3):** fixed greeting and body; only the catalog product name, numeric dimensions / quantity
-  and the (verified) project link — never the name, message, notes, sign text or business type. Capped at 3 per
-  recipient mailbox (`+tags` folded) and 3 per project per 24 h; over the cap the lead is still stored and the team still
-  notified (`customerCopy: "skipped"`). The team notification may contain the customer's text, HTML-escaped.
+- **Customer confirmation (S3):** fixed greeting and body; only the catalog product name and numeric dimensions /
+  quantity — never the name, message, notes, sign text or business type, and **no link to the project page** (N9: that
+  page shows the submitter's text, and the submitter may not own the inbox; a fixed line says the project can be
+  reopened from the browser that created it). Capped at 3 per recipient mailbox (`+tags` folded) and 3 per project per
+  24 h, counted in the never-evicted global store (N8: a flood of other rate-limit keys cannot reset them; they reset on
+  a process restart). Over the cap the lead is still stored and the team still notified (`customerCopy: "skipped"`).
+  The team notification may contain the customer's text, HTML-escaped, and links to the project.
 - Subjects are stripped of CR/LF and bidi controls; lead names, companies, phones and emails must be single-line and free
   of control and bidi-override characters.
 
 ### Request bodies
-The app streams every JSON body with a byte cap (see table) and every upload with a 15 MB cap, so a chunked body cannot
-exhaust memory. Still set an upstream limit (nginx `client_max_body_size 13m;`; Vercel caps at 4.5 MB).
+The app streams every JSON body with a byte cap (see table), every upload with a 15 MB cap and the admin forms with a
+4 KB / 1 KB cap (`readFormCapped`, urlencoded only), so a chunked body cannot exhaust memory. Still set an upstream
+limit (nginx `client_max_body_size 13m;`; Vercel caps at 4.5 MB) and an upstream request-rate limit: invalid requests
+are held only by the per-client limits (and the byte caps), not by the whole-route ceilings.
 
 ## Digital approval
 "אישור דיגיטלי מקומי — לא חתימה אלקטרונית מאושרת לפי חוק חתימה אלקטרונית". It records the signer's name, ISO time, version, SHA-256 of the canonical spec and a hashed IP. A certified signature provider (DocuSign or Comsign) can be added later behind the same endpoint.

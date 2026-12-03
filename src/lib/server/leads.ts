@@ -62,6 +62,9 @@ function customerFacts(project: ProjectSpec | null): CustomerFacts | undefined {
 /**
  * Customer copies go to an address the submitter typed, so they are capped (S3): per recipient mailbox and per
  * project, per 24 h (RATE_LIMIT_SCALE applies, as for every limit). Both are checked before either is counted.
+ * The counters live in the never-evicted GLOBAL store (N8): a flood of other rate-limit keys cannot reset them.
+ * They are bounded by real leads (one entry per recipient / linked project, ≤ the leads route's global ceiling per
+ * window), and expired windows are swept.
  */
 export const CUSTOMER_COPY_CAP = { perRecipient: 3, perProject: 3, windowMs: 24 * 3600_000 };
 
@@ -74,7 +77,7 @@ function mailboxKey(email: string): string {
 function takeCustomerCopySlot(email: string, projectId: string | undefined): boolean {
   const keys = [{ key: `customer-copy:to:${mailboxKey(email)}`, limit: CUSTOMER_COPY_CAP.perRecipient }];
   if (projectId) keys.push({ key: `customer-copy:project:${projectId}`, limit: CUSTOMER_COPY_CAP.perProject });
-  const opts = (limit: number) => ({ limit, windowMs: CUSTOMER_COPY_CAP.windowMs });
+  const opts = (limit: number) => ({ limit, windowMs: CUSTOMER_COPY_CAP.windowMs, global: true });
   if (!keys.every((k) => rateLimit(k.key, { ...opts(k.limit), peek: true }).ok)) return false;
   for (const k of keys) rateLimit(k.key, opts(k.limit));
   return true;

@@ -1,5 +1,5 @@
 import { jsonError, jsonOk, parseJson, readCookie } from "@/lib/server/http";
-import { guard, ipHash } from "@/lib/server/request";
+import { chargeGlobal, guard, ipHash } from "@/lib/server/request";
 import { leadInputSchema, spamVerdict } from "@/lib/server/lead-rules";
 import { createLead, spamLog } from "@/lib/server/leads";
 import { leadLinkCookieName } from "@/lib/server/projects";
@@ -20,9 +20,12 @@ const FAILED_MSG = `הפרטים נשמרו אצלנו, אבל שליחת הפנ
  *
  * `projectId` is linked to the lead only with that project's share token (S5): header `x-share-token`, or the
  * httpOnly lead-link cookie that POST /api/projects sets for its owner. Without it the lead is stored unlinked.
+ *
+ * Limits: 5 per client per 10 min (every request), and 100 per 10 min for the whole route — charged only for leads
+ * that passed validation and the anti-bot checks (N2), so invalid / bot posts cannot shut the form for everyone.
  */
 export async function POST(req: Request) {
-  const blocked = await guard(req, "leads", 5, 10 * 60_000, { globalLimit: 100 });
+  const blocked = await guard(req, "leads", 5, 10 * 60_000, { globalLimit: 100, charge: "on-commit" });
   if (blocked) return blocked;
   const [body, err] = await parseJson(req, leadInputSchema, 32_000);
   if (err) return err;
@@ -37,6 +40,8 @@ export async function POST(req: Request) {
     void spamLog.append({ ts: new Date().toISOString(), reason: verdict, kind: body.kind }).catch(() => undefined);
     return jsonError(422, "הטופס נשלח מהר מדי. בדקו את הפרטים ונסו לשלוח שוב.");
   }
+  const over = chargeGlobal(req);
+  if (over) return over;
 
   try {
     const shareToken = body.projectId ? req.headers.get("x-share-token") || readCookie(req, leadLinkCookieName(body.projectId)) : null;

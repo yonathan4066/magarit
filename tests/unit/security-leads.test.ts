@@ -118,17 +118,33 @@ describe("customer confirmation email (S3)", () => {
     expect(c.text).toContain("שלום,");
   });
 
-  it("includes only catalog product name, numeric dimensions / quantity and the project link", () => {
+  it("includes only catalog product name and numeric dimensions / quantity", () => {
     const c = customerSummaryEmail(data());
     expect(c.html).toContain("אותיות תלת־ממד מוארות");
     expect(c.html).toContain("200 × 60 ס״מ");
     expect(c.text).toContain("כמות: 2");
-    expect(c.html).toContain("/project/abcdefghij12");
   });
 
-  it("no project link without a verified project, and non-numeric facts are dropped", () => {
+  it("N9: never links to the project page (it shows the submitter's text); a fixed line points to the browser instead", () => {
+    const c = customerSummaryEmail(data());
+    for (const out of [c.html, c.text]) {
+      expect(out).not.toContain("/project/");
+      expect(out).not.toContain("abcdefghij12");
+      expect(out).toContain("מהדפדפן שבו יצרתם אותם");
+    }
+    expect(c.html).not.toMatch(/<a [^>]*href="https?:/); // no web links at all (only tel: / mailto: in the footer)
+  });
+
+  it("the internal team email keeps the project link", () => {
+    const t = leadNotificationEmail(data());
+    expect(t.html).toContain("/project/abcdefghij12");
+    expect(t.text).toContain("/project/abcdefghij12");
+  });
+
+  it("without a verified project there is no project line, and non-numeric facts are dropped", () => {
     const c = customerSummaryEmail(data({ projectId: undefined, customerFacts: { widthCm: Number.NaN, heightCm: 60, quantity: -1 } as never }));
     expect(c.html).not.toContain("/project/");
+    expect(c.html).not.toContain("מהדפדפן שבו יצרתם אותם");
     expect(c.html).not.toContain("ס״מ");
     expect(c.text).not.toContain("כמות");
   });
@@ -217,7 +233,7 @@ describe("lead ↔ project linking needs the share token (S5) and customer copie
     expect((await getProject("victimProj0002"))!.status).toBe("draft");
   });
 
-  it("with the owner's token: linked, status → quote-requested, customer copy has catalog facts + link only", async () => {
+  it("with the owner's token: linked, status → quote-requested, customer copy has catalog facts only (no link, N9)", async () => {
     const saved = await saveProject({ project: project("ownerProj00001") });
     if (!saved.ok) throw new Error("save failed");
     const { lead } = await createLead(input({ projectId: "ownerProj00001" }), { shareToken: saved.stored.shareToken });
@@ -225,7 +241,7 @@ describe("lead ↔ project linking needs the share token (S5) and customer copie
     expect(lead.unverifiedProjectId).toBeUndefined();
     expect((await getProject("ownerProj00001"))!.status).toBe("quote-requested");
     const html = (await customerCopyOf(lead.id))!;
-    expect(html).toContain("/project/ownerProj00001");
+    expect(html).not.toContain("/project/");
     expect(html).toContain("200 × 60 ס״מ");
     expect(html).not.toContain("FAKE PRODUCT");
     expect(html).not.toContain("Your account is locked");
@@ -246,6 +262,20 @@ describe("lead ↔ project linking needs the share token (S5) and customer copie
     const perProject = [];
     for (let i = 0; i < 4; i++) perProject.push((await createLead(input({ email: `p${i}@example.com`, projectId: "cappedProj0001" }), { shareToken: saved.stored.shareToken })).lead.delivery.customer);
     expect(perProject).toEqual(["mocked", "mocked", "mocked", "skipped"]);
+  });
+
+  it("N8: the caps survive a flood of other rate-limit keys (they live in the never-evicted store)", async () => {
+    const { rateLimit, __bucketCountForTests } = await import("@/lib/server/rate-limit");
+    const saved = await saveProject({ project: project("evictProj00001") });
+    if (!saved.ok) throw new Error("save failed");
+    for (let i = 0; i < 3; i++) await createLead(input({ email: `evict+${i}@example.invalid`, projectId: "evictProj00001" }), { shareToken: saved.stored.shareToken });
+    const pre = (await createLead(input({ email: "evict+pre@example.invalid" }))).lead.delivery;
+    expect(pre).toMatchObject({ customer: "skipped", customerSkipReason: "cap" });
+    // the review's N8 attack: 56 000 requests with distinct keys evict the oldest per-key buckets
+    for (let i = 0; i < 60_000; i++) rateLimit(`events:198.18.${i >> 8}.${i & 255}:${i}`, { limit: 120, windowMs: 60_000 });
+    expect(__bucketCountForTests()).toBeLessThanOrEqual(50_000);
+    expect((await createLead(input({ email: "evict+post@example.invalid" }))).lead.delivery.customer).toBe("skipped");
+    expect((await createLead(input({ email: "other@example.invalid", projectId: "evictProj00001" }), { shareToken: saved.stored.shareToken })).lead.delivery.customer).toBe("skipped");
   });
 
   it("routes: POST /api/projects hands the owner an httpOnly lead-link cookie; POST /api/leads links only with it", async () => {
@@ -290,6 +320,53 @@ describe("lead ↔ project linking needs the share token (S5) and customer copie
       new Request("http://localhost:3000/api/leads", { method: "POST", headers: { ...h, "x-forwarded-for": "198.51.100.93", "x-share-token": token }, body: body.replace("routeProj00001", "routeProj00002") }),
     );
     expect((await leads.get((await cross.json()).leadId))!.projectId).toBeUndefined();
+  });
+
+  it("N2: 200 invalid lead posts from rotating keys do not block a valid lead", async () => {
+    const post = (ip: string, body: unknown) =>
+      leadsPOST(new Request("http://localhost:3000/api/leads", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify(body) }));
+    const statuses: Record<number, number> = {};
+    const now = Date.now();
+    for (let i = 0; i < 200; i++) {
+      // a mix of the cheap junk an attacker can send: empty body, schema-invalid, too-fast, honeypot — 5 per key
+      const junk = [{}, { kind: "contact", name: "x" }, { kind: "contact", name: "דנה", phone: "050-1234567", message: "שלט", startedAt: now }, { kind: "contact", name: "דנה", phone: "050-1234567", message: "שלט", startedAt: now - 10_000, website: "bot" }][i % 4];
+      const res = await post(`203.0.113.${Math.floor(i / 5)}`, junk);
+      statuses[res.status] = (statuses[res.status] ?? 0) + 1;
+    }
+    expect(statuses[429]).toBeUndefined(); // 5 per key: no per-client limit hit either
+    expect(statuses[422]).toBe(150);
+    expect(statuses[201]).toBe(50); // honeypot: plausible fake 201, nothing stored or sent
+    const { hitCount } = await import("@/lib/server/rate-limit");
+    expect(hitCount("leads:*", { global: true })).toBe(0);
+    const valid = await post("198.51.100.200", { kind: "contact", name: "דנה כהן", phone: "050-1234567", message: "שלט לחנות", startedAt: Date.now() - 10_000 });
+    expect(valid.status).toBe(201);
+    const body = await valid.json();
+    expect(Object.keys(body).sort()).toEqual(["customerCopy", "delivery", "leadId", "ok"]);
+    expect(body).toMatchObject({ ok: true, delivery: "mocked" });
+    expect(hitCount("leads:*", { global: true })).toBe(1);
+  });
+
+  it("N2: per-client limits still apply to invalid lead posts", async () => {
+    const res = [];
+    for (let i = 0; i < 6; i++)
+      res.push((await leadsPOST(new Request("http://localhost:3000/api/leads", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "198.51.100.201" }, body: "{}" }))).status);
+    expect(res).toEqual([422, 422, 422, 422, 422, 429]);
+  });
+
+  it("N2: valid leads are still held by the route's global ceiling (cost cap on outbound mail)", async () => {
+    const res = [];
+    for (let i = 0; i < 102; i++) {
+      const r = await leadsPOST(
+        new Request("http://localhost:3000/api/leads", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": `198.18.${i >> 8}.${i & 255}` },
+          body: JSON.stringify({ kind: "contact", name: "דנה כהן", phone: "050-1234567", message: "שלט לחנות", startedAt: Date.now() - 10_000 }),
+        }),
+      );
+      res.push(r.status);
+    }
+    expect(res.filter((s) => s === 201)).toHaveLength(100);
+    expect(res.slice(100)).toEqual([429, 429]);
   });
 
   it("route rejects a lead without startedAt (422, Hebrew)", async () => {

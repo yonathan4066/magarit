@@ -179,22 +179,25 @@ export function customerFactLines(f: CustomerFacts | undefined): SummaryLine[] {
   return lines;
 }
 
+/** Fixed text (no link): where the customer finds their project. */
+const PROJECT_IN_BROWSER = "את הפרויקט וההדמיה אפשר לפתוח שוב מהדפדפן שבו יצרתם אותם.";
+
 /**
  * Confirmation to the customer (transactional; no marketing content).
  * S3: this goes to an address the SUBMITTER typed, so it must not be usable as a relay for attacker-written text —
- * fixed greeting and body, no name / message / notes / sign text / business type, only catalog + numeric facts and
- * the project link (present only for a project whose share token the submitter proved).
+ * fixed greeting and body, no name / message / notes / sign text / business type, only catalog + numeric facts.
+ * N9: and NO link to the project page — that page shows the submitter's own text under Magarit's letterhead, and the
+ * submitter may not own the inbox. The customer already has the project in their browser; the team email keeps it.
  */
 export function customerSummaryEmail(d: LeadEmailData): { subject: string; html: string; text: string } {
   const subject = safeSubject(d.kind === "quote" ? "קיבלנו את בקשת הצעת המחיר שלכם — מאגרית מימד" : "קיבלנו את הפנייה שלכם — מאגרית מימד");
-  const projectUrl = d.projectId ? `${SITE_URL}/project/${encodeURIComponent(d.projectId)}` : null;
   const facts = customerFactLines(d.customerFacts);
   const received = d.kind === "quote" ? "בקשת הצעת המחיר שלכם הגיעה לצוות מאגרית." : "הפנייה שלכם הגיעה לצוות מאגרית.";
   const body = `
 <p style="margin:0 0 14px;">שלום,</p>
 <p style="margin:0 0 14px;">תודה שפניתם אלינו. ${received} נחזור אליכם בהקדם בטלפון שהשארתם.</p>
 ${facts.length ? `<h2 style="font-size:17px;margin:20px 0 4px;">פרטי הבקשה</h2>${specTable(facts)}` : ""}
-${projectUrl ? `<p style="margin:0 0 20px;">${button(projectUrl, "צפייה בפרויקט ובהדמיה")}</p>` : ""}
+${d.projectId ? `<p style="margin:0 0 20px;">${esc(PROJECT_IN_BROWSER)}</p>` : ""}
 <h2 style="font-size:17px;margin:20px 0 4px;">מה קורה עכשיו</h2>
 <ol style="margin:0 0 16px;padding-inline-start:20px;">
 <li>איש צוות בודק את הבקשה${d.kind === "quote" ? ", המידות והקבצים" : ""}.</li>
@@ -207,7 +210,7 @@ ${projectUrl ? `<p style="margin:0 0 20px;">${button(projectUrl, "צפייה ב�
     subject,
     `שלום, תודה שפניתם אלינו. ${received} נחזור אליכם בהקדם בטלפון שהשארתם.`,
     ...facts.map((l) => `${l.label}: ${l.value}`),
-    projectUrl ? `הפרויקט: ${projectUrl}` : "",
+    d.projectId ? PROJECT_IN_BROWSER : "",
     "ההדמיה היא המחשה רעיונית בלבד. מחיר וזמני ייצור נקבעים בהצעת המחיר הרשמית.",
     "לא פניתם אלינו? אפשר להתעלם מהודעה זו.",
   ]

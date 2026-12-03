@@ -11,11 +11,15 @@ import type { ZodType } from "zod";
  * so without a proxy that overwrites/appends it, XFF is client-controlled. Which header is trusted is a deployment
  * decision, chosen by configuration — never by "whatever header happens to be present":
  *
- *   CLIENT_IP_HEADER=x-forwarded-for (default) + TRUSTED_PROXY_HOPS (default 1): take the entry appended by our own
- *       proxy, counted from the RIGHT (the leftmost entries are client-controlled). TRUSTED_PROXY_HOPS=0 ignores XFF.
+ *   CLIENT_IP_HEADER=x-forwarded-for + TRUSTED_PROXY_HOPS (default 1): take the entry appended by our own proxy,
+ *       counted from the RIGHT (the leftmost entries are client-controlled). TRUSTED_PROXY_HOPS=0 ignores XFF.
+ *       Setting only TRUSTED_PROXY_HOPS implies CLIENT_IP_HEADER=x-forwarded-for.
  *   CLIENT_IP_HEADER=x-real-ip | x-vercel-forwarded-for | cf-connecting-ip | …: a single-value header that the
  *       platform OVERWRITES. X-Real-IP is ignored unless it is the configured header.
  *   CLIENT_IP_HEADER=none: the app is exposed directly (no proxy) — no header is trusted.
+ *   Neither set: development / tests → x-forwarded-for with 1 hop (next dev fills it with the socket address);
+ *       PRODUCTION → fail-safe, the same as "none" (S2 residual): an unconfigured deployment never trusts a header a
+ *       client may have written; it logs a one-time [security] warning instead.
  *
  * When no trusted IP is available:
  *   - development / tests → the shared key "local";
@@ -50,11 +54,13 @@ function warnOnce(kind: "config" | "no-ip", msg: string) {
 function ipConfig(): { header: string | null; hops: number } {
   const rawHeader = (process.env.CLIENT_IP_HEADER ?? "").trim().toLowerCase();
   const rawHops = (process.env.TRUSTED_PROXY_HOPS ?? "").trim();
-  if (isProd() && !rawHeader && !rawHops) {
+  if (!rawHeader && !rawHops) {
+    if (!isProd()) return { header: "x-forwarded-for", hops: 1 };
     warnOnce(
       "config",
-      "CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS are not set. Assuming one reverse proxy that appends X-Forwarded-For (TRUSTED_PROXY_HOPS=1). If clients can reach the app directly they can rotate their rate-limit key — set CLIENT_IP_HEADER for this host (see docs/PLATFORM.md).",
+      "CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS are not set. Fail-safe: no client IP header is trusted in production (as with CLIENT_IP_HEADER=none) — rate limits use a signed per-browser cookie plus per-route global ceilings. Set CLIENT_IP_HEADER (and TRUSTED_PROXY_HOPS) for this host to get per-IP limits (see docs/PLATFORM.md).",
     );
+    return { header: null, hops: 0 };
   }
   const hops = rawHops === "" ? 1 : Math.max(0, Math.floor(Number(rawHops)) || 0);
   if (!rawHeader) return { header: "x-forwarded-for", hops };
@@ -170,10 +176,13 @@ export function clientIdentity(req: Request): ClientIdentity {
   if (ip) id = { source: "ip", key: ip };
   else if (!isProd()) id = { source: "local", key: "local" };
   else {
-    warnOnce(
-      "no-ip",
-      "A production request carried no trusted client IP (CLIENT_IP_HEADER / TRUSTED_PROXY_HOPS). Rate limits fall back to a per-browser cookie plus per-route global ceilings — configure the proxy header for per-IP limits.",
-    );
+    // Only worth a warning when a header IS configured but this request lacks a usable value (proxy bypassed or
+    // misconfigured). With "none" / the unconfigured fail-safe, the cookie fallback is the intended mode.
+    if (ipConfig().header)
+      warnOnce(
+        "no-ip",
+        `A production request carried no usable client IP in the configured header (CLIENT_IP_HEADER=${process.env.CLIENT_IP_HEADER || "x-forwarded-for"}). Rate limits fall back to a per-browser cookie plus per-route global ceilings — check that the proxy sets it.`,
+      );
     const sid = verifySessionCookie(readCookie(req, RL_SESSION_COOKIE));
     if (sid) id = { source: "session", key: `sid:${sid}` };
     else {
@@ -261,6 +270,24 @@ export async function parseJson<T>(req: Request, schema: ZodType<T>, maxBytes = 
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return [null, jsonError(422, "נתונים לא תקינים", { issues: parsed.error.issues.slice(0, 5).map((i) => ({ path: i.path.join("."), message: i.message })) })];
   return [parsed.data, null];
+}
+
+/**
+ * Read an `application/x-www-form-urlencoded` body (HTML form posts) with a hard BYTE cap — never `req.formData()`,
+ * which buffers the whole body first (N1). Multipart is refused: our forms post urlencoded.
+ *   → URLSearchParams | "too-large" (cap crossed: the stream is cancelled at once) | "unsupported" (other type)
+ */
+export async function readFormCapped(req: Request, maxBytes: number): Promise<URLSearchParams | "too-large" | "unsupported"> {
+  const ct = (req.headers.get("content-type") || "").toLowerCase();
+  if (!/^application\/x-www-form-urlencoded\s*(;|$)/.test(ct)) return "unsupported";
+  let bytes: Uint8Array | null;
+  try {
+    bytes = await readBodyCapped(req, maxBytes);
+  } catch {
+    return "unsupported"; // aborted / broken stream
+  }
+  if (!bytes) return "too-large";
+  return new URLSearchParams(new TextDecoder("utf-8").decode(bytes));
 }
 
 /* ───────────────────────── Origin ───────────────────────── */

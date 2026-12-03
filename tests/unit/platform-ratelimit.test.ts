@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guard } from "@/lib/server/request";
-import { __bucketCountForTests, __resetRateLimitsForTests, rateLimit } from "@/lib/server/rate-limit";
+import { chargeGlobal, guard } from "@/lib/server/request";
+import { __bucketCountForTests, __globalBucketCountForTests, __resetRateLimitsForTests, hitCount, rateLimit } from "@/lib/server/rate-limit";
 
 const req = (ip: string, origin?: string) =>
   new Request("http://localhost:3000/api/leads", { method: "POST", headers: { "x-forwarded-for": ip, ...(origin ? { origin } : {}) } });
@@ -61,6 +61,61 @@ describe("per-route global ceiling (S2: rotating keys still hit a ceiling)", () 
   });
 });
 
+describe('N2: charge "on-commit" — the global ceiling counts only requests the route accepted for work', () => {
+  const opts = { globalLimit: 10, charge: "on-commit" as const };
+
+  it("requests that are never committed (invalid bodies) do not consume the route's global budget", async () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    // 200 invalid requests from 200 rotating keys: each passes guard, none is committed
+    const invalid = await run(200, (i) => req(`10.20.${i >> 8}.${i & 255}`), "n2", 5, 60_000, opts);
+    expect(invalid.every((r) => r === null)).toBe(true);
+    expect(hitCount("n2:*", { global: true })).toBe(0);
+    // a valid request from a fresh key still passes and is charged
+    const valid = req("10.21.0.1");
+    expect(await guard(valid, "n2", 5, 60_000, opts)).toBeNull();
+    expect(chargeGlobal(valid)).toBeNull();
+    expect(hitCount("n2:*", { global: true })).toBe(1);
+  });
+
+  it("per-client limits still apply to invalid requests", async () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    const same = await run(7, () => req("10.22.0.1"), "n2-pc", 5, 60_000, opts);
+    expect(same.slice(0, 5).every((r) => r === null)).toBe(true);
+    expect(same.slice(5).map((r) => r?.status)).toEqual([429, 429]);
+  });
+
+  it("committed (valid) requests still saturate the ceiling, and a saturated route rejects before any bucket is created", async () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    const out = [];
+    for (let i = 0; i < 12; i++) {
+      const r = req(`10.23.0.${i}`);
+      out.push((await guard(r, "n2-sat", 5, 60_000, opts)) ?? chargeGlobal(r));
+    }
+    expect(out.filter((r) => r === null)).toHaveLength(10);
+    expect(out.slice(10).map((r) => r?.status)).toEqual([429, 429]);
+    const before = __bucketCountForTests();
+    expect((await guard(req("10.23.1.1"), "n2-sat", 5, 60_000, opts))?.status).toBe(429);
+    expect(__bucketCountForTests()).toBe(before);
+  });
+
+  it("chargeGlobal catches the race between guard's peek and the commit, and is idempotent", async () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    const reqs = Array.from({ length: 12 }, (_, i) => req(`10.24.0.${i}`));
+    for (const r of reqs) expect(await guard(r, "n2-race", 5, 60_000, opts)).toBeNull(); // all peeked an empty ceiling
+    const commits = reqs.map((r) => chargeGlobal(r));
+    expect(commits.filter((r) => r === null)).toHaveLength(10);
+    expect(commits.filter((r) => r?.status === 429)).toHaveLength(2);
+    expect(chargeGlobal(reqs[0])).toBeNull(); // second call: no double charge
+    expect(hitCount("n2-race:*", { global: true })).toBe(12);
+  });
+
+  it('the default ("now") still charges every request that passes the per-client limit', async () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    await run(3, (i) => req(`10.25.0.${i}`), "n2-now", 5, 60_000, { globalLimit: 10 });
+    expect(hitCount("n2-now:*", { global: true })).toBe(3);
+  });
+});
+
 describe("rateLimit() store", () => {
   it("peek does not count", () => {
     vi.stubEnv("RATE_LIMIT_SCALE", "1");
@@ -72,5 +127,21 @@ describe("rateLimit() store", () => {
   it("per-key memory stays bounded under a flood of distinct keys", () => {
     for (let i = 0; i < 60_000; i++) rateLimit(`flood:${i}`, { limit: 5, windowMs: 60_000 });
     expect(__bucketCountForTests()).toBeLessThanOrEqual(50_000);
+  });
+  it("global counters are never evicted by a per-key flood; only their EXPIRED windows are swept", () => {
+    vi.stubEnv("RATE_LIMIT_SCALE", "1");
+    vi.useFakeTimers();
+    try {
+      for (let i = 0; i < 3; i++) rateLimit("keep:me", { limit: 3, windowMs: 3_600_000, global: true });
+      for (let i = 0; i < 60_000; i++) rateLimit(`flood2:${i}`, { limit: 5, windowMs: 60_000 });
+      expect(rateLimit("keep:me", { limit: 3, windowMs: 3_600_000, global: true, peek: true }).ok).toBe(false);
+      for (let i = 0; i < 3_000; i++) rateLimit(`short:${i}`, { limit: 1, windowMs: 1_000, global: true });
+      vi.advanceTimersByTime(2_000);
+      rateLimit("trigger:sweep", { limit: 1, windowMs: 1_000, global: true });
+      expect(__globalBucketCountForTests()).toBe(2); // keep:me (live) + trigger:sweep
+      expect(hitCount("keep:me", { global: true })).toBe(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -86,18 +86,34 @@ async function sanitizeRaster(buf: Uint8Array, type: SniffedType): Promise<{ buf
   }
 }
 
-export async function saveUpload(input: { data: Uint8Array; kind: AttachmentKind; fileName: string; projectId?: string }): Promise<SaveUploadResult> {
-  const sniffed = sniff(input.data, input.fileName);
+export type UploadCheck = { ok: true; type: SniffedType; dims: { width?: number; height?: number } } | { ok: false; status: number; error: string };
+
+/**
+ * The cheap, synchronous part of an upload's validation: magic-byte sniff, per-kind policy and size, dimensions.
+ * Routes run it BEFORE charging the route's global ceiling (N2), so junk files never consume the shared budget;
+ * the expensive part (sharp re-encode, disk writes) happens in saveUpload().
+ */
+export function precheckUpload(data: Uint8Array, kind: AttachmentKind, fileName: string): UploadCheck {
+  const sniffed = sniff(data, fileName);
   if (!sniffed.ok) return { ok: false, status: 415, error: rejectMessage(sniffed.reason) };
   const type = sniffed.type;
-  const policy = checkPolicy(input.kind, type, input.data.byteLength);
+  const policy = checkPolicy(kind, type, data.byteLength);
   if (!policy.ok) return policy;
+  const dims = TYPE_INFO[type].group === "raster" || type === "svg" ? measure(data) : {};
+  const dimOk = dimensionCheck(dims.width, dims.height);
+  if (!dimOk.ok) return dimOk;
+  return { ok: true, type, dims };
+}
+
+/** Validate (or reuse `checked`, the precheckUpload() result for this same `data`), sanitize and store an upload. */
+export async function saveUpload(input: { data: Uint8Array; kind: AttachmentKind; fileName: string; projectId?: string }, checked?: Extract<UploadCheck, { ok: true }>): Promise<SaveUploadResult> {
+  const pre = checked ?? precheckUpload(input.data, input.kind, input.fileName);
+  if (!pre.ok) return pre;
+  const type = pre.type;
 
   let data = input.data;
   let sanitized = false;
-  let dims = TYPE_INFO[type].group === "raster" || type === "svg" ? measure(data) : {};
-  const dimOk = dimensionCheck(dims.width, dims.height);
-  if (!dimOk.ok) return dimOk;
+  let dims = pre.dims;
   const san = await sanitizeRaster(data, type);
   if ("error" in san) return { ok: false, status: 422, error: san.error };
   if (san.sanitized) {

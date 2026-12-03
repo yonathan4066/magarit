@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Wordmark } from "@/components/site/Wordmark";
-import { adminEnabled, isAdmin, usingDevFallback } from "@/lib/server/admin-auth";
+import { adminDisabledReason, adminEnabled, isAdmin, usingDevFallback } from "@/lib/server/admin-auth";
 
 export const metadata: Metadata = { title: "כניסה" };
 export const dynamic = "force-dynamic";
@@ -11,6 +11,7 @@ const ERRORS: Record<string, string> = {
   rate: "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות.",
   origin: "בקשה ממקור לא מורשה.",
   disabled: "הניהול מושבת: לא הוגדרה ADMIN_PASSWORD בסביבת הייצור.",
+  weak: "הניהול מושבת: ADMIN_PASSWORD בסביבת הייצור קצרה מ-12 תווים. הגדירו סיסמה חזקה יותר.",
 };
 
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
@@ -28,7 +29,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
           <p className="mt-2 text-sm leading-relaxed text-iron">לידים, פרויקטים, קבצים, הודעות יוצאות ומצב האינטגרציות. גישה לצוות מאגרית בלבד.</p>
           {!enabled ? (
             <p role="alert" className="mt-6 rounded-[var(--radius-sm)] border border-danger/40 bg-[#fdf1ef] p-4 text-sm font-medium text-danger">
-              {ERRORS.disabled}
+              {adminDisabledReason() === "weak" ? ERRORS.weak : ERRORS.disabled}
             </p>
           ) : (
             <form action="/admin/api/login" method="post" className="mt-6">

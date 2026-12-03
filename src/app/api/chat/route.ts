@@ -2,7 +2,7 @@ import { runTurn } from "@/lib/agent/engine";
 import { chatRequestSchema } from "@/lib/agent/schema";
 import type { ChatRequest } from "@/lib/agent/types";
 import { jsonError, jsonOk, parseJson } from "@/lib/server/http";
-import { guard } from "@/lib/server/request";
+import { chargeGlobal, guard } from "@/lib/server/request";
 import { log } from "@/lib/server/store";
 
 export const runtime = "nodejs";
@@ -26,15 +26,19 @@ interface AiUsageEntry {
 const usageLog = log<AiUsageEntry>("ai-usage");
 
 export async function POST(req: Request) {
-  // same-origin + 30/min per client + 600/min for the whole route (cost ceiling that rotating keys cannot bypass)
+  // same-origin + 30/min per client + 600/min for the whole route (cost ceiling that rotating keys cannot bypass),
+  // charged only for turns that passed validation (N2)
   const blocked = await guard(req, "chat", 30, 60_000, {
     globalLimit: 600,
+    charge: "on-commit",
     message: "נשלחו הרבה הודעות בזמן קצר. נסו שוב בעוד רגע — או התקשרו אלינו ונשמח לעזור.",
   });
   if (blocked) return blocked;
 
   const [body, err] = await parseJson(req, chatRequestSchema, 400_000);
   if (err) return err;
+  const over = chargeGlobal(req);
+  if (over) return over;
 
   try {
     const res = await runTurn(body as ChatRequest);
