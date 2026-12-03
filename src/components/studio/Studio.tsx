@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { readHandoff, track } from "@/components/composer/client-lib";
 import { saveProjectClient } from "@/components/forms/project-client";
 import { ConsentSlot } from "@/components/consent/ConsentSlot";
-import { Conversation, StageIntro, StarterChips } from "./Conversation";
+import { AdvisorEyebrow, Conversation, StageIntro, StarterChips } from "./Conversation";
 import { StudioComposer, type ComposerHandle } from "./StudioComposer";
 import { StudioHeader } from "./StudioHeader";
 import { HumanStrip, PricingStatus, StageStepper, VisualPanel, Workspace } from "./Workspace";
@@ -369,7 +369,19 @@ export function Studio({
     return (
       <div className="flex h-dvh flex-col bg-ink">
         <StudioHeader started={false} onNew={() => undefined} />
-        <div className="flex-1" />
+        {/* Server-rendered first paint (the LCP element) with the same copy as the interactive stage. The session
+            lives in localStorage, so the interactive studio mounts on the client and replaces this shell. */}
+        <div aria-hidden className="flex min-h-0 flex-1 flex-col justify-end px-4 pb-44 lg:items-center lg:justify-center lg:px-6 lg:pb-[16vh]">
+          <div className="lg:hidden">
+            <AdvisorEyebrow />
+            <p className="mt-3 text-[clamp(1.9rem,1.4rem+1.6vw,2.6rem)] leading-[1.08] font-[800] tracking-[-0.03em] text-chalk">
+              איזה שלט תרצו
+              <br />
+              <span className="lit">ליצור היום?</span>
+            </p>
+          </div>
+          <StageIntro className="hidden lg:flex" />
+        </div>
       </div>
     );
   }
