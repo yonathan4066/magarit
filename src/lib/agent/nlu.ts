@@ -409,10 +409,10 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   else if (asked.has("lighting") && /^קר/.test(ct)) ex.colorTemperatureK = 6500;
 
   /* environment — context the customer states even inside a question ("שמשונית לגדר — מה עדיף?") */
-  if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![\u0590-\u05FF])|ברחוב|בחזית|על\s*ה?גדר|לגדר|בגדר|על\s*ה?חזית|על\s*פיגום|בשמש|גשם|שטח\s*פתוח)/.test(t)) ex.environment = "outdoor";
+  if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![\u0590-\u05FF])|ברחוב|בחזית|לחזית|על\s*ה?גדר|לגדר|בגדר|על\s*ה?חזית|על\s*פיגום|בשמש|גשם|שטח\s*פתוח)/.test(t)) ex.environment = "outdoor";
   else if (/(בפנים|פנימי|פנימית|לפנים|פנים\s*(?:המשרד|החנות|המבנה)|במשרד|בלובי|בקניון|באולם|באירוע|בכנס)/.test(t)) ex.environment = "indoor";
   if (/(גדר|שטח\s*פתוח)/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על גדר / שטח פתוח";
-  else if (/על\s*ה?חזית/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על חזית";
+  else if (/(על\s*ה?חזית|לחזית|בחזית|חזית\s*ה?(?:מבנה|בניין|הבניין|המבנה))/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על חזית";
 
   /* installation */
   if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(ct))

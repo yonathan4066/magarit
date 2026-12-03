@@ -305,3 +305,12 @@ describe("m3 — no block co-issued only to be re-asked alone next turn", () => 
     expect(ids(turns[9].response)).toContain("summary");
   });
 });
+
+describe("banner hanging location — facade phrasings (engine gap noted in round 2)", () => {
+  it.each(["שמשונית לחזית המבנה", "שמשונית בחזית הבניין", "שמשונית על החזית"])("%s → outdoor + facade note", async (msg) => {
+    const { project } = await simulate([msg]);
+    expect(project.journey).toBe("banner");
+    expect(project.environment).toBe("outdoor");
+    expect(project.notes ?? "").toContain("תלייה על חזית");
+  });
+});
