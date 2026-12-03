@@ -475,14 +475,16 @@ function Glazing({ c, x, y, w, h, panes = 4, door = true }: { c: Ctx; x: number;
       <g stroke={n ? "#26241f" : "#9fa19d"} strokeWidth={0.8} opacity={n ? 0.9 : 0.5}>
         <path d={`M${x} ${y + h * 0.42}H${x + w}M${x} ${y + h * 0.7}H${x + w}`} />
       </g>
-      {[0.12, 0.58].map((t) => (
-        <path
-          key={t}
-          d={`M${x + w * t} ${y}h${w * 0.07}l${-h * 0.4} ${h}h${-w * 0.07}z`}
-          fill={`url(#${c.id}-streak)`}
-          clipPath={undefined}
-        />
-      ))}
+      <defs>
+        <clipPath id={`${c.id}-gz${Math.round(x)}-${Math.round(y)}`}>
+          <rect x={x} y={y} width={w} height={h} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${c.id}-gz${Math.round(x)}-${Math.round(y)})`}>
+        {[0.12, 0.58].map((t) => (
+          <path key={t} d={`M${x + w * t} ${y}h${w * 0.07}l${-h * 0.4} ${h}h${-w * 0.07}z`} fill={`url(#${c.id}-streak)`} />
+        ))}
+      </g>
       <rect x={x} y={y} width={w} height={h} fill="none" stroke={frame} strokeWidth={1.8} />
       <path d={xs.map((m) => `M${m} ${y}V${y + h}`).join("")} stroke={frame} strokeWidth={1.4} />
       {door ? (
@@ -613,7 +615,7 @@ function Pylon(c: Ctx) {
 function Canopy(c: Ctx) {
   const n = c.night;
   const gy = 182;
-  const sign = mkSign(c, { style: "channel-letters", w: 160, h: 40, lit: n });
+  const sign = mkSign(c, { style: "channel-letters", w: 160, h: 40, lit: n, fg: n ? undefined : c.face });
   const cx0 = 92;
   const cx1 = 228;
   const fy = 82;
@@ -1051,10 +1053,10 @@ function Vehicle(c: Ctx) {
       {/* windows, doors */}
       <path d="M90 104L100 72Q102 68 108 68H128V104Z" fill={`url(#${c.id}-glass)`} stroke={line} strokeWidth={0.6} />
       <path d="M132 64V156M206 64V156" stroke={line} strokeWidth={0.6} opacity={0.6} />
-      <rect x={136} y={100} width={8} height={2} rx={1} fill={line} />
+      <rect x={136} y={128} width={8} height={2} rx={1} fill={line} />
       <rect x={38} y={124} width={8} height={5} rx={1} fill={n ? LED : "#d9d7d2"} />
       <path d="M92 98h-7v6h5" fill={body} stroke={line} strokeWidth={0.6} />
-      <Label text={c.text} x={210} cy={92} w={128} h={30} fill={n ? "#e9e7e3" : INK} />
+      <Label text={c.text} x={216} cy={92} w={116} h={30} fill={n ? "#e9e7e3" : INK} />
       <Bars x={274} y={112} widths={[64, 44]} gap={5} fill={n ? "#e9e7e3" : INK} opacity={0.5} />
       {/* wheels */}
       {[78, 238].map((x) => (
@@ -1071,14 +1073,17 @@ function Vehicle(c: Ctx) {
 function Pole(c: Ctx) {
   const n = c.night;
   const gy = 178;
-  const portrait = !c.subtext;
-  const sign = mkSign(c, { style: "parking-sign", w: 100, h: portrait ? 100 : 70, lit: false, arrow: c.arrow ?? (portrait ? "left" : undefined), subtext: c.subtext });
+  const parking = c.style === "parking-sign";
+  const portrait = parking && !c.subtext;
+  const sign = parking
+    ? mkSign(c, { style: "parking-sign", w: 100, h: portrait ? 100 : 70, lit: false, arrow: c.arrow ?? (portrait ? "left" : undefined), subtext: c.subtext })
+    : mkSign(c, { style: "panel", w: 100, h: 60, lit: false, fg: CHALK, bg: INK, arrow: c.arrow });
   const sw = portrait ? 96 : 132;
   const sh = (sw * sign.heightCm) / sign.widthCm;
   const cy = 18 + sh / 2;
   return (
     <>
-      <Outdoor c={c} gy={gy} bays />
+      {parking ? <Outdoor c={c} gy={gy} bays /> : <Room c={c} fy={gy} />}
       {!n ? <ellipse cx={170} cy={gy + 2} rx={22} ry={2.5} fill="#000" opacity={0.18} filter={`url(#${c.id}-sh)`} /> : null}
       <rect x={157} y={cy} width={6} height={gy - cy} fill={`url(#${c.id}-chr)`} />
       <rect x={152} y={gy - 2} width={16} height={3} rx={1} fill={n ? "#3a3b40" : "#8b8e95"} />
@@ -1392,10 +1397,10 @@ function Split(c: Ctx) {
         </g>
       </g>
       <path d={`M160 ${BLEED.y}V${BY1}`} stroke={CHALK} strokeOpacity={0.7} strokeWidth={0.8} />
-      <text x={240} y={22} fontSize={9} fontFamily={SIGN_FONT} fontWeight={600} textAnchor="middle" direction="rtl" fill={INK} opacity={0.7}>
+      <text x={240} y={24} fontSize={11} fontFamily={SIGN_FONT} fontWeight={600} textAnchor="middle" direction="rtl" fill={INK} opacity={0.7}>
         יום
       </text>
-      <text x={80} y={22} fontSize={9} fontFamily={SIGN_FONT} fontWeight={600} textAnchor="middle" direction="rtl" fill="#d9d7d2" opacity={0.8}>
+      <text x={80} y={24} fontSize={11} fontFamily={SIGN_FONT} fontWeight={600} textAnchor="middle" direction="rtl" fill="#d9d7d2" opacity={0.8}>
         לילה
       </text>
       <DimH x1={160 - half} x2={160 + half} y={150} night={false} />

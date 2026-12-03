@@ -28,20 +28,20 @@ export function categorySignStyle(c: Pick<Category, "slug">): SignStyle {
   return CATEGORY_STYLE[c.slug] ?? "panel";
 }
 
-/** one distinct, representative illustration per category (hub list + category header) */
+/** one distinct, representative illustration per category (hub list + category header) — never the same shot as the category's first items */
 const CATEGORY_ART: Record<string, Omit<ArtSpec, "seed">> = {
-  "illuminated-lightboxes": { style: "lightbox", variant: "blade", text: "קפה", lit: true, wall: "stone" },
-  "3d-letters-cnc": { style: "channel-letters", text: "מאפייה", lit: true, wall: "brick" },
-  "non-illuminated-outdoor": { style: "panel", variant: "post-panel", text: "ברוכים הבאים" },
+  "illuminated-lightboxes": { style: "lightbox", text: "סלון", lit: true, wall: "stone" },
+  "3d-letters-cnc": { style: "channel-letters", variant: "rooftop", text: "מאפייה", lit: true },
+  "non-illuminated-outdoor": { style: "panel", variant: "fascia", text: "חנות", wall: "stone" },
   "interior-office-branding": { style: "glass-spacers", text: "קבלה", wall: "slats" },
   "large-format-banners": { style: "banner", text: "מבצע פתיחה", subtext: "בקרוב בסניף החדש", wall: "fence" },
   "large-format-stickers": { style: "panel", variant: "window", text: "מבצע", wall: "plaster" },
   "vehicle-branding": { style: "panel", variant: "vehicle", text: "משלוחים" },
-  "wayfinding-parking-safety": { style: "parking-sign", variant: "pole", text: "יציאה", arrow: "left" },
+  "wayfinding-parking-safety": { style: "lightbox", variant: "pylon", mode: "indoor", text: "כניסה" },
   "exhibitions-pos": { style: "banner", variant: "rollup", text: "תערוכה" },
   "engraving-plaques": { style: "panel", variant: "plaque", text: "חדר 204", mode: "steel", wall: "stone" },
   "national-rebranding": { style: "lightbox", variant: "row", text: "סניף", lit: true },
-  "industry-solutions": { style: "lightbox", variant: "fascia", text: "חנות", wall: "brick" },
+  "industry-solutions": { style: "channel-letters", variant: "canopy", text: "מסעדה", wall: "brick", face: "#1b1b1e" },
 };
 
 export function categoryArt(c: Pick<Category, "slug" | "id">): ArtSpec {
@@ -76,17 +76,17 @@ const RULES: Rule[] = [
   [/Day & Night/i, { style: "channel-letters", variant: "split", text: "סושי", wall: "stone" }],
   [/Marquee/i, { style: "flat-letters", variant: "marquee", text: "קולנוע", wall: "brick", night: true }],
   [/Rooftop & High-Rise/i, { style: "channel-letters", variant: "rooftop", text: "מלון", night: true }],
-  [/Front-Lit Channel/i, { style: "channel-letters", text: "מאפייה", wall: "brick", night: true }],
+  [/Front-Lit Channel/i, { style: "channel-letters", text: "פיצה", wall: "stone", night: true }],
   [/Halo-Lit Reverse/i, { style: "halo-letters", text: "סטודיו", wall: "stone", night: true }],
   [/Dual-Lit/i, { style: "channel-letters", text: "בוטיק", wall: "slats", face: "#1b1b1e" }],
   [/Full Acrylic Block/i, { style: "channel-letters", text: "גלידה", wall: "plaster", day: true }],
   [/Stainless Steel 3D/i, { style: "halo-letters", text: "גלריה", wall: "stone" }],
-  [/CNC \/ Laser Cut Acrylic/i, { style: "flat-letters", text: "פרחים", wall: "slats" }],
-  [/Expanded PVC/i, { style: "flat-letters", text: "קפה", wall: "plaster" }],
-  [/Aluminum \/ Alucobond Letters/i, { style: "flat-letters", text: "סדנה", wall: "concrete" }],
+  [/CNC \/ Laser Cut Acrylic/i, { style: "flat-letters", text: "פרחים", wall: "plaster", face: "#7a3e22" }],
+  [/Expanded PVC/i, { style: "flat-letters", text: "קפה", wall: "brick" }],
+  [/Aluminum \/ Alucobond Letters/i, { style: "flat-letters", text: "סדנה", wall: "concrete", face: "#5f6269" }],
   [/Brass/i, { style: "halo-letters", variant: "plaque", mode: "brass", text: "יין", wall: "stone" }],
   [/Neon/i, { style: "neon-flex", text: "פתוח", wall: "brick", night: true }],
-  [/Wood \/ MDF Letters/i, { style: "flat-letters", text: "יוגה", wall: "plaster" }],
+  [/Wood \/ MDF Letters/i, { style: "flat-letters", text: "יוגה", wall: "plaster", face: "#8f6a45" }],
   [/Laminated PVC/i, { style: "flat-letters", text: "קבלה", wall: "slats" }],
   [/Non-Illuminated Fabricated/i, { style: "flat-letters", text: "ספורט", wall: "stone" }],
   // ── 3 · non-illuminated outdoor
@@ -97,7 +97,7 @@ const RULES: Rule[] = [
   [/Solid Wood Sign/i, { style: "panel", variant: "plaque", mode: "brass", text: "צימר", wall: "stone" }],
   [/Corten/i, { style: "panel", variant: "post-panel", text: "יקב" }],
   [/Non-Illuminated Projecting Blade/i, { style: "panel", variant: "blade", text: "ספרים", wall: "brick" }],
-  [/Post & Panel/i, { style: "panel", variant: "post-panel", text: "ברוכים הבאים" }],
+  [/Post & Panel/i, { style: "panel", variant: "post-panel", text: "משרדים" }],
   [/Fence & Gate/i, { style: "panel", variant: "hoarding", text: "שער 2" }],
   [/HPL|Trespa/i, { style: "panel", text: "פארק", wall: "concrete" }],
   [/Coroplast/i, { style: "panel", variant: "post-panel", mode: "wire", text: "מבצע" }],
@@ -106,7 +106,7 @@ const RULES: Rule[] = [
   [/Campus & Park Wayfinding Map/i, { style: "panel", variant: "pylon", text: "מפה" }],
   [/Gooseneck/i, { style: "panel", text: "מסעדה", wall: "brick", night: true }],
   // ── 4 · interior & office
-  [/Standoff Glass/i, { style: "glass-spacers", text: "קבלה", wall: "plaster" }],
+  [/Standoff Glass/i, { style: "glass-spacers", text: "מזכירות", wall: "plaster" }],
   [/Standoff Clear \/ Frosted Acrylic/i, { style: "glass-spacers", text: "הנהלה", wall: "slats" }],
   [/Reception Wall Floating Logo/i, { style: "halo-letters", text: "ברוכים הבאים", wall: "plaster" }],
   [/Interchangeable Aluminum Office Door/i, { style: "panel", variant: "door", text: "חדר ישיבות" }],
@@ -124,7 +124,7 @@ const RULES: Rule[] = [
   [/Pictogram/i, { style: "panel", variant: "pictos" }],
   [/Ceiling-Suspended Hanging Interior/i, { style: "panel", variant: "ceiling", text: "מעליות" }],
   // ── 5 · banners & flags
-  [/Large-Format Printed PVC Vinyl Banner/i, { style: "banner", text: "מבצע פתיחה", subtext: "בקרוב בסניף החדש", wall: "fence" }],
+  [/Large-Format Printed PVC Vinyl Banner/i, { style: "banner", text: "הנחות", subtext: "על כל הקולקציה", wall: "brick" }],
   [/Blockout/i, { style: "banner", variant: "post-panel", text: "אירוע", subtext: "הכניסה מכאן" }],
   [/Mesh Banner/i, { style: "banner", variant: "hoarding", mode: "mesh", text: "בקרוב" }],
   [/Wall-Mounted Tensioned Banner/i, { style: "banner", text: "קולקציה", subtext: "חדש בחנות", wall: "brick" }],
@@ -139,11 +139,11 @@ const RULES: Rule[] = [
   // ── 8 · wayfinding
   [/Standard Parking Sign/i, { style: "parking-sign", variant: "pole", text: "יציאה", arrow: "left" }],
   // ── 11 · chains & rebranding
-  [/National Multi-Branch Rebranding/i, { style: "lightbox", variant: "row", text: "סניף", night: true }],
+  [/National Multi-Branch Rebranding/i, { style: "lightbox", variant: "row", text: "רשת", day: true }],
   [/Survey & Photomontage/i, { style: "panel", variant: "survey", text: "שם העסק" }],
   [/Column Cladding/i, { style: "panel", text: "P2", wall: "garage" }],
   [/Department & Category Signage/i, { style: "panel", variant: "ceiling", text: "ירקות" }],
-  [/Checkout Lane/i, { style: "panel", variant: "ceiling", text: "קופה 3" }],
+  [/Checkout Lane/i, { style: "panel", variant: "pole", text: "קופה 3" }],
   [/Coming Soon/i, { style: "banner", variant: "hoarding", text: "בקרוב כאן" }],
   [/Shop-in-Shop/i, { style: "lightbox", variant: "canopy", text: "בוטיק", night: true }],
   [/Seasonal Retail Campaign/i, { style: "panel", variant: "window", text: "סוף עונה" }],
@@ -151,7 +151,7 @@ const RULES: Rule[] = [
   [/Opening Hours/i, { style: "panel", variant: "menu", mode: "hours", text: "שעות פתיחה" }],
   [/Parcel Locker/i, { style: "panel", variant: "lockers", text: "איסוף חבילות" }],
   [/EV Fast-Charging/i, { style: "lightbox", variant: "pylon", text: "טעינה", night: true }],
-  [/Gondola/i, { style: "panel", variant: "ceiling", text: "מבצע" }],
+  [/Gondola/i, { style: "panel", variant: "slim-frame", text: "מבצע" }],
   [/Mall Kiosk/i, { style: "lightbox", variant: "ceiling", text: "קפה", night: true }],
   [/Loading Dock/i, { style: "panel", variant: "plaque", mode: "black", text: "רציף 3", wall: "garage" }],
   [/Bank, Post Office/i, { style: "lightbox", variant: "blade", text: "שירות", wall: "stone" }],
@@ -160,7 +160,7 @@ const RULES: Rule[] = [
   // ── 12 · by industry
   [/Retail Storefront Main/i, { style: "lightbox", variant: "fascia", text: "חנות", wall: "plaster", night: true }],
   [/Medical Clinic/i, { style: "glass-spacers", text: "מרפאה", wall: "plaster" }],
-  [/Law Firm/i, { style: "glass-spacers", text: "עורכי דין", wall: "slats" }],
+  [/Law Firm/i, { style: "panel", variant: "plaque", mode: "steel", text: "עורכי דין", wall: "slats" }],
   [/Restaurant, Cafe/i, { style: "channel-letters", text: "מסעדה", wall: "brick", night: true }],
   [/Hair Salon/i, { style: "panel", variant: "blade", text: "מספרה", wall: "stone" }],
   [/Gym, Pilates/i, { style: "channel-letters", text: "כושר", wall: "concrete", face: "#3a3a40" }],
@@ -170,12 +170,12 @@ const RULES: Rule[] = [
   [/School, Kindergarten/i, { style: "panel", variant: "post-panel", text: "בית ספר" }],
   [/Hotel, Boutique/i, { style: "lightbox", variant: "pylon", text: "מלון" }],
   [/Residential Building/i, { style: "panel", variant: "plaque", mode: "steel", text: "בניין 18", wall: "stone" }],
-  [/Auto Garage/i, { style: "lightbox", variant: "pylon", text: "מוסך" }],
+  [/Auto Garage/i, { style: "lightbox", variant: "fascia", text: "מוסך", wall: "concrete" }],
   [/Pharmacy, Optician/i, { style: "lightbox", variant: "blade", text: "פארם", night: true }],
   [/Bakery, Patisserie/i, { style: "channel-letters", text: "מאפייה", wall: "plaster", face: "#1b1b1e" }],
   [/Fashion, Footwear/i, { style: "halo-letters", text: "אופנה", wall: "stone", night: true }],
   [/Kibbutz, Moshav/i, { style: "panel", variant: "post-panel", text: "ברוכים הבאים" }],
-  [/Winery, Farm/i, { style: "panel", variant: "plaque", mode: "brass", text: "יקב", wall: "stone" }],
+  [/Winery, Farm/i, { style: "panel", variant: "blade", text: "יקב", wall: "stone" }],
   [/Synagogue/i, { style: "panel", variant: "plaque", mode: "brass", text: "בית כנסת", wall: "stone" }],
   [/Factory, Industrial/i, { style: "channel-letters", variant: "rooftop", text: "מפעל" }],
   [/Sales Office/i, { style: "banner", variant: "hoarding", text: "דירות למכירה" }],
