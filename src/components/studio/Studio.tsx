@@ -16,7 +16,7 @@ import { StudioHeader } from "./StudioHeader";
 import { HumanStrip, PricingStatus, StageStepper, VisualPanel, Workspace } from "./Workspace";
 import { SpecSheet } from "./SpecSheet";
 import { scanBrand } from "./BrandCard";
-import { JOURNEY_LABEL, STYLE_LABEL } from "./labels";
+import { projectTitle } from "./labels";
 import type { BlockCtx } from "./blocks/types";
 import { DEMO_MARK } from "./blocks/InfoBlocks";
 import {
@@ -287,15 +287,17 @@ export function Studio({
     return true;
   }, [isMobile]);
 
+  /** returns true when handled on the client — the composer then must not pull focus back to itself (M4) */
   const onSend = useCallback(
-    (text: string, attachments: Attachment[]) => {
-      if (text.trim() === QUOTE_CHIP && !attachments.length && focusQuoteForm()) return;
+    (text: string, attachments: Attachment[]): boolean => {
+      if (text.trim() === QUOTE_CHIP && !attachments.length && focusQuoteForm()) return true;
       if (session && !session.messages.some((m) => m.role === "user")) track("chat_started", { source: "studio" });
       const id = send({ text, attachments });
       const url = text ? findUrl(text) : null;
       if (id && url) {
         void scanBrand(url).then((b) => commit((s) => ({ ...s, brands: { ...s.brands, [id]: b } })));
       }
+      return false;
     },
     [send, commit, session, focusQuoteForm],
   );
@@ -451,9 +453,7 @@ export function Studio({
                   <StageStepper stage={project.stage} />
                   <div>
                     <p className="text-[0.8125rem] text-steel">הדמיה רעיונית</p>
-                    <h2 className="mt-0.5 text-lg font-semibold text-chalk">
-                      {project.productName || (project.style ? STYLE_LABEL[project.style] : JOURNEY_LABEL[project.journey])}
-                    </h2>
+                    <h2 className="mt-0.5 text-lg font-semibold text-chalk">{projectTitle(project)}</h2>
                   </div>
                   <div id="studio-visual">
                     <VisualPanel project={project} onPatchLocal={patchLocal} variant="full" />

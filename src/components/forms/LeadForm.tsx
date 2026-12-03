@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics/track";
 import { getAttribution } from "@/lib/analytics/attribution";
 import { EMAIL_RE, normalizeIsraeliPhone } from "./phone";
 import { saveProjectClient } from "./project-client";
+import { dims } from "@/components/studio/labels";
 
 export type LeadKind = "contact" | "quote";
 export type LeadDelivery = "sent" | "mocked";
@@ -61,6 +62,8 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
   const [f, setF] = useState<Fields>(() => ({ ...EMPTY, city: project?.installation?.city ?? "" }));
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});
+  /** fields the user actually edited — a blur without an edit (focus passing through) never shows an error (M4) */
+  const dirty = useRef<Partial<Record<FieldKey, boolean>>>({});
   const [status, setStatus] = useState<Status>({ s: "idle" });
   const startedAt = useRef(0);
   const requestId = useRef("");
@@ -82,9 +85,12 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {
     const next = { ...f, [k]: v };
     setF(next);
+    if ((ORDER as string[]).includes(k)) dirty.current[k as FieldKey] = true;
     if (touched[k as FieldKey]) setErrors(validate(kind, next, hasProject));
   };
   const blur = (k: FieldKey) => {
+    // touched = edited, or a submit was attempted (that sets every field touched)
+    if (!dirty.current[k] && !touched[k]) return;
     setTouched((t) => ({ ...t, [k]: true }));
     const all = validate(kind, f, hasProject);
     setErrors((prev) => ({ ...prev, [k]: all[k] }));
@@ -121,7 +127,9 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
         projectUrl = saved.url;
       } else {
         // never lose the spec: fall back to a compact text version inside the message
-        const spec = [projectToSave.productName, projectToSave.text && `«${projectToSave.text}»`, projectToSave.widthCm && projectToSave.heightCm && `${projectToSave.widthCm}×${projectToSave.heightCm} ס״מ`, projectToSave.quantity && `כמות ${projectToSave.quantity}`].filter(Boolean).join(" · ");
+        // plain text for the team: the lead API rejects bidi isolates, so each number carries its own label
+        // (reads width-first in any RTL viewer, M5)
+        const spec = [projectToSave.productName, projectToSave.text && `«${projectToSave.text}»`, projectToSave.widthCm && projectToSave.heightCm && `רוחב ${projectToSave.widthCm} × גובה ${projectToSave.heightCm} ס״מ`, projectToSave.quantity && `כמות ${projectToSave.quantity}`].filter(Boolean).join(" · ");
         message = [message, spec && `מפרט מהסטודיו (לא נשמר כפרויקט): ${spec}`].filter(Boolean).join("\n").slice(0, 2000);
       }
     }
@@ -439,7 +447,8 @@ function FieldError({ id, msg, cls }: { id: string; msg?: string; cls: string })
 }
 
 function ProjectChip({ project, night }: { project: ProjectSpec; night: boolean }) {
-  const facts = [project.productName, project.text && `«${project.text}»`, project.widthCm && project.heightCm ? `${project.widthCm} × ${project.heightCm} ס״מ` : null, project.quantity ? `${project.quantity} יח׳` : null].filter(Boolean) as string[];
+  // dims(): width-first LTR isolate — the same order as the workspace beside this form (M5)
+  const facts = [project.productName, project.text && `«${project.text}»`, dims(project) ?? null, project.quantity ? `${project.quantity} יח׳` : null].filter(Boolean) as string[];
   return (
     <div className={cn("mt-4 rounded-[var(--radius-sm)] border px-4 py-3 text-sm", night ? "border-iron bg-carbon text-mist" : "border-line bg-paper text-iron")}>
       <p className={cn("font-semibold", night ? "text-chalk" : "text-ink")}>המפרט שבניתם יצורף לבקשה</p>

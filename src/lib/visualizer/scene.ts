@@ -667,7 +667,8 @@ export function projectToScene(
   const notes: string[] = [];
   if (sign.assumedDims)
     notes.push(
-      `מידות משוערות (${sign.widthCm} × ${sign.heightCm} ס״מ) — עדכנו מידות לקבלת קנה מידה מדויק`,
+      // width-first in RTL text: the numbers sit in an LTR isolate (U+2066…U+2069), as in the Studio's dims() (M5)
+      `מידות משוערות (\u2066${sign.widthCm} × ${sign.heightCm}\u2069 ס״מ) — עדכנו מידות לקבלת קנה מידה מדויק`,
     );
   if (!p.style) notes.push(`סגנון לדוגמה: ${STYLE_DEFAULTS[sign.style].label}`);
   if (sign.artwork?.kind === "image")

@@ -10,6 +10,7 @@ import { ColorBlock, DimensionsBlock, QuantityBlock, TextContentBlock } from "./
 import { UploadBlock } from "./UploadBlock";
 import { ComparisonBlock, HandoffBlock, NoticeBlock, QuoteBlock, SummaryBlock, VisualizationBlock } from "./InfoBlocks";
 import type { BlockCtx } from "./types";
+import { dims } from "../labels";
 
 /** Blocks that ask the user for a decision — they collapse to a read-only answer once given. */
 const ANSWERABLE = new Set<UIBlock["type"]>([
@@ -47,7 +48,7 @@ export function answerFromProject(block: UIBlock, p: ProjectSpec): string | unde
     case "recommendation":
       return matches(block.accept, p) ? block.accept.label : undefined;
     case "dimensions":
-      return p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} ס״מ` : undefined;
+      return dims(p); // width-first LTR isolate (M5)
     case "quantity":
       return p.quantity ? String(p.quantity) : undefined;
     case "text-content":
@@ -69,6 +70,24 @@ export function answerFromProject(block: UIBlock, p: ProjectSpec): string | unde
   }
 }
 
+/** Blocks the customer may skip: optional uploads, the install city, design variants, "(לא חובה)" asks. */
+export function isOptionalBlock(block: UIBlock, p: ProjectSpec): boolean {
+  if (block.type === "upload-request" && block.optional) return true;
+  if (block.type === "variants" || block.id === "install-city") return true;
+  if ("title" in block && /לא חובה|\(רשות\)/.test(block.title)) return true;
+  return !!p.engineState?.deferred?.includes(block.id);
+}
+
+/** The same block id is asked again in a later assistant message — the earlier unanswered stub is noise. */
+function reissuedLater(block: UIBlock, ctx: BlockCtx): boolean {
+  const i = ctx.transcript.findIndex((m) => m.id === ctx.messageId);
+  if (i < 0) return false;
+  return ctx.transcript.slice(i + 1).some((m) => m.role === "assistant" && m.ui?.some((b) => b.id === block.id && b.type === block.type));
+}
+
+/** The quote request was submitted (the stage the quote form sets) — optional asks are moot from here on. */
+const quoteSent = (p: ProjectSpec) => p.stage === "quote-requested";
+
 export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx }) {
   const [reopen, setReopen] = useState(false);
   const answerable = ANSWERABLE.has(block.type);
@@ -84,18 +103,25 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
     }
   }, [collapsed]);
 
-  if (block.type === "notice")
+  if (block.type === "notice") {
+    // m1: the quote confirmation is said once — by the delivery card on the quote form, with its phone / WhatsApp
+    // actions. The engine's "quote-ack" notice would repeat the same sentence right below it.
+    if (block.id === "quote-ack" && ctx.transcript.some((m) => m.ui?.some((b) => b.type === "quote-form"))) return null;
     return (
       <div data-block-type="notice" data-block-id={block.id} data-answered="false">
         <NoticeBlock block={block} />
       </div>
     );
+  }
 
   // read-only: answered (or superseded) — show the decision, allow changing it
   if (collapsed) {
     const known = ctx.answered ? undefined : answerFromProject(block, ctx.project);
     const shown = ctx.answered ?? known;
     const title = "title" in block ? block.title : "";
+    // m3: an unanswered stub only where it still means something
+    const optional = !shown && isOptionalBlock(block, ctx.project);
+    if (!shown && (reissuedLater(block, ctx) || (optional && quoteSent(ctx.project)))) return null;
     return (
       <motion.div
         ref={summaryRef}
@@ -115,7 +141,7 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
             {shown}
           </span>
         ) : (
-          <span className="text-sm text-steel">לא נענה</span>
+          <span className="text-sm text-steel">{optional ? "דילגתם" : "לא נענה"}</span>
         )}
         <button
           type="button"

@@ -3,14 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { getProject, APPROVAL_DISCLAIMER } from "@/lib/server/projects";
+import { leads } from "@/lib/server/leads";
 import { specHash } from "@/lib/server/canonical";
-import { getProduct, getCategory } from "@/lib/catalog";
-import { business } from "@/lib/site";
+import { getProduct, getCategory, displayName } from "@/lib/catalog";
+import { business, SITE_URL } from "@/lib/site";
 import { Wordmark } from "@/components/site/Wordmark";
 import { SceneSvg } from "@/components/visualizer/SceneSvg";
 import { projectToScene } from "@/lib/visualizer/scene";
 import { SpecSheet } from "@/components/studio/SpecSheet";
 import { ApprovalPanel, ProjectQuote, ProjectToolbar } from "@/components/studio/project/ProjectClient";
+import { DeliveryNotice } from "@/components/studio/QuoteSlot";
 import { JOURNEY_LABEL, KIND_LABEL, ROUTE_LABEL, STYLE_LABEL, dims, projectRef } from "@/components/studio/labels";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,25 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
+/**
+ * What the server actually recorded about delivering this project's quote request (M1):
+ *  sent   → the email provider accepted the team notification for a lead linked to this project
+ *  failed → the lead is stored, but the team notification could not be sent
+ *  demo   → anything else: mock delivery (no email provider), or no linked lead at all (e.g. the stage was only
+ *           saved by the Studio). Never "received" unless the server confirmed a real send.
+ */
+type QuoteDelivery = "none" | "sent" | "failed" | "demo";
+async function quoteDeliveryOf(projectId: string, requested: boolean): Promise<QuoteDelivery> {
+  if (!requested) return "none";
+  try {
+    const mine = (await leads.all()).filter((l) => l.projectId === projectId && l.kind === "quote").sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    if (mine.some((l) => l.delivery.team === "sent")) return "sent";
+    return mine.at(-1)?.delivery.team === "failed" ? "failed" : "demo";
+  } catch {
+    return "demo";
+  }
+}
+
 function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
 }
@@ -40,11 +61,16 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const p = stored.project;
   const product = p.productId ? getProduct(p.productId) : undefined;
   const category = p.categoryId ? getCategory(p.categoryId) : product ? getCategory(product.categoryId) : undefined;
-  const title = p.productName || product?.nameHe || (p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey]);
+  // m5: the display name for the heading (no "(מאש / Mesh Banner)" aliases) — the spec rows keep the full catalog name
+  const fullName = p.productName || product?.nameHe;
+  const title = fullName ? displayName(fullName) : p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey];
   const hash = specHash(p);
   const approvals = stored.approvals.map((a) => ({ id: a.id, signerName: a.signerName, version: a.version, signedAt: a.signedAt, hash: a.hash, specHash: a.specHash }));
   const approved = approvals.some((a) => a.specHash === hash);
   const quoteRequested = stored.status === "quote-requested" || p.stage === "quote-requested";
+  const delivery = await quoteDeliveryOf(stored.id, quoteRequested);
+  /** requested, but the team was not notified (demo / failed) — never "בטיפול הצוות" */
+  const notDelivered = delivery === "demo" || delivery === "failed";
   const designFiles = p.attachments.filter((a) => a.kind === "design-file" || a.kind === "logo" || a.kind === "brand-book");
 
   const versions: { label: string; state: "now" | "done" | "future"; note: string }[] = [
@@ -66,7 +92,9 @@ export default async function ProjectPage({ params }: { params: Params }) {
     { label: "ייצור", note: "רק לאחר אישור" },
     { label: p.installation?.needed === false ? "משלוח / איסוף" : "התקנה / משלוח", note: "תיאום מועד מול הצוות" },
   ];
-  const currentStep = approved ? 3 : quoteRequested ? 1 : 0;
+  // demo / failed: nothing reached the team — no step is "done" and the quote step is not current
+  const currentStep = approved ? 3 : delivery === "sent" ? 1 : 0;
+  const stalled = notDelivered && !approved;
 
   return (
     <div className="min-h-dvh bg-paper text-ink print:bg-white">
@@ -186,8 +214,25 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <h2 id="price-h" className="border-b border-ink pb-2 text-lg font-semibold">
                 מחיר
               </h2>
-              <p className="mt-3 font-medium">{quoteRequested ? "בקשת הצעת מחיר התקבלה — בטיפול הצוות" : "הצעת מחיר תוכן ע״י צוות מאגרית"}</p>
-              <p className="mt-1 text-sm leading-relaxed text-iron">אין במסמך זה מחיר. כל הצעה נבנית לפי המפרט המלא ונבדקת ע״י איש מקצוע.</p>
+              {notDelivered ? (
+                <DeliveryNotice
+                  delivery="mocked"
+                  tone="day"
+                  project={p}
+                  projectUrl={`${SITE_URL}/project/${stored.id}`}
+                  where="project-page-demo"
+                  className="mt-3"
+                  headline={delivery === "failed" ? "הבקשה נשמרה — אבל ההודעה לצוות לא נשלחה" : "הבקשה נשמרה במצב הדגמה — הצוות לא קיבל הודעה"}
+                  detail={
+                    delivery === "failed"
+                      ? "לכן איננו יכולים לאשר שהבקשה התקבלה. לבקשה אמיתית התקשרו או כתבו לנו:"
+                      : "שליחת מיילים אינה מחוברת בסביבה זו, ואיש לא מטפל בבקשה. לבקשה אמיתית התקשרו או כתבו לנו:"
+                  }
+                />
+              ) : (
+                <p className="mt-3 font-medium">{delivery === "sent" ? "בקשת הצעת מחיר התקבלה — בטיפול הצוות" : "הצעת מחיר תוכן ע״י צוות מאגרית"}</p>
+              )}
+              <p className="mt-3 text-sm leading-relaxed text-iron">אין במסמך זה מחיר. כל הצעה נבנית לפי המפרט המלא ונבדקת ע״י איש מקצוע.</p>
               {product?.pricingMethod && (
                 <p className="mt-3 text-sm">
                   <span className="text-iron">שיטת תמחור: </span>
@@ -243,11 +288,20 @@ export default async function ProjectPage({ params }: { params: Params }) {
           </h2>
           <ol className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
             {steps.map((s, i) => (
-              <li key={s.label} className={cn("relative border-t-2 pt-3", i < currentStep ? "border-ink" : i === currentStep ? "border-amber-deep" : "border-line", s.disabled && "opacity-60")}>
+              <li
+                key={s.label}
+                className={cn(
+                  "relative border-t-2 pt-3",
+                  stalled ? (i === 0 ? "border-dashed border-warn/60" : "border-line") : i < currentStep ? "border-ink" : i === currentStep ? "border-amber-deep" : "border-line",
+                  s.disabled && "opacity-60",
+                )}
+              >
                 <span className="num text-xs text-steel">{String(i + 1).padStart(2, "0")}</span>
                 <p className="mt-0.5 text-sm font-medium">{s.label}</p>
                 <p className="mt-0.5 text-xs leading-snug text-iron">{s.note}</p>
-                {i === currentStep && <span className="mt-1 inline-block text-[0.6875rem] font-medium text-amber-deep">השלב הנוכחי</span>}
+                {stalled
+                  ? i === 0 && <span className="mt-1 inline-block text-[0.6875rem] font-medium text-warn">טרם הועבר לצוות</span>
+                  : i === currentStep && <span className="mt-1 inline-block text-[0.6875rem] font-medium text-amber-deep">השלב הנוכחי</span>}
               </li>
             ))}
           </ol>

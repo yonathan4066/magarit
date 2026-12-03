@@ -119,6 +119,13 @@
   "integrated": true
  },
  {
+  "name": "R2-AS — בדיקה חוזרת נגישות ואבטחה (סבב 2)",
+  "model": "Opus 5.5",
+  "scope": "בדיקה חוזרת של S1–S7 ו-A1–A14 על build ייצור (כולל מדידת זיכרון, נעילת מנהל, מכסות מייל) + רגרסיה ממוקדת",
+  "output": "docs/reviews/round-2-a11y-security.md · נגישות 86/100 (מ-74) · אבטחה 82/100 (מ-76) · 1 גבוה (N1), 5 בינוניים, 7 נמוכים",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",

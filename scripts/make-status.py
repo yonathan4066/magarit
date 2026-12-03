@@ -206,6 +206,7 @@ gaps = [
     "מפתחות חיבור: RESEND_API_KEY (מייל אמיתי), ANTHROPIC_API_KEY (LLM), WhatsApp, CRM, GA4/Meta, סליקה — כולם MOCK עד הגדרה.",
     "NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.",
     "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר CLIENT_IP_HEADER/TRUSTED_PROXY_HOPS לפי הפלטפורמה (docs/PLATFORM.md › Deployment security), ADMIN_PASSWORD ו-RATE_LIMIT_SECRET.",
+    "הצהרת נגישות: מינוי רכז/ת נגישות (שם ופרטי קשר) ובדיקת נגישות המבנה בכתובת החברה — פעולות עסקיות; ההצהרה אומרת זאת במפורש ואינה מציגה פרטים שלא נבדקו.",
     "מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.",
     "Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים.",
 ]

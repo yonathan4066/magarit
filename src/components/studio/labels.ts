@@ -78,7 +78,26 @@ export const KIND_LABEL: Record<AttachmentKind, string> = {
 /** "300 × 80 ס״מ" for plain text: the numeric part is LTR-isolated (U+2066…U+2069) so width always reads first. */
 export function dims(p: Pick<ProjectSpec, "widthCm" | "heightCm">): string | undefined {
   if (!p.widthCm || !p.heightCm) return undefined;
-  return `${isoLtr(`${p.widthCm} × ${p.heightCm}`)} ס״מ`;
+  return dimText(p.widthCm, p.heightCm);
+}
+
+/** Width-first "W × H ס״מ" for any pair of numbers (UI text only — the lead API rejects bidi isolates). */
+export function dimText(widthCm: number, heightCm: number): string {
+  return `${isoLtr(`${widthCm} × ${heightCm}`)} ס״מ`;
+}
+
+/**
+ * Display title of a catalog product name: without parenthetical aliases ("(Front-Lit)", "(מאש / Mesh Banner)").
+ * The client-safe twin of `displayName()` in @/lib/catalog — that module carries the whole catalog JSON and must not
+ * be imported into client components. Same rule; the full name stays in the spec rows.
+ */
+export function displayTitle(name: string): string {
+  return name.replace(/\s*\([^()]*\)/g, "").replace(/\s{2,}/g, " ").trim() || name;
+}
+
+/** Heading for a project: the product's display name, else the style, else the journey. */
+export function projectTitle(p: Pick<ProjectSpec, "productName" | "style" | "journey">): string {
+  return p.productName ? displayTitle(p.productName) : p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey];
 }
 
 export function isoLtr(s: string): string {

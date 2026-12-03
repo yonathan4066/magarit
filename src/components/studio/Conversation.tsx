@@ -187,8 +187,24 @@ function bold(s: string) {
   return s.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") ? (
       <strong key={i} className="font-semibold text-chalk">
-        {part.slice(2, -2)}
+        {widthFirst(part.slice(2, -2))}
       </strong>
+    ) : (
+      <Fragment key={i}>{widthFirst(part)}</Fragment>
+    ),
+  );
+}
+
+/** "400×80" / "400 x 80" inside Hebrew text: an un-isolated pair renders right-to-left ("80×400"). Wrap each pair
+ *  in an LTR-isolated .num span so the width always reads first, whatever the engine sent (M5). */
+const DIM_PAIR = /(\d+(?:[.,]\d+)?\s?[×xX]\s?\d+(?:[.,]\d+)?)/g;
+function widthFirst(s: string) {
+  if (!/\d\s?[×xX]\s?\d/.test(s)) return s;
+  return s.split(DIM_PAIR).map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="num">
+        {part}
+      </span>
     ) : (
       <Fragment key={i}>{part}</Fragment>
     ),

@@ -5,7 +5,7 @@ import { ArrowUpLeft, MessageCircle, Phone, ShieldCheck, UserRound } from "lucid
 import type { ProjectSpec, UserAction } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { handoffLinks } from "./contact";
-import { JOURNEY_LABEL, STAGES, STYLE_LABEL, stageIndex } from "./labels";
+import { STAGES, projectTitle, stageIndex } from "./labels";
 import { SpecSheet } from "./SpecSheet";
 import type { SavedInfo } from "./useStudioSession";
 import { VisualizerSlot } from "./VisualizerSlot";
@@ -111,7 +111,9 @@ export function PricingStatus({
             מחיר
           </p>
           <p className="mt-1 text-[1.0625rem] font-medium text-chalk">
-            {requested ? (demo ? "הבקשה נשמרה במצב הדגמה" : "בקשת הצעת המחיר נשלחה לצוות") : "הצעת מחיר תוכן ע״י צוות מאגרית"}
+            {/* m1: in demo mode the warning (with phone / WhatsApp) lives once, on the quote card in the chat —
+                here a short neutral status line, never "received" and never a second alarm */}
+            {requested ? (demo ? "נשמר במצב הדגמה" : "בקשת הצעת המחיר נשלחה לצוות") : "הצעת מחיר תוכן ע״י צוות מאגרית"}
           </p>
         </div>
         <ShieldCheck className="mt-1 size-5 shrink-0 text-aluminium" strokeWidth={1.25} aria-hidden />
@@ -119,7 +121,7 @@ export function PricingStatus({
       <p className="mt-2 text-[0.8125rem] leading-relaxed text-steel">
         {requested
           ? demo
-            ? "שליחת מיילים אינה מחוברת בסביבה זו — הצוות לא קיבל הודעה. לבקשה אמיתית התקשרו או כתבו לנו בוואטסאפ."
+            ? "המפרט שמור כאן ובסיכום הפרויקט."
             : "הצוות יעבור על המפרט ויחזור אליכם עם הצעה מסודרת. לא יבוצע חיוב וייצור ללא אישורכם."
           : "אין כאן מחיר אוטומטי: כל הצעה נבנית לפי המפרט המלא ונבדקת ע״י איש מקצוע."}
       </p>
@@ -215,7 +217,8 @@ export function Workspace({
   chatHasHandoff?: boolean;
   quoteDemo?: boolean;
 }) {
-  const title = project.productName || (project.style ? STYLE_LABEL[project.style] : JOURNEY_LABEL[project.journey]);
+  // m5: the display name (no "(Front-Lit)" / internal parentheticals) — the full catalog name stays in the spec rows
+  const title = projectTitle(project);
   return (
     <div className="mx-auto flex w-full max-w-[920px] flex-col gap-6 px-8 pt-6 pb-16 xl:px-12">
       <StageStepper stage={project.stage} />

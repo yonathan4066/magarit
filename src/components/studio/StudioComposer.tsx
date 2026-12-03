@@ -27,7 +27,9 @@ interface Props {
   busy: boolean;
   suggestions: string[];
   isMobile: boolean;
-  onSend: (text: string, attachments: Attachment[]) => void;
+  /** return `true` when the text was handled on the client (e.g. the quote chip moved focus to the live form) —
+   *  the composer then leaves focus where the handler put it */
+  onSend: (text: string, attachments: Attachment[]) => boolean | void;
   /** pre-conversation stage: the resting amber hairline of the home hero composer */
   hero?: boolean;
   className?: string;
@@ -125,12 +127,12 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
   const ready = items.filter((i) => i.status === "done" && i.attachment).map((i) => i.attachment!);
   const canSend = !busy && !uploading && (text.trim().length > 0 || ready.length > 0);
 
-  const send = (override?: string) => {
+  const send = (override?: string): boolean => {
     const t = (override ?? text).trim();
-    if (busy || uploading) return;
-    if (!t && !ready.length) return;
+    if (busy || uploading) return false;
+    if (!t && !ready.length) return false;
     if (dictation.listening) dictation.stop();
-    onSend(t, override ? [] : ready);
+    const handled = onSend(t, override ? [] : ready) === true;
     if (!override) {
       setText("");
       items.forEach((i) => i.preview && URL.revokeObjectURL(i.preview));
@@ -138,6 +140,7 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
       // phone: close the keyboard so the answer gets the screen (and the tab bar comes back)
       if (isMobile) taRef.current?.blur();
     }
+    return handled;
   };
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -177,7 +180,9 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
                 onClick={(e) => {
                   const fromKeyboard = e.detail === 0;
                   track("suggestion_clicked", { position: suggestions.indexOf(s) });
-                  send(s);
+                  // handled on the client (the quote chip focused the live form): focus is already where it belongs —
+                  // re-focusing the composer here would race that move and blur the form field (M4)
+                  if (send(s)) return;
                   // chips unmount while the advisor answers — keep focus in the composer (no drop to <body>);
                   // on a phone a tap closes the keyboard instead, so the answer has the whole screen
                   if (!isMobile || fromKeyboard) requestAnimationFrame(() => taRef.current?.focus({ preventScroll: true }));

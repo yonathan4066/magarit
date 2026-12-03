@@ -56,15 +56,29 @@ export function DeliveryNotice({
   projectUrl,
   tone = "night",
   className,
+  headline,
+  detail,
+  where = "quote-demo",
 }: {
   delivery: LeadDelivery;
   project?: ProjectSpec;
+  /** relative (resolved on the client) or absolute (server-rendered pages — same on server and client) */
   projectUrl?: string;
   tone?: "night" | "day";
   className?: string;
+  /** not-sent card only: replaces the default headline / explanation (e.g. on the saved project page) */
+  headline?: string;
+  detail?: string;
+  where?: string;
 }) {
   const day = tone === "day";
-  const abs = projectUrl && typeof window !== "undefined" ? new URL(projectUrl, window.location.origin).toString() : undefined;
+  const abs = !projectUrl
+    ? undefined
+    : /^https?:\/\//.test(projectUrl)
+      ? projectUrl
+      : typeof window !== "undefined"
+        ? new URL(projectUrl, window.location.origin).toString()
+        : undefined;
   const l = handoffLinks(project, abs);
   const ref = project ? projectRef(project.id) : undefined;
 
@@ -110,18 +124,22 @@ export function DeliveryNotice({
     >
       <p className={cn("flex items-start gap-2 font-semibold", day ? "text-ink" : "text-amber-soft")}>
         <TriangleAlert className={cn("mt-0.5 size-4 shrink-0", day ? "text-warn" : "text-amber")} aria-hidden />
-        נשמר במצב הדגמה — לא נשלח מייל בפועל
+        {headline ?? "נשמר במצב הדגמה — לא נשלח מייל בפועל"}
       </p>
       <p className={cn("mt-1.5 ps-6", day ? "text-iron" : "text-mist")}>
-        הבקשה נשמרה במערכת, אבל שליחת מיילים אינה מחוברת בסביבה זו — הצוות <strong className={day ? "text-ink" : "text-chalk"}>לא</strong> קיבל הודעה. לבקשה אמיתית
-        התקשרו או כתבו לנו:
+        {detail ?? (
+          <>
+            הבקשה נשמרה במערכת, אבל שליחת מיילים אינה מחוברת בסביבה זו — הצוות <strong className={day ? "text-ink" : "text-chalk"}>לא</strong> קיבל הודעה. לבקשה
+            אמיתית התקשרו או כתבו לנו:
+          </>
+        )}
       </p>
       <div className="mt-3 flex flex-wrap gap-2 ps-6">
-        <a href={l.tel} className={btn} onClick={() => track("handoff_clicked", { channel: "phone", where: "quote-demo" })}>
+        <a href={l.tel} className={btn} onClick={() => track("handoff_clicked", { channel: "phone", where })}>
           <Phone className="size-4" strokeWidth={1.5} aria-hidden />
           <span className="num">{l.phoneDisplay}</span>
         </a>
-        <a href={l.whatsapp} target="_blank" rel="noopener noreferrer" className={btn} onClick={() => track("handoff_clicked", { channel: "whatsapp", where: "quote-demo" })}>
+        <a href={l.whatsapp} target="_blank" rel="noopener noreferrer" className={btn} onClick={() => track("handoff_clicked", { channel: "whatsapp", where })}>
           <MessageCircle className="size-4" strokeWidth={1.5} aria-hidden />
           וואטסאפ עם סיכום הפרויקט
         </a>

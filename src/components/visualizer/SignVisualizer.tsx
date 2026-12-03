@@ -350,7 +350,8 @@ export function SignVisualizer({
       ? "השלט ללא תאורה — בלילה הוא נראה רק באור הסביבה"
       : null;
   const stageMaxH = compact ? "46vh" : full ? "72vh" : "60vh";
-  const sceneTitle = `הדמיה: ${STYLE_LABELS[sign.style]} "${sign.text}" ${sign.widthCm}×${sign.heightCm} ס״מ, ${night ? "לילה" : "יום"}`;
+  // width-first in the accessible name too: the numbers sit in an LTR isolate (M5)
+  const sceneTitle = `הדמיה: ${STYLE_LABELS[sign.style]}${sign.text ? ` "${sign.text}"` : sign.logoUrl ? " — הלוגו שלכם" : ""} \u2066${sign.widthCm} × ${sign.heightCm}\u2069 ס״מ, ${night ? "לילה" : "יום"}`;
 
   return (
     <section
