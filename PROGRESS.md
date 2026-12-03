@@ -1,0 +1,33 @@
+# PROGRESS — מאגרית מימד / Magarit Studio
+
+## סטטוס כללי
+| שלב | סטטוס |
+|---|---|
+| 0. קריאת חומרי מקור, מפת דרישות, DoD, החלטות, כיוון קריאייטיב | ✅ הושלם |
+| 1. תשתית: Next.js 16, Design System, קטלוג JSON, חוזים (types), אחסון | ✅ הושלם |
+| 2. בנייה מקבילית (7 סוכנים) | 🔄 בעבודה |
+| 3. אינטגרציה + Build + בדיקות E2E | ⏳ |
+| 4. ביקורת ויזואלית סבב 1 + תיקונים | ⏳ |
+| 5. ביקורת ויזואלית סבב 2 + תיקונים | ⏳ |
+| 6. Lighthouse, נגישות, אבטחה | ⏳ |
+| 7. דוח סופי (MD + HTML), commit, push | ⏳ |
+
+## Ownership — מי אחראי על אילו קבצים (מניעת התנגשויות)
+| סוכן | מודל | תחום | קבצים בבעלות |
+|---|---|---|---|
+| **Lead** (CTO/CD) | Opus 5.5 | תשתית, חוזים, אינטגרציה, QA, דוחות | `src/app/layout.tsx`, `src/app/globals.css`, `src/lib/site.ts`, `src/lib/catalog.ts`, `src/lib/agent/types.ts`*, `src/lib/server/store.ts`, `src/data/catalog.json`, `scripts/**`, `tests/e2e/**`, `playwright.config.ts`, מסמכי שורש |
+| **A — AI Engine** | Opus 5.5 | מנוע שיחה, NLU עברית, ידע, תמחור, Guardrails, מתאם LLM | `src/lib/agent/**` (חוץ מ-types.ts), `src/lib/pricing/**`, `src/app/api/chat/**`, `tests/unit/agent*` , `tests/unit/pricing*`, `docs/strategy/AI_AGENT_ARCHITECTURE.md` |
+| **B — Studio UI** | Opus 5.5 | Magarit Studio, Generative UI, Composer, קול, סיכום פרויקט, אישור | `src/components/studio/**`, `src/components/composer/**`, `src/app/studio/**`, `src/app/project/**` |
+| **C — Visualizer** | Opus 5.5 | מנוע הדמיה, יום/לילה, לפני/אחרי, חלופות, איורי שלטים | `src/components/visualizer/**`, `src/lib/visualizer/**`, `src/app/(site)/visualizer/**` |
+| **D — Home & Brand** | Opus 5.5 | דף הבית הקולנועי, Header/Footer, Wordmark | `src/app/page.tsx`, `src/components/home/**`, `src/components/site/**` |
+| **E — Content & SEO** | Sonnet 5.5 | קטלוג, קטגוריות, מוצרים, מדריכים, FAQ, פרויקטים, החברה, SEO/AEO/GEO/LLMO | `src/app/(site)/{signage,guides,faq,projects,about}/**`, `src/components/content/**`, `src/lib/seo/**`, `src/data/{guides,faq}*`, `src/app/{sitemap,robots,opengraph-image}*`, `src/app/llms*.txt/**`, `docs/SEO_AI_READINESS.md` |
+| **F — Platform** | Opus 5.5 | העלאות, לידים, מייל, פרויקטים, שיתוף, אישור/חתימה, תשלום MOCK, אנליטיקס+Consent, Rate limit, Admin, צור קשר | `src/lib/server/**` (חוץ מ-store.ts), `src/lib/integrations/**`, `src/lib/analytics/**`, `src/components/consent/**`, `src/components/forms/**`, `src/app/api/{uploads,leads,projects,events,brand-scan,health,approvals}/**`, `src/app/admin/**`, `src/app/(site)/contact/**`, `tests/unit/platform*` |
+| **G — Strategy & Legal** | Sonnet 5.5 | מסמכי אסטרטגיה, מסע לקוח, Service Blueprint, מודיעין תחרותי, Measurement Plan, עמודים משפטיים | `docs/strategy/**` (חוץ מ-AI_AGENT_ARCHITECTURE), `src/app/(site)/{accessibility,privacy,terms,ai-transparency}/**` |
+
+\* `types.ts` — שינויים רק בתוספת שדות אופציונליים, ובדיווח ל-Lead.
+
+## יומן
+- **20:00** התחלה. מאגר ריק. תיקיית ה-Mac לא זמינה → חיפוש ב-Drive/Gmail; נמצאה הצעת מחיר של החברה.
+- **20:03–20:05** המשתמש העלה את כל קבצי התיקייה (אפיון מלא, מדריך קטלוג, 6 קובצי CSV). נקראו במלואם; נשמרו ב-`source-materials/`.
+- **20:05** קטלוג נותח ל-JSON: 125/200 פריטים (76–150 לא סופקו) + פריט 108 משוחזר מהמדריך.
+- **20:06–20:20** תשתית: Next 16.5, Tailwind 4, Design System, פונטים, חוזי Chat/Project/UI, שכבת אחסון, Header/Footer, מסמכי תכנון.
