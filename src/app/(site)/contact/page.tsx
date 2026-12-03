@@ -5,18 +5,15 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ORG_ID, abs, breadcrumbJsonLd, graph } from "@/lib/seo/jsonld";
 import { business, nationalProjects } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { PageHeader } from "@/components/content/PageHeader";
 import { btnPrimary, wrap } from "@/components/content/ui";
 
 const PATH = "/contact";
 const DESCRIPTION = `צרו קשר עם ${business.legalName}: טלפון ${business.phone.display}, דוא״ל ${business.leadsEmail} או טופס קצר. ${business.experienceLabel} בתכנון, ייצור והתקנת שילוט לעסקים ולרשתות.`;
 
-export const metadata: Metadata = {
-  title: "צור קשר",
-  description: DESCRIPTION,
-  alternates: { canonical: PATH },
-  openGraph: { title: `צור קשר | ${business.shortName}`, description: DESCRIPTION, url: PATH },
-};
+// pageMetadata: OG/Twitter image + description clamped to 160 (a bare openGraph here dropped the og:image)
+export const metadata: Metadata = pageMetadata({ title: "צור קשר", description: DESCRIPTION, path: PATH });
 
 /** WhatsApp click-to-chat: the same wa.me pattern as the Studio hand-off links, with a neutral (non-Studio) opening line. */
 const whatsappHref = `https://wa.me/${business.phone.e164.replace(/\D/g, "")}?text=${encodeURIComponent("שלום, אשמח לקבל פרטים על שילוט.")}`;
