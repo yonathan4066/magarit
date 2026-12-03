@@ -105,6 +105,20 @@
   "integrated": true
  },
  {
+  "name": "W3 — תיקוני Studio UI + נגישות הסטודיו",
+  "model": "Opus 5.5",
+  "scope": "צ׳יפים בהקשה אחת במובייל (זיהוי מקלדת אמיתי), חלופות אמיתיות, במה AI-first בדסקטופ, מפרט רלוונטי בלבד, תצוגה מקדימה במובייל, לוגו/קובץ/תמונת חזית בהדמיה, CTA הצעת מחיר מקומי, עיר, כנות במצב הדגמה, באנר עוגיות כרצועה, A1–A13",
+  "output": "src/components/studio/**, visualizer, forms, consent, project page · axe 0 ב-/studio · vitest 373 ✓",
+  "integrated": true
+ },
+ {
+  "name": "R2-VUX — ביקורת ויזואלית/UX (סבב 2)",
+  "model": "Opus 5.5",
+  "scope": "אימות כל ממצאי סבב 1 על build ייצור + מעבר רענן: 3 מסעות × דסקטופ/מובייל touch, כל העמודים ב-390/768/1440/1920",
+  "output": "docs/reviews/round-2-visual-ux.md · 85/100 (מ-72) · 0 קריטיים · 5 מהותיים · 5 קלים · 253 צילומים",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
