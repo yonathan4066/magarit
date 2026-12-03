@@ -46,7 +46,7 @@ export function Process() {
           </ul>
         </div>
 
-        <ol className="relative mt-14 grid gap-0 md:mt-20 md:grid-cols-4 xl:grid-cols-8">
+        <ol className="relative mt-14 grid gap-0 md:mt-20 md:grid-cols-4">
           {steps.map((st, i) => (
             <li key={st.t} className="relative border-s border-ink/15 ps-6 pb-10 md:border-s-0 md:border-t md:border-ink md:ps-0 md:pe-6 md:pt-6">
               {/* rule ticks */}

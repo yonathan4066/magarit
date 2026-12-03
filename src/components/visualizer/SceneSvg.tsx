@@ -59,7 +59,7 @@ export function SceneSvg({ scene, night, idPrefix, showDims = true, quality = "f
 
       {photo ? (
         <g>
-          <image href={photo.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="none" />
+          <image href={photo.url} x={0} y={0} width={photo.width} height={photo.height} preserveAspectRatio="xMidYMid slice" />
           {night ? (
             <>
               <rect x={0} y={0} width={photo.width} height={photo.height} fill="#0b0e1c" opacity={0.74} style={{ mixBlendMode: "multiply" }} />

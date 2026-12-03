@@ -426,7 +426,7 @@ export function SignVisualizer({ project, onPatch, onSnapshot, variant = "panel"
             {variants.map((v, i) => {
               const vp = applyVariant(variantBase ?? merged, v);
               const vs = projectToScene(vp, { photoSize: photoSize ? { width: photoSize.width, height: photoSize.height } : undefined, placement });
-              const selected = (merged.variant ?? 0) === i && local.variant !== undefined ? true : merged.variant === i;
+              const selected = (merged.variant ?? 0) === i;
               return (
                 <button
                   key={v.id}
