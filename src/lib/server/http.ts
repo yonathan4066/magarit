@@ -6,8 +6,10 @@ import type { ZodType } from "zod";
 
 /* ───────────────────────── Client identity (rate-limit key) ─────────────────────────
  * Next.js 16 exposes no client-IP API (NextRequest.ip was removed in v15) and route handlers never see the socket
- * address, so the IP can only come from a header that OUR proxy / platform sets. Which header is trusted is a
- * deployment decision, chosen by configuration — never by "whatever header happens to be present":
+ * address, so the IP can only come from a header that OUR proxy / platform sets. Note that `next start` / `next dev`
+ * fill X-Forwarded-For with the socket address ONLY when the client sent none, and keep a client-sent value as is —
+ * so without a proxy that overwrites/appends it, XFF is client-controlled. Which header is trusted is a deployment
+ * decision, chosen by configuration — never by "whatever header happens to be present":
  *
  *   CLIENT_IP_HEADER=x-forwarded-for (default) + TRUSTED_PROXY_HOPS (default 1): take the entry appended by our own
  *       proxy, counted from the RIGHT (the leftmost entries are client-controlled). TRUSTED_PROXY_HOPS=0 ignores XFF.

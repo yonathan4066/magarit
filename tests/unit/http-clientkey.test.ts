@@ -63,6 +63,20 @@ describe("clientKey (rate-limit identity): configured trusted header", () => {
   });
 });
 
+describe("local E2E profile: next start fills X-Forwarded-For with the socket address when the client sent none", () => {
+  it("all Playwright traffic shares the loopback key; ×50 per-key limits cover ~30 leads and ~200 chat turns", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RATE_LIMIT_SCALE", "50");
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const loopback = (i: number) => req({ "x-forwarded-for": i % 2 ? "::1" : "::ffff:127.0.0.1" });
+    expect(clientKey(loopback(0))).toBe("127.0.0.1");
+    const out = [];
+    for (let i = 0; i < 30; i++) out.push(await guard(loopback(i), "leads", 5, 600_000, { globalLimit: 100 }));
+    for (let i = 0; i < 200; i++) out.push(await guard(loopback(i), "chat", 30, 60_000, { globalLimit: 600 }));
+    expect(out.every((r) => r === null)).toBe(true);
+  });
+});
+
 describe("production without a trusted IP (S2): per-browser cookie, never one shared bucket", () => {
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production");
@@ -129,7 +143,7 @@ describe("production without a trusted IP (S2): per-browser cookie, never one sh
     expect(out.filter((r) => r?.status === 429)).toHaveLength(20);
   });
 
-  it("E2E profile (RATE_LIMIT_SCALE=50, localhost, no proxy headers): 30 leads and 200 chat turns stay well below the ceilings", async () => {
+  it("cookie-fallback profile (RATE_LIMIT_SCALE=50, no trusted IP): 30 leads and 200 chat turns stay below the ceilings", async () => {
     vi.stubEnv("RATE_LIMIT_SCALE", "50");
     const leads = [];
     for (let i = 0; i < 30; i++) leads.push(await guard(req({}), "leads", 5, 600_000, { globalLimit: 100 }));

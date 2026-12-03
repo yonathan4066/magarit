@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ADMIN_COOKIE, adminEnabled, checkPassword, createSessionValue, sessionCookieOptions } from "@/lib/server/admin-auth";
+import { ADMIN_COOKIE, adminEnabled, adminLoginLocked, checkPassword, createSessionValue, sessionCookieOptions } from "@/lib/server/admin-auth";
 import { clientKey, isSameOrigin } from "@/lib/server/http";
 import { rateLimit } from "@/lib/server/rate-limit";
 import { ipHash } from "@/lib/server/request";
@@ -16,6 +16,8 @@ export async function POST(req: Request) {
   if (!adminEnabled()) return to("/admin/login?e=disabled");
   const rl = rateLimit(`admin-login:${clientKey(req)}`, { limit: 10, windowMs: 15 * 60_000 });
   if (!rl.ok) return to("/admin/login?e=rate");
+  // Global (keyless) failure ceiling reached — say so instead of "wrong password".
+  if (adminLoginLocked()) return to("/admin/login?e=rate");
   let password = "";
   try {
     const ct = req.headers.get("content-type") || "";
