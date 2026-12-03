@@ -126,6 +126,13 @@
   "integrated": true
  },
  {
+  "name": "W7 — תיקוני אבטחה סבב 2",
+  "model": "Opus 5.5",
+  "scope": "N1 (גוף בלתי מוגבל בכניסת מנהל), N2 (תקרות גלובליות סופרות רק בקשות תקינות), N3 (נעילת מנהל שאינה ניתנת לניצול), N8, N9, S2 fail-safe",
+  "output": "src/lib/server/**, src/app/api/**, src/app/admin/api/** · vitest 421/421 · לפני/אחרי ב-curl לכל ממצא",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
