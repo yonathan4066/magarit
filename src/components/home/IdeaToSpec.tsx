@@ -11,7 +11,7 @@ type Phase = "idle" | "typing" | "spec" | "done";
 const spec: { k: string; v: React.ReactNode; note?: string }[] = [
   { k: "מוצר", v: "שלט חניון / הכוונה" },
   { k: "כמות", v: <><span className="num">4</span> יחידות זהות</> },
-  { k: "מידה", v: <span className="num">100 × 100 ס״מ</span> },
+  { k: "מידה", v: <><span className="num">100 × 100</span>{"\u00a0"}ס״מ</> },
   { k: "כיתוב", v: "״יציאה״ וחץ שמאלה" },
   {
     k: "חומר מומלץ",
@@ -110,7 +110,9 @@ export function IdeaToSpec() {
                 <span className={`${s.dimH} flex flex-1 items-center gap-2`}>
                   <span aria-hidden className="h-2.5 w-px bg-current" />
                   <span aria-hidden className="h-px flex-1 bg-current opacity-60" />
-                  <span className="num">100 ס״מ</span>
+                  <span className="whitespace-nowrap">
+                    <span className="num">100</span>{"\u00a0"}ס״מ
+                  </span>
                   <span aria-hidden className="h-px flex-1 bg-current opacity-60" />
                   <span aria-hidden className="h-2.5 w-px bg-current" />
                 </span>
@@ -125,7 +127,9 @@ export function IdeaToSpec() {
                 <span className={`${s.dimV} flex flex-1 flex-col items-center gap-2`}>
                   <span aria-hidden className="h-px w-2.5 bg-current" />
                   <span aria-hidden className="w-px flex-1 bg-current opacity-60" />
-                  <span className="num [writing-mode:vertical-rl]">100 ס״מ</span>
+                  <span className="whitespace-nowrap [writing-mode:vertical-rl]">
+                    <span className="num">100</span>{"\u00a0"}ס״מ
+                  </span>
                   <span aria-hidden className="w-px flex-1 bg-current opacity-60" />
                   <span aria-hidden className="h-px w-2.5 bg-current" />
                 </span>

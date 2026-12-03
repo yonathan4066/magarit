@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <SiteHeader tone="night" />
+      <SiteHeader tone="night" adaptive />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Daybreak />

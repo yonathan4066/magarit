@@ -16,6 +16,12 @@ const P = (x: number, y: number, z: number): [number, number] => [x - z * 0.55 +
 const pts = (z: number) => OUTLINE.map(([x, y]) => P(x, y, z).join(",")).join(" ");
 const Z = { back: 0, led: 62, ret: 124, face: 200 };
 const RET_D = 22;
+/** Callout anchor for a layer: 22 units off its leading edge, so no badge touches geometry.
+    In the exploded (resting) state neighbouring badges are 38–50 units apart: ≥ 45px centre to centre
+    (≥ 26px clear between badges) on a 390px phone. */
+const TAG = (z: number) => P(-22, 6, z);
+/** Drawing bounds (exploded state, incl. badges and the wall rail) — the viewBox is cropped to these. */
+const VIEWBOX = "4 8 292 224";
 const LEDS: [number, number][] = [
   ...[12, 34, 56, 78, 100, 122].map((x) => [x, 14] as [number, number]),
   ...[48, 74, 100, 126].map((y) => [106, y] as [number, number]),
@@ -37,7 +43,7 @@ function ExplodedLetter() {
         <g>
           <polygon points={pts(Z.back)} fill="#26262a" stroke="#8b8e95" strokeWidth="1" />
           <line x1={P(-8, 60, Z.back)[0]} y1={P(-8, 60, Z.back)[1]} x2={P(140, 60, Z.back)[0]} y2={P(140, 60, Z.back)[1]} stroke="#8b8e95" strokeWidth="3" opacity="0.6" />
-          <Tag at={P(-20, 6, Z.back)} n={4} />
+          <Tag at={TAG(Z.back)} n={4} />
         </g>
       ),
     },
@@ -51,7 +57,7 @@ function ExplodedLetter() {
             const [cx, cy] = P(x, y, Z.led);
             return <rect key={`${x}-${y}`} x={cx - 4} y={cy - 2.5} width="8" height="5" rx="1" fill="#ffd59a" />;
           })}
-          <Tag at={P(-20, 6, Z.led)} n={2} />
+          <Tag at={TAG(Z.led)} n={2} />
         </g>
       ),
     },
@@ -67,7 +73,7 @@ function ExplodedLetter() {
             const b = P(x, y, Z.ret + RET_D);
             return <line key={`${x}-${y}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />;
           })}
-          <Tag at={P(-20, 6, Z.ret)} n={3} />
+          <Tag at={TAG(Z.ret + RET_D * 0.75)} n={3} />
         </g>
       ),
     },
@@ -77,13 +83,13 @@ function ExplodedLetter() {
       el: (
         <g>
           <polygon className={s.face} points={pts(Z.face)} fill="#ffe6bd" stroke="#fff3dc" strokeWidth="1" />
-          <Tag at={P(-20, 6, Z.face)} n={1} />
+          <Tag at={TAG(Z.face)} n={1} />
         </g>
       ),
     },
   ];
   return (
-    <svg viewBox="0 0 300 300" className={`${s.drawing} w-full`} aria-hidden>
+    <svg viewBox={VIEWBOX} className={`${s.drawing} w-full overflow-visible`} aria-hidden>
       {/* alignment guides */}
       <g className={s.guides} stroke="#8b8e95" strokeWidth="0.75" strokeDasharray="2 4" opacity="0.6">
         {[OUTLINE[1], OUTLINE[4], OUTLINE[7]].map(([x, y]) => {
@@ -103,9 +109,9 @@ function ExplodedLetter() {
 
 function Tag({ at: [x, y], n }: { at: [number, number]; n: number }) {
   return (
-    <g>
+    <g className={s.tag}>
       <circle cx={x} cy={y} r="8" fill="#0a0a0b" stroke="#b9bcc2" strokeWidth="0.8" />
-      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontFamily="Heebo, sans-serif" fill="#fbfaf8">
+      <text x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontFamily="Heebo, sans-serif" fill="#fbfaf8" stroke="none">
         {n}
       </text>
     </g>
@@ -216,7 +222,7 @@ export function MaterialsLight() {
         </div>
 
         <p className="mt-14 max-w-[48rem] text-xs leading-relaxed text-steel">
-          המפרט והתנאים בסקשן זה {business.statedTerms.sourceNote}
+          מתוך הצעת מחיר לדוגמה; כל הצעה מפרטת תנאים משלה.
         </p>
       </div>
     </section>

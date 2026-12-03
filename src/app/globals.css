@@ -150,6 +150,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  /* No widowed last words in display headings; no orphaned last word in body copy. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
     background: var(--color-amber);
     color: var(--color-ink);

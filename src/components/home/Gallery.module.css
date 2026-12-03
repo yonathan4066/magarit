@@ -67,26 +67,35 @@
   padding: 0 clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.25rem);
 }
 
-/* A — 3D letters: dark brushed wall, raking light */
-.dark {
+/* Grounds: only paper, chalk and graphite (no cool greys — those belong to 6500K comparisons).
+   Light cards are paper with a hairline; dark cards are graphite. */
+.paper {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+.graphite {
   background:
-    radial-gradient(80% 70% at 75% 20%, rgb(255 255 255 / 0.08), transparent 70%),
+    radial-gradient(80% 70% at 75% 20%, rgb(255 255 255 / 0.07), transparent 70%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #232327, #121214);
+    linear-gradient(180deg, var(--color-graphite), var(--color-night));
   color: var(--color-chalk);
 }
-.dark .art svg {
+.graphite .art svg {
   filter: drop-shadow(-14px 22px 18px rgb(0 0 0 / 0.55));
 }
 
-/* B — illuminated: day/night switch (CSS only) */
+/* A — 3D letters: dark brushed wall, raking light (graphite) */
+/* B — illuminated: day/night switch (CSS only) — paper by day, graphite at night */
 .switchable {
-  background: linear-gradient(180deg, #e9e6e0, #dcd8d0);
-  color: var(--color-ink);
-  transition: background 0.6s var(--ease-out-expo), color 0.6s var(--ease-out-expo);
+  transition:
+    background-color 0.6s var(--ease-out-expo),
+    border-color 0.6s var(--ease-out-expo),
+    color 0.6s var(--ease-out-expo);
 }
 .switchable:has(input:checked) {
-  background: linear-gradient(180deg, #121214, #08080a);
+  background-color: var(--color-graphite);
+  border-color: var(--color-graphite);
   color: var(--color-chalk);
 }
 .dayArt,
@@ -148,24 +157,18 @@
   outline-color: var(--color-amber);
 }
 
-/* C — glass: cool daylight, reflection sweep */
+/* C — glass: paper, with a reflection sweep */
 .glass {
-  background:
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.65) 45%, transparent 55%),
-    linear-gradient(180deg, #f3f4f5, #e3e6e9);
-  color: var(--color-ink);
+  background-image: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.6) 45%, transparent 55%);
 }
 
-/* D — banner: scale */
-.scale {
-  background: linear-gradient(180deg, #ecebe7 0%, #ecebe7 78%, #d6d3cc 78%, #cfccc4 100%);
-  color: var(--color-ink);
-}
+/* D — banner: scale. One ground for art and text; a floor line carries the human figure. */
 .scaleArt {
   display: flex;
   align-items: flex-end;
   gap: clamp(10px, 2vw, 24px);
   width: 100%;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 30%, transparent);
 }
 .scaleArt > svg:first-child {
   flex: 1;
@@ -179,30 +182,15 @@
   color: var(--color-iron);
 }
 
-/* E — CNC: cutting-table grid */
+/* E — CNC: cutting-table grid on paper */
 .blueprint {
-  background-color: var(--color-paper);
   background-image:
     linear-gradient(color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px),
     linear-gradient(90deg, color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
-  color: var(--color-ink);
-  border: 1px solid var(--color-line);
 }
 
-/* F — stickers: storefront window */
-.window {
-  background: linear-gradient(180deg, #d9dde0, #c5cace);
-  color: var(--color-ink);
-}
-
-/* G — parking: concrete */
-.concrete {
-  background:
-    radial-gradient(60% 50% at 30% 10%, rgb(255 255 255 / 0.3), transparent 70%),
-    linear-gradient(180deg, #bdbbb6, #a9a7a2);
-  color: var(--color-ink);
-}
+/* F — stickers: storefront window (paper) · G — parking: graphite, like a covered car park */
 
 .more {
   position: relative;

@@ -127,9 +127,11 @@ export function HeroComposer({ className, autoFocus = false, tone = "night" }: P
           }}
           className={cn(
             "group/composer relative rounded-[28px] border transition-[border-color,box-shadow] duration-500 ease-out-expo",
+            // resting: the amber hairline (the "power switch", ≈3:1 against the night); focused: a solid 2px
+            // amber ring outside it, so focus is unmistakable without autofocus
             night
-              ? "border-iron/80 bg-graphite/85 text-chalk shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] focus-within:border-amber/50 focus-within:shadow-[0_0_0_1px_rgb(255_181_71/0.25),0_30px_90px_-30px_rgb(255_181_71/0.28)]"
-              : "border-line bg-chalk text-ink shadow-[0_24px_60px_-34px_rgb(10_10_11/0.35)] focus-within:border-ink/40",
+              ? "border-amber/45 bg-graphite/85 text-chalk shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] focus-within:border-amber/60 focus-within:shadow-[0_30px_90px_-30px_rgb(255_181_71/0.28)] focus-within:ring-2 focus-within:ring-amber focus-within:ring-offset-2 focus-within:ring-offset-night"
+              : "border-line bg-chalk text-ink shadow-[0_24px_60px_-34px_rgb(10_10_11/0.35)] focus-within:border-ink/40 focus-within:ring-2 focus-within:ring-amber-deep focus-within:ring-offset-2 focus-within:ring-offset-paper",
           )}
         >
           <label htmlFor={inputId} className="sr-only">
@@ -266,7 +268,8 @@ export function HeroComposer({ className, autoFocus = false, tone = "night" }: P
           className={cn(
             "-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             "snap-x snap-mandatory scroll-px-5 md:mx-0 md:flex-wrap md:justify-center md:overflow-visible md:px-0",
-            "[mask-image:linear-gradient(to_left,transparent,#000_20px,#000_calc(100%-20px),transparent)] md:[mask-image:none]",
+            // RTL: the row overflows toward the inline-end (left) edge, so only that edge fades out
+            "[mask-image:linear-gradient(to_left,#000_calc(100%-4.5rem),transparent)] md:[mask-image:none]",
           )}
         >
           {STARTER_PROMPTS.map((p) => (

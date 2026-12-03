@@ -8,10 +8,12 @@ import { nav, business } from "@/lib/site";
 /**
  * Full-screen mobile menu: focus moves into the panel, Tab is trapped, Escape closes and restores focus.
  * The panel is portalled to <body> because the header's backdrop-filter would otherwise become the
- * containing block of a `position: fixed` child.
+ * containing block of a `position: fixed` child. The sheet takes the header's tone at the moment it opens
+ * (the page cannot scroll while it is open), so a paper header never drops a black sheet and vice versa.
  */
-export function MobileNav({ night }: { night?: boolean }) {
+export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const [night, setNight] = useState(false);
   const id = useId();
   const pathname = usePathname();
   const btn = useRef<HTMLButtonElement>(null);
@@ -74,10 +76,13 @@ export function MobileNav({ night }: { night?: boolean }) {
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) setNight(btn.current?.closest<HTMLElement>("[data-site-header]")?.dataset.theme === "night");
+          setOpen((v) => !v);
+        }}
         className={
-          "grid size-11 place-items-center rounded-pill border transition-colors " +
-          (night ? "border-white/20 hover:border-white/45" : "border-ink/15 hover:border-ink/40")
+          "grid size-11 place-items-center rounded-pill border transition-colors duration-[350ms] " +
+          "border-ink/15 hover:border-ink/40 group-data-[theme=night]/hdr:border-white/20 group-data-[theme=night]/hdr:hover:border-white/45"
         }
       >
         <span className="sr-only">{open ? "סגירת תפריט" : "פתיחת תפריט"}</span>
@@ -92,36 +97,47 @@ export function MobileNav({ night }: { night?: boolean }) {
             <div
               ref={panel}
               id={id}
-              data-theme="night"
-              className="fixed inset-x-0 top-[var(--header-h)] bottom-0 z-50 overflow-y-auto overscroll-contain bg-ink text-chalk"
+              data-theme={night ? "night" : "day"}
+              className={
+                "fixed inset-x-0 top-[var(--header-h)] bottom-0 z-50 overflow-y-auto overscroll-contain " +
+                (night ? "bg-ink text-chalk" : "bg-paper text-ink")
+              }
             >
               <nav aria-label="ניווט ראשי (נייד)" className="flex min-h-full flex-col px-6 pt-6 pb-[calc(2rem+var(--safe-b))]">
                 <ul className="flex flex-col">
                   {nav.map((item) => {
                     const current = pathname === item.href || pathname.startsWith(item.href + "/");
                     return (
-                      <li key={item.href} className="border-b border-white/10">
+                      <li key={item.href} className={night ? "border-b border-white/10" : "border-b border-ink/10"}>
                         <Link
                           href={item.href}
                           onClick={close}
                           aria-current={current ? "page" : undefined}
-                          className="flex min-h-16 items-center justify-between text-[1.65rem] font-[700] tracking-[-0.02em] aria-[current=page]:text-amber"
+                          className={
+                            "flex min-h-16 items-center justify-between text-[1.65rem] font-[700] tracking-[-0.02em] " +
+                            (night ? "aria-[current=page]:text-amber" : "aria-[current=page]:text-amber-deep")
+                          }
                         >
                           {item.label}
                           {item.href === "/studio" ? (
-                            <span aria-hidden className="size-2 rounded-full bg-amber shadow-[0_0_10px_var(--color-amber)]" />
+                            <span
+                              aria-hidden
+                              className={
+                                "size-2 rounded-full " + (night ? "bg-amber shadow-[0_0_10px_var(--color-amber)]" : "bg-amber-deep")
+                              }
+                            />
                           ) : null}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-                <div className="mt-auto space-y-3 pt-12 text-mist">
+                <div className={"mt-auto space-y-3 pt-12 " + (night ? "text-mist" : "text-iron")}>
                   <p className="text-sm text-steel">{business.legalName}</p>
                   <a
                     href={`tel:${business.phone.e164}`}
                     onClick={close}
-                    className="flex min-h-11 items-center text-xl font-semibold text-chalk"
+                    className={"flex min-h-11 items-center text-xl font-semibold " + (night ? "text-chalk" : "text-ink")}
                   >
                     <span className="num">{business.phone.display}</span>
                   </a>

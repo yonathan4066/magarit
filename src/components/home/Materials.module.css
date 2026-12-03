@@ -6,27 +6,41 @@
   color: var(--color-chalk);
 }
 
-/* exploded channel letter */
+/* exploded channel letter
+   The resting state is EXPLODED: that is the markup's geometry, what reduced-motion users and
+   browsers without scroll timelines get, and where the animation ends and stays.
+   With scroll timelines the layers start stacked on the back plate (assembled) and pull apart along
+   the depth axis as the drawing scrolls into view, finishing before it reaches mid-screen.
+   The numbered callouts only fade in over the last tenth, once they are ≥ 24px clear of each other
+   at every width (≥ 28px at rest on a 390px phone). */
 .layer {
   transform-box: view-box;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .layer {
-      animation: explode linear both;
-      animation-timeline: --explode;
-      animation-range: entry 30% cover 55%;
-    }
     .drawing {
       view-timeline-name: --explode;
     }
-    .guides {
-      animation: guides linear both;
+    .layer,
+    .guides,
+    .tag {
       animation-timeline: --explode;
-      animation-range: entry 30% cover 55%;
+      animation-range: entry 25% cover 45%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .layer {
+      animation-name: explode;
+    }
+    .guides {
+      animation-name: guides;
+    }
+    .tag {
+      animation-name: tagIn;
     }
   }
 }
+/* assembled (every layer slid back onto the back plate) → exploded (its own depth) */
 @keyframes explode {
   from {
     translate: calc(var(--k) * 34px) calc(var(--k) * -20px);
@@ -38,6 +52,15 @@
 @keyframes guides {
   from,
   60% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tagIn {
+  from,
+  90% {
     opacity: 0;
   }
   to {

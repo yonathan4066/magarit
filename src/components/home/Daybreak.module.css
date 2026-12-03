@@ -35,6 +35,9 @@
 .sub {
   color: var(--color-iron);
 }
+.nightZone {
+  display: none;
+}
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -42,9 +45,23 @@
       display: none;
     }
     .track {
-      height: 210svh;
+      position: relative;
+      height: 160svh;
       view-timeline-name: --dawn;
       background: var(--color-ink);
+    }
+    /* Marks the part of the track during which the stage is still dark, for the adaptive header
+       (it observes [data-theme="night"]). The header's bottom edge leaves this zone at --q of the
+       contain range: the timeline's scrollport is inset by scroll-padding-top (header + 16px), so
+       progress q puts the track's top at (header + 16px) - q * (track - 100svh + header + 16px). */
+    .nightZone {
+      --q: 0.56;
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: calc(var(--q) * (60svh + var(--header-h) + 16px) - 16px);
+      pointer-events: none;
     }
     .stage {
       position: sticky;
@@ -111,15 +128,20 @@
     text-shadow: none;
   }
 }
+/* The caption dips to half strength while the ground passes mid-grey and swaps from light to dark
+   ink at the crossing (56%, the same point the header turns to day), so it never disappears. */
 @keyframes captionDay {
   0%,
-  50% {
+  46% {
     color: var(--color-mist);
   }
-  60% {
-    color: transparent;
+  55.8% {
+    color: rgb(217 215 210 / 0.5);
   }
-  74%,
+  56% {
+    color: rgb(10 10 11 / 0.5);
+  }
+  70%,
   100% {
     color: var(--color-iron);
   }

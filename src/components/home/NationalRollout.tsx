@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { nationalProjects } from "@/lib/site";
 import s from "./Rollout.module.css";
 
 const steps = [
@@ -41,16 +40,7 @@ export function NationalRollout() {
           בארץ צריכה להתחלף איתו, בלי לעצור את העבודה בסניפים.
         </p>
 
-        <ul className="mt-14 grid border-t border-ink sm:grid-cols-2 lg:grid-cols-4">
-          {nationalProjects.map((p) => (
-            <li key={p.client} className="border-b border-ink/15 py-6 sm:pe-6 lg:border-b-0 lg:border-e lg:px-6 lg:first:ps-0 lg:last:border-e-0">
-              <h3 className="text-[1.6rem] leading-tight font-[780] tracking-[-0.02em]">{p.client}</h3>
-              <p className="mt-2 text-[0.95rem] leading-relaxed text-iron">{p.summary}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div className={`${s.scope} mt-20 grid gap-14 md:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20`}>
+        <div className={`${s.scope} mt-16 grid gap-14 md:mt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20`}>
           <div>
             <h3 className="text-h3 font-[800] tracking-[-0.02em]">מה כוללת החלפת שילוט ארצית</h3>
             <ol className="mt-10 space-y-0">
@@ -92,7 +82,7 @@ export function NationalRollout() {
               <span className="flex items-center gap-2">
                 <span aria-hidden className={s.legendNew} /> מיתוג חדש
               </span>
-              <span className="ms-auto text-[#6b6e75]">המחשה, ללא קנה מידה וללא מספר סניפים אמיתי</span>
+              <span className="ms-auto text-[#6b6e75]">המחשה</span>
             </figcaption>
           </figure>
         </div>

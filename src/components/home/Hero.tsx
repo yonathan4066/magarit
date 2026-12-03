@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { HeroComposer } from "@/components/composer/HeroComposer";
-import { business, clients } from "@/lib/site";
+import { business } from "@/lib/site";
 import { HeroLight } from "./HeroLight";
 import s from "./Hero.module.css";
 
 const SIGN = "השלט שלנו.";
-/** The three names shown above the fold: the national-scale public bodies. */
-const heroClients = [clients[1], clients[0], clients[2]];
 
 export function Hero() {
   return (
@@ -42,13 +40,9 @@ export function Hero() {
           ספרו במילים שלכם מה אתם צריכים, וקבלו אפיון מקצועי, הדמיה ובקשת הצעת מחיר בשיחה אחת. בלי הרשמה.
         </p>
 
-        <HeroComposer tone="night" autoFocus className="mt-6 max-w-[46rem] text-start md:mt-8" />
+        <HeroComposer tone="night" className="mt-6 max-w-[46rem] text-start md:mt-8" />
 
-        <div className="mt-auto flex w-full max-w-[46rem] flex-col items-center gap-4 pt-8 text-sm text-steel md:flex-row md:justify-between md:pt-10">
-          <p>
-            <span className="text-aluminium">בין לקוחותינו: </span>
-            {heroClients.join(", ")}
-          </p>
+        <div className="mt-auto flex w-full max-w-[46rem] justify-center pt-8 text-sm md:pt-10">
           <Link
             href="/signage"
             className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-white/15 px-5 text-chalk transition-colors hover:border-white/40 hover:bg-white/5"

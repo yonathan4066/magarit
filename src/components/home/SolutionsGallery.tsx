@@ -60,14 +60,14 @@ export function SolutionsGallery() {
 
         <div className={`${s.grid} mt-12 md:mt-16`}>
           <Panel
-            className={`${s.a} ${s.dark}`}
+            className={`${s.a} ${s.graphite}`}
             href="/signage/3d-letters-cnc"
             title="אותיות תלת־ממד"
             body="עומק אמיתי: דפנות, צל וגימור. אותיות שבולטות מהקיר, לא מודפסות עליו."
             art={<SignArt style="flat-letters" />}
           />
 
-          <article className={`${s.panel} ${s.b} ${s.switchable}`}>
+          <article className={`${s.panel} ${s.b} ${s.paper} ${s.switchable}`}>
             <div className={`${s.art} grid`}>
               <SignArt style="lightbox" className={s.dayArt} />
               <SignArt style="lightbox" lit className={s.nightArt} />
@@ -91,7 +91,7 @@ export function SolutionsGallery() {
           </article>
 
           <Panel
-            className={`${s.c} ${s.glass}`}
+            className={`${s.c} ${s.paper} ${s.glass}`}
             href="/signage/p/standoff-glass-sign"
             title="זכוכית וספייסרים"
             body="שקיפות, השתקפות ומרווח מדויק מהקיר. ספייסרים הם מרווחנים שמרחיקים את השלט מהקיר ויוצרים עומק."
@@ -99,7 +99,7 @@ export function SolutionsGallery() {
           />
 
           <Panel
-            className={`${s.d} ${s.scale}`}
+            className={`${s.d} ${s.paper}`}
             href="/signage/p/large-format-printed-pvc-banner"
             title="שמשוניות"
             body="באנר ויניל מודפס בפורמט רחב, עם תפירה וטבעות לתלייה. כאן מודדים במטרים."
@@ -113,7 +113,7 @@ export function SolutionsGallery() {
           />
 
           <Panel
-            className={`${s.e} ${s.blueprint}`}
+            className={`${s.e} ${s.paper} ${s.blueprint}`}
             href="/signage/p/cnc-cut-aluminum-letters"
             title="חיתוך CNC"
             body="אלומיניום, אלוקובונד, פרספקס, PVC מוקצף ועץ, בחיתוך ממוחשב לפי קובץ וקטורי."
@@ -121,7 +121,7 @@ export function SolutionsGallery() {
           />
 
           <Panel
-            className={`${s.f} ${s.window}`}
+            className={`${s.f} ${s.paper}`}
             href="/signage/large-format-stickers"
             title="מדבקות בפורמט רחב"
             body="חלון ראווה, קיר או דלת זכוכית: מדבקה אחת משנה את כל החלל."
@@ -129,7 +129,7 @@ export function SolutionsGallery() {
           />
 
           <Panel
-            className={`${s.g} ${s.concrete}`}
+            className={`${s.g} ${s.graphite}`}
             href="/signage/wayfinding-parking-safety"
             title="חניונים והכוונה"
             body="שלטים קריאים מרחוק, אחידים בכל הקומות, עם כיתוב וחצים לפי הצורך."
@@ -179,7 +179,7 @@ function CncArt() {
         fontFamily="Heebo, sans-serif"
         fontWeight={850}
         fontSize="104"
-        fill="#d3d6da"
+        fill="#d6d3cc"
       >
         מ
       </text>
@@ -230,8 +230,8 @@ function WindowArt() {
     <svg viewBox="0 0 240 170" aria-hidden>
       <rect x="10" y="8" width="220" height="154" fill="#2a2b2e" />
       {/* glass panes */}
-      <rect x="18" y="16" width="100" height="138" fill="#9fb0bb" />
-      <rect x="122" y="16" width="100" height="138" fill="#9fb0bb" />
+      <rect x="18" y="16" width="100" height="138" fill="#a9a69f" />
+      <rect x="122" y="16" width="100" height="138" fill="#a9a69f" />
       {/* printed supergraphic on pane 1 */}
       <clipPath id="pane-a">
         <rect x="18" y="16" width="100" height="138" />
@@ -242,8 +242,8 @@ function WindowArt() {
       </text>
       <rect x="18" y="16" width="100" height="10" fill="#f4f2ee" opacity="0.9" />
       {/* frosted privacy band on pane 2 */}
-      <rect x="122" y="70" width="100" height="56" fill="#eef1f3" opacity="0.85" />
-      <g fill="#c7cfd5">
+      <rect x="122" y="70" width="100" height="56" fill="#f4f2ee" opacity="0.85" />
+      <g fill="#cbc7bf">
         {Array.from({ length: 9 }).map((_, i) => (
           <circle key={i} cx={130 + i * 11} cy="98" r="2" />
         ))}
