@@ -84,6 +84,13 @@
   "integrated": true
  },
  {
+  "name": "W1 — תיקוני קטלוג ואיורי שלטים",
+  "model": "Opus 5.5",
+  "scope": "SignArt: 33 צורות שלט, 7 קירות, מילה גנרית לכל מוצר (בלי מותג מומצא), שורות קומפקטיות במובייל, כרטיסים שווי-גובה, פריטים נוספים בקטגוריה, CTA במובייל",
+  "output": "SignArt.tsx, sign-style.ts, ProductArt/Card/Tags, signage/** · גובה עמוד קטגוריה במובייל 10,876→6,167px · 66 צילומי לפני/אחרי",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
