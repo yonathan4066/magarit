@@ -1,18 +1,18 @@
 {
  "ESLint": {
   "ok": true,
-  "detail": "exit 0 · 0 problems · 14s"
+  "detail": "exit 0 · 0 problems · 9s"
  },
  "TypeScript (tsc --noEmit, strict)": {
   "ok": true,
-  "detail": "exit 0 · 0 errors · 4s"
+  "detail": "exit 0 · 0 errors · 2s"
  },
  "Unit tests (Vitest)": {
   "ok": true,
-  "detail": "exit 0 · 373/373 tests in 88 files · failed 0 · 3s"
+  "detail": "exit 0 · 446/446 tests in 105 suites · failed 0 · 2s"
  },
  "Production build (next build)": {
   "ok": true,
-  "detail": "exit 0 · 50 top-level route entries · no warnings · 21s · ƒ  (Dynamic)  server-rendered on demand"
+  "detail": "exit 0 · 50 top-level route entries · no warnings · 14s · ƒ  (Dynamic)  server-rendered on demand"
  }
 }

@@ -258,6 +258,19 @@ export function choiceText(text: string): string {
   return out.join(". ");
 }
 
+/** The question part of a message (the complement of `choiceText`) — what a comparison answer is about. */
+export function questionText(text: string): string {
+  const out: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?;])\s+|\n+/)) {
+    if (!sentence.trim() || !isQuestion(sentence)) continue;
+    const parts = sentence.split(/\s*,\s*/);
+    let i = 0;
+    while (i < parts.length - 1 && STATEMENT_RE.test(parts[i]) && !isQuestion(parts[i])) i++;
+    out.push(parts.slice(i).join(", "));
+  }
+  return out.join(" ");
+}
+
 /** "רק הלוגו", "רק עם הלוגו", "הלוגו בלבד", "בלי טקסט" */
 export const LOGO_ONLY_RE = /(?:^|\s)(?:רק\s*(?:עם\s*)?(?:את\s*)?ה?לוגו|ה?לוגו\s*בלבד|(?:בלי|ללא)\s*(?:טקסט|כיתוב))(?![\u0590-\u05FF])/;
 

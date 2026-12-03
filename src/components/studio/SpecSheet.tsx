@@ -107,6 +107,8 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
       label: "טקסט",
       value: byFile ? (
         BY_FILE
+      ) : p.design?.logoOnly && !p.text ? (
+        "רק הלוגו, ללא טקסט"
       ) : p.text ? (
         <span>
           ״{p.text}״
@@ -145,7 +147,11 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
   const rows = all.filter((r) => !r.key || relevant.has(r.key));
 
   const shown = rows.filter((r) => r.value || r.ghost);
-  const missing = rows.filter((r) => !r.value && !r.ghost && r.editable && r.key);
+  // optional rows (colours) count as missing only when the engine lists them too — one "what's missing" story
+  const engineMissing = p.missing;
+  const missing = rows.filter(
+    (r) => !r.value && !r.ghost && r.editable && r.key && !(r.key === "colors" && engineMissing && !engineMissing.includes(r.label)),
+  );
   const limit = collapsible && !full ? 4 : Infinity;
   const visible = shown.slice(0, limit);
   const hidden = shown.length - visible.length;

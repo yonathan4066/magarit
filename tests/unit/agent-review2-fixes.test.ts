@@ -89,6 +89,15 @@ describe("M2 — a question about options is answered, never recorded as a choic
     expect(text(r)).toMatch(/^ההבדל בקצרה: אלוקובונד 3 מ״מ — /);
   });
 
+  it("a stated choice + a question in one message: the choice is recorded, the question answered", async () => {
+    const { turns, project } = await simulate([...STORE_TO_STYLE, "אני רוצה אותיות מוארות, מה ההבדל בגוון?"]);
+    const r = turns[2].response;
+    expect(project.style).toBe("channel-letters");
+    expect(project.colorTemperatureK).toBeUndefined();
+    expect(text(r)).toMatch(/רשמתי: אותיות בנויות מוארות/);
+    expect(ids(r)).toEqual(["temp-compare", "lighting"]);
+  });
+
   it("a first-message question: disclosure + the answer (two sentences), the style cards live", async () => {
     const { turns, project } = await simulate([COMPARE_CHIP]);
     const r = turns[0].response;

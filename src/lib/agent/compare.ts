@@ -74,7 +74,8 @@ function materialsIn(t: string): MaterialInfo[] {
 
 /**
  * The comparison a question asks for, or undefined when the question is not about options the engine can compare.
- * `asked` = the slots asked last turn: "מה עדיף?" right under the style cards compares the storefront options.
+ * `rawText` = the question part of the message (`questionText`); `asked` = the slots asked last turn: "מה עדיף?" right
+ * under the style cards compares the storefront options.
  */
 export function comparisonFor(rawText: string, p: ProjectSpec, asked: string[], compareIntent: boolean): Comparison | undefined {
   const t = normalize(rawText).toLowerCase();
@@ -93,6 +94,8 @@ export function comparisonFor(rawText: string, p: ProjectSpec, asked: string[], 
   const temps = colorTemperatures.filter((c) => TEMP_WORDS[c.k].test(t));
   const aboutLight = /(גוון|אור|תאורה|לבן|\d000)/.test(t) || asked.includes("lighting");
   if (temps.length >= 2 && aboutLight) return { slot: "lighting", answer: tempAnswer(temps), block: tempComparison() };
+  // "מה ההבדל בגוון?" — the light colours, whichever step is on screen
+  if (compareIntent && /(גוון|גווני|טמפרטורת\s*צבע|\d000\s*k?)/i.test(t)) return { slot: "lighting", answer: tempAnswer([...colorTemperatures]), block: tempComparison() };
   if (!compareIntent) return undefined;
   // "מה עדיף?" / "מה ההבדל?" with no option named: compare what is on screen
   if (asked.includes("style") && storefront) return { slot: "style", answer: styleAnswer(STOREFRONT_TRIO), block: styleComparison(STOREFRONT_TRIO) };

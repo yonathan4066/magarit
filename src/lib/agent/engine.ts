@@ -23,7 +23,7 @@ import { business, nationalProjects } from "@/lib/site";
 import { getPricingProvider, pricingInputsMissing, type PricingProvider, type PricingResult } from "@/lib/pricing";
 import { isolateNumberRuns } from "./bidi";
 import { COMPARE_CLOSE, comparisonFor, styleComparison, type Comparison } from "./compare";
-import { extract, fmtDims, normalize, type Extraction } from "./nlu";
+import { extract, fmtDims, normalize, questionText, type Extraction } from "./nlu";
 import { BANNER_BLOCKOUT_PRODUCT, BANNER_MESH_PRODUCT, CHAIN_PRODUCTS, PRIVATE_PARKING_PRODUCT, STYLE_PRODUCT, productFor, searchCatalog } from "./retrieval";
 import { coerceColors, specPatchSchema, stripUnsafeChars, type SpecPatch } from "./schema";
 import { BLOCK_TO_SLOT, CITY_LINE, COMPARE_CHIP, SLOT_DEFS, askFor, cityBlock, dimRange, hasPrintFile, slotsFor, styleForProduct, type Ask, type SlotDef, type SlotKey } from "./slots";
@@ -531,7 +531,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   // a question about options ("מה ההבדל בין ארגז אור לאותיות?") is answered: one sentence + the comparison table, and
   // the choices it asks about stay live below — nothing is recorded (review round 2, M2)
-  const cmp: Comparison | undefined = ex.intents.question && text ? comparisonFor(text, p, lastAsked, !!ex.intents.compare) : undefined;
+  const cmp: Comparison | undefined = ex.intents.question && text ? comparisonFor(questionText(text), p, lastAsked, !!ex.intents.compare) : undefined;
   if (cmp) {
     ctx.pre.push(cmp.block);
     ctx.shown.add(`compare:${cmp.slot}`);
