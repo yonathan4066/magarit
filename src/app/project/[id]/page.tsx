@@ -109,7 +109,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
         </div>
       </div>
 
-      <main id="main" className="mx-auto max-w-5xl px-5 pt-10 pb-20 md:px-8 md:pt-14 print:max-w-none print:px-0 print:pt-0 print:pb-0">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl outline-none px-5 pt-10 pb-20 md:px-8 md:pt-14 print:max-w-none print:px-0 print:pt-0 print:pb-0">
         {/* letterhead */}
         <header className="flex flex-wrap items-start justify-between gap-6 border-b border-ink pb-6">
           <div>
@@ -141,9 +141,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
             </p>
             <h1 className="mt-2 text-[clamp(2rem,1.5rem+2vw,3.25rem)] leading-[1.05] font-[820] tracking-[-0.03em]">{title}</h1>
             {p.text && (
-              <p className="mt-3 text-lg text-iron">
-                ״{p.text}״{p.subtext ? ` · ${p.subtext}` : ""}
-              </p>
+              // N9: the customer's own words, framed as such — not Magarit's copy
+              <figure className="mt-3">
+                <figcaption className="text-xs font-medium text-steel">הטקסט שהוזן בסטודיו</figcaption>
+                <blockquote className="mt-0.5 text-lg text-iron">
+                  ״{p.text}״{p.subtext ? ` · ${p.subtext}` : ""}
+                </blockquote>
+              </figure>
             )}
             {dims(p) && (
               <div className="mt-6 max-w-xs">
@@ -293,11 +297,15 @@ export default async function ProjectPage({ params }: { params: Params }) {
                 className={cn(
                   "relative border-t-2 pt-3",
                   stalled ? (i === 0 ? "border-dashed border-warn/60" : "border-line") : i < currentStep ? "border-ink" : i === currentStep ? "border-amber-deep" : "border-line",
-                  s.disabled && "opacity-60",
+                  // N5: a disabled step reads as inactive through colour, a dashed rule and its label — never opacity
+                  s.disabled && "border-dashed",
                 )}
               >
                 <span className="num text-xs text-steel">{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-0.5 text-sm font-medium">{s.label}</p>
+                <p className={cn("mt-0.5 text-sm font-medium", s.disabled && "text-steel")}>
+                  {s.label}
+                  {s.disabled && <span className="font-normal"> (לא פעיל)</span>}
+                </p>
                 <p className="mt-0.5 text-xs leading-snug text-iron">{s.note}</p>
                 {stalled
                   ? i === 0 && <span className="mt-1 inline-block text-[0.6875rem] font-medium text-warn">טרם הועבר לצוות</span>

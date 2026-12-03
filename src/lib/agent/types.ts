@@ -85,6 +85,11 @@ export interface ProjectSpec {
     hasBrandBook?: boolean;
     websiteUrl?: string;
     notes?: string;
+    /**
+     * The sign face is the customer's logo only, no text ("רק הלוגו" in the text question). UI: render the logo scaled to
+     * the sign face instead of a text placeholder. Cleared (false) as soon as the customer gives sign text.
+     */
+    logoOnly?: boolean;
   };
   businessType?: string; // תחום העסק
   branches?: number; // מספר סניפים (רשתות)

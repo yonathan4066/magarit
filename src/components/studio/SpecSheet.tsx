@@ -195,9 +195,11 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
                 </div>
                 <AnimatePresence initial={false}>
                   {isOpen && r.key && (
-                    <EditorShell>
-                      {/* full row width: pull back over the label column (w-24 + gap-3) */}
-                      <div className="-ms-[6.75rem] pt-1 pb-4">
+                    // full row width: pull back over the label column (w-24 + gap-3). The pull-out sits on the
+                    // shell itself — inside it, its overflow-hidden (height animation) clipped the editor's start
+                    // edge: the text field's start and the first arrow buttons were invisible yet focusable.
+                    <EditorShell className="-ms-[6.75rem]">
+                      <div className="pt-1 pb-4">
                         <Editor field={r.key} project={p} onCancel={() => setOpen(null)} onSubmit={submit} />
                       </div>
                     </EditorShell>
@@ -321,14 +323,14 @@ function EditButton({ busy, open, label, onClick }: { busy?: boolean; open: bool
   );
 }
 
-function EditorShell({ children }: { children: React.ReactNode }) {
+function EditorShell({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <motion.div
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: "auto", opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="overflow-hidden"
+      className={cn("overflow-hidden", className)}
     >
       {children}
     </motion.div>
@@ -562,9 +564,10 @@ function Editor({
             onChange={(e) => setText(e.target.value)}
             aria-label="טקסט השלט"
           />
+          {/* A8: a toggle-button group (aria-pressed), like the other pickers — no radio semantics without arrow keys */}
           <div
             className="flex flex-wrap gap-1.5"
-            role="radiogroup"
+            role="group"
             aria-label="חץ"
           >
             {(
@@ -581,8 +584,7 @@ function Editor({
               <button
                 key={a}
                 type="button"
-                role="radio"
-                aria-checked={arrow === a}
+                aria-pressed={arrow === a}
                 aria-label={ARROW_LABEL[a]}
                 onClick={() => setArrow(a)}
                 className={cn(

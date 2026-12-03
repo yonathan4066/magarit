@@ -4,6 +4,7 @@
  * Server-safe and dependency-light (zod only).
  */
 import { z } from "zod";
+import { NUMERIC_ISOLATE_SRC } from "./bidi";
 
 /**
  * Unsafe characters stripped from every string field (security review S7):
@@ -12,9 +13,18 @@ import { z } from "zod";
  */
 const UNSAFE_CHARS = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
 
-/** Strip control and bidi-override characters. Single-line (default): CR/LF/TAB become spaces. Multi-line: CRLF → LF. */
-export function stripUnsafeChars(s: string, multiline = false): string {
-  const t = s.replace(/\r\n?/g, "\n").replace(UNSAFE_CHARS, "");
+/** the engine's own numeric LTR isolate ("400 × 80" wrapped in LRI…PDI, review round 2 M5) — or one unsafe character */
+const UNSAFE_OR_NUMERIC_ISOLATE = new RegExp(`${NUMERIC_ISOLATE_SRC}|${UNSAFE_CHARS.source}`, "g");
+
+/**
+ * Strip control and bidi-override characters. Single-line (default): CR/LF/TAB become spaces. Multi-line: CRLF → LF.
+ * `keepNumericIsolates` (chat message text only — history and saved transcripts): a balanced LRI…PDI pair around digits
+ * and separators survives, so the engine's width-first "W × H" keeps its order. It cannot reorder letters. Spec fields never
+ * keep it (they reach the lead API, which rejects any bidi control).
+ */
+export function stripUnsafeChars(s: string, multiline = false, keepNumericIsolates = false): string {
+  const n = s.replace(/\r\n?/g, "\n");
+  const t = keepNumericIsolates ? n.replace(UNSAFE_OR_NUMERIC_ISOLATE, (m) => (m.length > 1 ? m : "")) : n.replace(UNSAFE_CHARS, "");
   return multiline ? t : t.replace(/[\n\t]/g, " ");
 }
 
@@ -22,6 +32,8 @@ export function stripUnsafeChars(s: string, multiline = false): string {
 const str = (max: number) => z.string().overwrite((v) => stripUnsafeChars(v)).max(max);
 /** multi-line string field (chat text, notes, transcripts): keeps line breaks, strips everything else unsafe */
 const text = (max: number) => z.string().overwrite((v) => stripUnsafeChars(v, true)).max(max);
+/** chat message text (history / transcript): multi-line, and the engine's numeric LTR isolates survive */
+const chatText = (max: number) => z.string().overwrite((v) => stripUnsafeChars(v, true, true)).max(max);
 
 /** Colours are rendered into inline CSS — hex only (security review S4: "#b00;position:fixed" must never validate). */
 export const HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
@@ -137,6 +149,8 @@ export const specPatchSchema = z.object({
       hasBrandBook: z.boolean().optional(),
       websiteUrl: str(300).optional(),
       notes: text(1000).optional(),
+      /** the sign face is the customer's logo only, no text (review round 2 M3) */
+      logoOnly: z.boolean().optional(),
     })
     .optional(),
   businessType: str(120).optional(),
@@ -228,7 +242,7 @@ export const uiBlockSchema = z.discriminatedUnion("type", [
 export const chatMessageSchema = z.object({
   id: str(80),
   role: z.enum(["user", "assistant"]),
-  text: text(8000),
+  text: chatText(8000),
   // history UI blocks are echoed back by the client; we don't trust or re-render them, only keep shape loosely
   ui: z.array(z.object({ type: str(40), id: str(80) }).loose()).max(20).optional(),
   attachments: z.array(attachmentSchema).max(10).optional(),

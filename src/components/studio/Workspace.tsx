@@ -54,11 +54,13 @@ export function StageStepper({ stage, className }: { stage: ProjectSpec["stage"]
 export function VisualPanel({
   project,
   onPatchLocal,
+  onReplaceFile,
   variant = "panel",
   className,
 }: {
   project: ProjectSpec;
   onPatchLocal: (p: Partial<ProjectSpec>) => void;
+  onReplaceFile?: (file: File) => Promise<string | null>;
   variant?: "panel" | "full" | "compact";
   className?: string;
 }) {
@@ -80,6 +82,7 @@ export function VisualPanel({
       variant={variant}
       onPatch={onPatchLocal}
       onSnapshot={(png) => onPatchLocal({ visualizationUrl: png })}
+      onReplaceFile={onReplaceFile}
       className={className}
     />
   );
@@ -203,6 +206,7 @@ export function Workspace({
   onEdit,
   onPatchLocal,
   onRequestQuote,
+  onReplaceFile,
   chatHasHandoff,
   quoteDemo,
 }: {
@@ -213,6 +217,7 @@ export function Workspace({
   onEdit: (a: UserAction) => void;
   onPatchLocal: (p: Partial<ProjectSpec>) => void;
   onRequestQuote: () => void;
+  onReplaceFile?: (file: File) => Promise<string | null>;
   /** the conversation already shows an expert/handoff card — don't repeat it here */
   chatHasHandoff?: boolean;
   quoteDemo?: boolean;
@@ -230,7 +235,7 @@ export function Workspace({
             <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-chalk">{title}</h2>
           </div>
         </div>
-        <VisualPanel project={project} onPatchLocal={onPatchLocal} />
+        <VisualPanel project={project} onPatchLocal={onPatchLocal} onReplaceFile={onReplaceFile} />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">

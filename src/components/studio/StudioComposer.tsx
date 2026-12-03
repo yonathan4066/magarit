@@ -27,6 +27,8 @@ interface Props {
   busy: boolean;
   suggestions: string[];
   isMobile: boolean;
+  /** the on-screen keyboard is really open (Studio's visual-viewport detection) — not just a narrow / zoomed window */
+  keyboardOpen?: boolean;
   /** return `true` when the text was handled on the client (e.g. the quote chip moved focus to the live form) —
    *  the composer then leaves focus where the handler put it */
   onSend: (text: string, attachments: Attachment[]) => boolean | void;
@@ -37,7 +39,10 @@ interface Props {
 
 const MAX_REC_S = 120;
 
-export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, onSend, hero, className }, ref) {
+/** Touch-first input (phones, tablets) — the modality, not the window width. */
+const coarsePointer = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
+export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, keyboardOpen = false, onSend, hero, className }, ref) {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -137,14 +142,16 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
       setText("");
       items.forEach((i) => i.preview && URL.revokeObjectURL(i.preview));
       setItems([]);
-      // phone: close the keyboard so the answer gets the screen (and the tab bar comes back)
-      if (isMobile) taRef.current?.blur();
+      // phone: close the keyboard so the answer gets the screen (and the tab bar comes back). Only when an on-screen
+      // keyboard is really open — a narrow or zoomed desktop window keeps focus in the textarea (N4)
+      if (keyboardOpen) taRef.current?.blur();
     }
     return handled;
   };
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isMobile) {
+    // Enter sends unless the input is touch-first (a phone keyboard's Enter is a new line); width says nothing (N4)
+    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !coarsePointer()) {
       e.preventDefault();
       send();
     }
@@ -185,8 +192,8 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
                   if (send(s)) return;
                   // chips unmount while the advisor answers — keep focus in the composer (no drop to <body>);
                   // on a phone a tap closes the keyboard instead, so the answer has the whole screen
-                  if (!isMobile || fromKeyboard) requestAnimationFrame(() => taRef.current?.focus({ preventScroll: true }));
-                  else taRef.current?.blur();
+                  if (fromKeyboard || !coarsePointer()) requestAnimationFrame(() => taRef.current?.focus({ preventScroll: true }));
+                  else if (keyboardOpen) taRef.current?.blur();
                 }}
                 className="min-h-9 rounded-full border border-iron/80 bg-night px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-aluminium transition-colors duration-300 [touch-action:manipulation] hover:border-amber/50 hover:text-chalk"
               >

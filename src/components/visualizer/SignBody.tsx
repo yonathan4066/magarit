@@ -604,6 +604,8 @@ function Letters({ sign, L, night, lit, id, thumb }: PartProps) {
             opacity={0.55}
           />
         ) : null}
+        {/* the customer's logo (beside the text, or the whole sign when there is no text) */}
+        <Logo sign={sign} box={L.logo} night={night} lit={lit} />
       </g>
     );
   }

@@ -14,16 +14,19 @@ export function VisualizerSlot({
   project,
   onPatch,
   onSnapshot,
+  onReplaceFile,
   variant = "panel",
   className,
 }: {
   project: ProjectSpec;
   onPatch?: (p: Partial<ProjectSpec>) => void;
   onSnapshot?: (png: string) => void;
+  /** the customer swaps their print file from the visualizer (m4) */
+  onReplaceFile?: (file: File) => Promise<string | null>;
   variant?: "panel" | "full" | "compact";
   className?: string;
 }) {
-  return <SignVisualizer project={project} onPatch={onPatch} onSnapshot={onSnapshot} variant={variant} className={className} />;
+  return <SignVisualizer project={project} onPatch={onPatch} onSnapshot={onSnapshot} onReplaceFile={onReplaceFile} variant={variant} className={className} />;
 }
 
 export function VisualizerSkeleton({ className }: { className?: string }) {

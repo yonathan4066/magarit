@@ -70,11 +70,14 @@ export function answerFromProject(block: UIBlock, p: ProjectSpec): string | unde
   }
 }
 
-/** Blocks the customer may skip: optional uploads, the install city, design variants, "(לא חובה)" asks. */
+/**
+ * Blocks the customer may skip: optional uploads, the install city, design variants, "(לא חובה)" asks — and a
+ * professional recommendation (not taking it keeps the customer's own choice).
+ */
 export function isOptionalBlock(block: UIBlock, p: ProjectSpec): boolean {
   if (block.type === "upload-request" && block.optional) return true;
-  if (block.type === "variants" || block.id === "install-city") return true;
-  if ("title" in block && /לא חובה|\(רשות\)/.test(block.title)) return true;
+  if (block.type === "variants" || block.type === "recommendation" || block.id === "install-city") return true;
+  if ("title" in block && /לא חובה|\(רשות\)/.test(block.title ?? "")) return true;
   return !!p.engineState?.deferred?.includes(block.id);
 }
 
@@ -99,7 +102,14 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
   useEffect(() => {
     if (collapsed && keepFocus.current) {
       keepFocus.current = false;
-      summaryRef.current?.focus({ preventScroll: true });
+      const el = summaryRef.current;
+      el?.focus({ preventScroll: true });
+      // N7: never leave focus on something scrolled out of view
+      if (el) {
+        const r = el.getBoundingClientRect();
+        const box = el.closest<HTMLElement>(".overflow-y-auto")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+        if (r.top < box.top || r.bottom > box.bottom) el.scrollIntoView({ block: "nearest" });
+      }
     }
   }, [collapsed]);
 
@@ -119,9 +129,11 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
     const known = ctx.answered ? undefined : answerFromProject(block, ctx.project);
     const shown = ctx.answered ?? known;
     const title = "title" in block ? block.title : "";
-    // m3: an unanswered stub only where it still means something
+    // m3: a stub only where it still means something — the same question asked again later carries the answer
+    // (an earlier copy the customer did not answer here is noise), and optional asks are moot once the quote was sent
     const optional = !shown && isOptionalBlock(block, ctx.project);
-    if (!shown && (reissuedLater(block, ctx) || (optional && quoteSent(ctx.project)))) return null;
+    if (!ctx.answered && reissuedLater(block, ctx)) return null;
+    if (optional && quoteSent(ctx.project)) return null;
     return (
       <motion.div
         ref={summaryRef}

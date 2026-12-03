@@ -92,11 +92,34 @@ export function ConsentBanner() {
     if (consent?.analytics) track("page_view");
   }, [pathname, consent?.analytics]);
 
-  const restoreFocus = useCallback(() => {
+  /**
+   * A6: focus is restored AFTER React has unmounted the dialog / banner. Focusing while the native modal is still
+   * open is ignored (everything outside it is inert), and a banner button that just disappeared drops focus to <body>.
+   */
+  const [focusRequest, setFocusRequest] = useState(0);
+  const restoreFocus = useCallback(() => setFocusRequest((n) => n + 1), []);
+  useEffect(() => {
+    if (!focusRequest || settingsOpen) return;
     const t = returnTo.current;
     returnTo.current = null;
-    if (t?.isConnected) t.focus();
-  }, []);
+    if (t?.isConnected) {
+      t.focus();
+      if (document.activeElement === t) return;
+    }
+    // no opener (a decision made in the banner itself), or it is gone: the Studio composer, else the main landmark
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const composer = document.getElementById("studio-input");
+    if (composer) {
+      // a phone tap must not pop the on-screen keyboard
+      if (!touch) composer.focus({ preventScroll: true });
+      return;
+    }
+    const main = document.getElementById("main") ?? document.querySelector("main");
+    if (main instanceof HTMLElement && getComputedStyle(main).display !== "contents") {
+      if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+    }
+  }, [focusRequest, settingsOpen]);
 
   const decide = useCallback(
     (analytics: boolean, marketing: boolean) => {
@@ -137,11 +160,17 @@ export function ConsentBanner() {
     const el = bannerRef.current;
     if (!showBanner || inSlot || !el) return;
     const root = document.documentElement;
+    const body = document.body;
     const fixedTop = studio;
+    const prevBodyPad = body.style.paddingBottom;
     const apply = () => {
       const h = Math.ceil(el.getBoundingClientRect().height) + 24;
       if (fixedTop) root.style.scrollPaddingTop = `${h + 64}px`;
-      else root.style.scrollPaddingBottom = `${h}px`;
+      else {
+        root.style.scrollPaddingBottom = `${h}px`;
+        // the page can scroll its last row (footer links) above the banner, not only "scroll into view" targets
+        body.style.paddingBottom = `${h}px`;
+      }
     };
     apply();
     const ro = new ResizeObserver(apply);
@@ -150,6 +179,7 @@ export function ConsentBanner() {
       ro.disconnect();
       root.style.scrollPaddingTop = "";
       root.style.scrollPaddingBottom = "";
+      body.style.paddingBottom = prevBodyPad;
     };
   }, [showBanner, inSlot, studio]);
 

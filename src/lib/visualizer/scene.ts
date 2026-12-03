@@ -325,7 +325,7 @@ export function layoutSign(
   sign: Pick<
     SignRender,
     "style" | "text" | "subtext" | "arrow" | "widthCm" | "heightCm" | "logoUrl"
-  >,
+  > & { logoAspect?: number },
 ): SignLayout {
   const { style, widthCm: w, heightCm: h } = sign;
   const letters = isLetters(style);
@@ -386,18 +386,34 @@ export function layoutSign(
   }
 
   let logo: Box | undefined;
+  const logoOnly = !!sign.logoUrl && !sign.text.trim();
   if (sign.logoUrl) {
-    const side = Math.min(inner.h, inner.w * 0.35);
-    // logo at the start (right) side in RTL
-    logo = {
-      x: inner.x + inner.w - side,
-      y: inner.y + (inner.h - side) / 2,
-      w: side,
-      h: side,
+    // the box follows the logo's own proportions (a wide wordmark in a square box shrank to a ~30 px badge, M3)
+    const ar = Math.min(8, Math.max(0.2, sign.logoAspect && Number.isFinite(sign.logoAspect) ? sign.logoAspect : 1));
+    const fit = (area: Box): Box => {
+      let lw = area.w;
+      let lh = lw / ar;
+      if (lh > area.h) {
+        lh = area.h;
+        lw = lh * ar;
+      }
+      return { x: area.x + (area.w - lw) / 2, y: area.y + (area.h - lh) / 2, w: lw, h: lh };
     };
-    const gap = side * 0.18;
-    inner = { x: inner.x, y: inner.y, w: inner.w - side - gap, h: inner.h };
+    if (logoOnly) {
+      // the logo IS the sign: scale it to the face (letters: the whole envelope), with a slim margin on plates
+      const m = letters ? 0 : Math.min(face.w, face.h) * 0.08;
+      const area = arrow ? inner : { x: face.x + m, y: face.y + m, w: face.w - 2 * m, h: face.h - 2 * m };
+      logo = fit(area);
+    } else {
+      // beside the text at the start (right) side in RTL: full text height, up to ~45% of the width
+      const b = fit({ x: inner.x + inner.w * 0.55, y: inner.y, w: inner.w * 0.45, h: inner.h });
+      logo = { ...b, x: inner.x + inner.w - b.w };
+      const gap = Math.min(b.w, b.h) * 0.18;
+      inner = { x: inner.x, y: inner.y, w: inner.w - b.w - gap, h: inner.h };
+    }
   }
+  if (logoOnly)
+    return { textX: 0, textY: 0, textSize: 0, textWidth: 0, arrow, logo, face };
 
   const hasSub = !!sign.subtext?.trim();
   const mainH = hasSub ? inner.h * 0.66 : inner.h;
@@ -446,11 +462,11 @@ function firstImage(
  */
 export function artworkFor(p: ProjectSpec): SignRender["artwork"] {
   const files = (p.attachments ?? []).filter((a) => a.kind === "design-file");
-  const img = files.find(
-    (a) => !!a.url && a.mime?.startsWith("image/") && !/hei[cf]/i.test(a.mime),
-  );
-  if (img) return { kind: "image", url: img.url, name: img.name };
-  if (files.length) return { kind: "file", name: files[0].name };
+  // the newest file is the current design ("החלפת קובץ" sends a new upload; the older one stays on record)
+  const latest = files[files.length - 1];
+  if (latest && !!latest.url && latest.mime?.startsWith("image/") && !/hei[cf]/i.test(latest.mime))
+    return { kind: "image", url: latest.url, name: latest.name };
+  if (latest) return { kind: "file", name: latest.name };
   if (p.design?.hasPrintReadyFile) return { kind: "file" };
   return undefined;
 }
@@ -505,11 +521,18 @@ export function signFromProject(p: ProjectSpec): SignRender {
         : shade(fg, 0.28);
 
   const artwork = artworkFor(p);
+  const logo = artwork ? undefined : firstImage(p.attachments, ["logo"]);
+  const logoFile = !artwork && !logo && (p.attachments ?? []).some((a) => a.kind === "logo");
+  // M3: a logo with no sign text (or an explicit "רק הלוגו") fills the face — never "שם העסק" over a real logo.
+  // `design.logoOnly` is an optional engine field, read defensively.
+  const logoOnly = !!logo && (!(p.text ?? "").trim() || (p.design as { logoOnly?: unknown } | undefined)?.logoOnly === true);
   const text =
     artwork?.kind === "file"
       ? "העיצוב שלכם"
-      : (p.text ?? "").trim() || (artwork ? "העיצוב שלכם" : defaultText(p, style));
-  const logo = artwork ? undefined : firstImage(p.attachments, ["logo"]);
+      : logoOnly
+        ? ""
+        : (p.text ?? "").trim() ||
+          (artwork ? "העיצוב שלכם" : logoFile ? "הלוגו שלכם" : defaultText(p, style));
   const sign: SignRender = {
     style,
     text,
@@ -533,6 +556,7 @@ export function signFromProject(p: ProjectSpec): SignRender {
     standoffCm: d.standoff,
     font: { sizeCm: 0, weight: 800, subSizeCm: 0, letterHeightCm: 0 },
     logoUrl: logo?.url,
+    ...(logo?.width && logo.height ? { logoAspect: +(logo.width / logo.height).toFixed(4) } : {}),
     artwork,
     grommets: style === "banner" ? p.finishing?.grommets !== false : false,
     reflective:

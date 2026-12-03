@@ -24,6 +24,7 @@ import {
   Columns2,
   Check,
   Loader2,
+  FileUp,
 } from "lucide-react";
 import type { LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
@@ -54,7 +55,17 @@ export interface SignVisualizerProps {
   className?: string;
   /** production-state legend: 0 = הדמיה רעיונית (default) … 3 = קובץ לייצור */
   productionStage?: 0 | 1 | 2 | 3;
+  /**
+   * The customer replaces their print file from the edit panel (the Studio uploads it and sends it as a chat turn —
+   * the same flow as a file attached in the conversation). Resolves to an error message, or null when it was sent.
+   * Without it, the panel explains how to send a new file.
+   */
+  onReplaceFile?: (file: File) => Promise<string | null>;
 }
+
+/** Accepted print-file formats (the same list as the Studio's uploads). */
+const DESIGN_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/svg+xml,application/pdf,application/postscript,application/illustrator,.ai,.eps,.svg,.pdf";
 
 export const HONEST_LABEL =
   "הדמיה רעיונית · אינה התחייבות לתוצאה סופית · המידות בקירוב";
@@ -93,6 +104,7 @@ export function SignVisualizer({
   variant = "panel",
   className,
   productionStage = 0,
+  onReplaceFile,
 }: SignVisualizerProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const compact = variant === "compact";
@@ -341,6 +353,19 @@ export function SignVisualizer({
   const chooseVariant = (v: DesignVariant) => {
     patch({ ...v.patch, colors: { ...v.patch.colors } });
     setAnnounce(`נבחרה חלופה: ${v.label}`);
+  };
+
+  /* ── the customer's own print file: text and colours come from it — offer a file swap instead (m4) ── */
+  const byFile = !!sign.artwork;
+  const fileName = sign.artwork && "name" in sign.artwork ? sign.artwork.name : undefined;
+  const replaceRef = useRef<HTMLInputElement>(null);
+  const [replacing, setReplacing] = useState<{ s: "idle" | "busy" | "sent" } | { s: "error"; msg: string }>({ s: "idle" });
+  const replaceFile = async (file: File) => {
+    if (!onReplaceFile) return;
+    setReplacing({ s: "busy" });
+    const err = await onReplaceFile(file).catch(() => "ההעלאה נכשלה. נסו שוב.");
+    setReplacing(err ? { s: "error", msg: err } : { s: "sent" });
+    setAnnounce(err ? err : "הקובץ החדש נשלח ליועץ");
   };
 
   const lightingOptions = allowedLighting(sign.style);
@@ -723,18 +748,63 @@ export function SignVisualizer({
           id={`${uid}-edits`}
           className="grid gap-3 border-t border-white/10 px-3 py-3 sm:grid-cols-2"
         >
-          <label className="grid gap-1 text-[0.75rem] text-steel">
-            טקסט על השלט
-            <input
-              type="text"
-              dir="rtl"
-              maxLength={40}
-              value={merged.text ?? ""}
-              placeholder={sign.text}
-              onChange={(e) => patch({ text: e.target.value }, true)}
-              className="h-9 rounded-[var(--radius-sm)] bg-ink px-2.5 text-[0.9375rem] text-chalk ring-1 ring-white/15 placeholder:text-steel focus:ring-amber/70 focus:outline-none"
-            />
-          </label>
+          {byFile ? (
+            /* m4: a print file defines the text and colours — editing them here would change nothing real */
+            <div className="grid content-start gap-1.5 text-[0.75rem] text-steel">
+              <p>
+                טקסט וצבעים — לפי הקובץ שלכם
+                {fileName ? (
+                  <>
+                    {" · "}
+                    <bdi className="text-mist">{fileName}</bdi>
+                  </>
+                ) : null}
+              </p>
+              {onReplaceFile ? (
+                <>
+                  <input
+                    ref={replaceRef}
+                    type="file"
+                    accept={DESIGN_ACCEPT}
+                    className="sr-only"
+                    tabIndex={-1}
+                    aria-hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) void replaceFile(f);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={replacing.s === "busy"}
+                    onClick={() => replaceRef.current?.click()}
+                    className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full px-3 text-[0.8125rem] text-mist ring-1 ring-white/20 transition hover:text-chalk hover:ring-white/40 disabled:opacity-70"
+                  >
+                    {replacing.s === "busy" ? <Loader2 aria-hidden className="size-3.5 animate-spin" /> : <FileUp aria-hidden className="size-3.5" />}
+                    {replacing.s === "busy" ? "מעלה…" : "החלפת קובץ"}
+                  </button>
+                  {replacing.s === "sent" ? <p className="text-mist">הקובץ החדש נשלח בשיחה — ההדמיה תתעדכן עם תשובת היועץ.</p> : null}
+                  {replacing.s === "error" ? <p className="text-amber-soft">{replacing.msg}</p> : null}
+                </>
+              ) : (
+                <p>להחלפת הקובץ צרפו קובץ חדש בשיחה, בכפתור הצירוף שליד תיבת ההודעה.</p>
+              )}
+            </div>
+          ) : (
+            <label className="grid gap-1 text-[0.75rem] text-steel">
+              טקסט על השלט
+              <input
+                type="text"
+                dir="rtl"
+                maxLength={40}
+                value={merged.text ?? ""}
+                placeholder={sign.text || "שם העסק"}
+                onChange={(e) => patch({ text: e.target.value }, true)}
+                className="h-9 rounded-[var(--radius-sm)] bg-ink px-2.5 text-[0.9375rem] text-chalk ring-1 ring-white/15 placeholder:text-steel focus:ring-amber/70 focus:outline-none"
+              />
+            </label>
+          )}
           <label className="grid gap-1 text-[0.75rem] text-steel">
             סוג שלט
             <select
@@ -753,6 +823,7 @@ export function SignVisualizer({
             </select>
           </label>
 
+          {byFile ? null : (
           <fieldset className="grid gap-1">
             <legend className="mb-1 text-[0.75rem] text-steel">
               {isLetterStyle(sign.style) ? "צבע אותיות" : "צבעים"}
@@ -793,6 +864,7 @@ export function SignVisualizer({
               })}
             </div>
           </fieldset>
+          )}
 
           <fieldset className="grid gap-1">
             <legend className="mb-1 text-[0.75rem] text-steel">גודל</legend>

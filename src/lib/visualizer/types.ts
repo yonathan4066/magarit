@@ -65,6 +65,8 @@ export interface SignRender {
   };
   /** customer logo (same-origin url / blob / data url) */
   logoUrl?: string;
+  /** the logo's own width / height, when the upload recorded it — sizes its box so it is never a thumbnail */
+  logoAspect?: number;
   /**
    * The customer's own print-ready artwork. An image is drawn on the sign face as-is; any other file
    * (PDF, AI, EPS…) becomes a neutral placard naming the file. Never "שם העסק" when the design is theirs.

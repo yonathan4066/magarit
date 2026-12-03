@@ -214,4 +214,59 @@ describe("customer artwork / print-ready file", () => {
   it("no file → no artwork", () => {
     expect(artworkFor(P({ journey: "store-sign", text: "קפה" }))).toBeUndefined();
   });
+  it("a replaced file wins: the newest design file is the one drawn", () => {
+    const p = P({
+      journey: "banner",
+      attachments: [att({ id: "a", name: "old.png" }), att({ id: "b", name: "new.pdf", mime: "application/pdf", url: "/api/uploads/b" })],
+      design: { hasPrintReadyFile: true },
+    });
+    expect(artworkFor(p)).toEqual({ kind: "file", name: "new.pdf" });
+  });
+});
+
+describe("customer logo on the sign face (M3)", () => {
+  const logo = (o: Partial<ProjectSpec["attachments"][number]> = {}) => ({ id: "l", kind: "logo" as const, name: "logo.png", mime: "image/png", size: 10, url: "/api/uploads/l", width: 1200, height: 300, ...o });
+  it("logo and no text: the logo fills the face, never the 'שם העסק' placeholder", () => {
+    const sign = signFromProject(P({ journey: "store-sign", style: "lightbox", widthCm: 300, heightCm: 80, attachments: [logo()] }));
+    expect(sign.text).toBe("");
+    expect(sign.logoAspect).toBe(4);
+    const L = layoutSign(sign);
+    expect(L.textSize).toBe(0);
+    expect(L.logo).toBeDefined();
+    // a 4:1 wordmark on a 300 × 80 box: limited by the face height, most of it used
+    expect(L.logo!.h).toBeGreaterThan(L.face.h * 0.8);
+    expect(L.logo!.w / L.logo!.h).toBeCloseTo(4, 3);
+    // centred and inside the face
+    expect(L.logo!.x).toBeGreaterThanOrEqual(L.face.x);
+    expect(L.logo!.x + L.logo!.w).toBeLessThanOrEqual(L.face.x + L.face.w + 1e-6);
+  });
+  it("design.logoOnly (optional engine field) drops the text even when one was typed", () => {
+    const p = { ...P({ journey: "store-sign", style: "panel", text: "מספרה", attachments: [logo()] }), design: { logoOnly: true } } as ProjectSpec;
+    expect(signFromProject(p).text).toBe("");
+  });
+  it("logo beside text: a readable box with the logo's own proportions, not a square badge", () => {
+    const sign = signFromProject(P({ journey: "store-sign", style: "lightbox", text: "קפה לוטוס", widthCm: 300, heightCm: 80, attachments: [logo()] }));
+    expect(sign.text).toBe("קפה לוטוס");
+    const L = layoutSign(sign);
+    expect(L.logo!.w / L.logo!.h).toBeCloseTo(4, 3);
+    expect(L.logo!.w).toBeGreaterThan(sign.widthCm * 0.3);
+    // logo at the start (right) side, text to its left, no overlap
+    expect(L.textX + L.textWidth / 2).toBeLessThanOrEqual(L.logo!.x + 1e-6);
+    expect(L.textSize).toBeGreaterThan(0);
+  });
+  it("a square logo keeps the full text height", () => {
+    const sign = signFromProject(P({ style: "channel-letters", text: "קפה", widthCm: 280, heightCm: 60, attachments: [logo({ width: 500, height: 500 })] }));
+    const L = layoutSign(sign);
+    expect(L.logo!.h).toBeCloseTo(60, 3);
+    expect(L.logo!.w).toBeCloseTo(60, 3);
+  });
+  it("a logo file that cannot be drawn (PDF) shows a neutral 'הלוגו שלכם', not 'שם העסק'", () => {
+    const sign = signFromProject(P({ journey: "store-sign", style: "lightbox", attachments: [logo({ name: "logo.pdf", mime: "application/pdf", width: undefined, height: undefined })] }));
+    expect(sign.logoUrl).toBeUndefined();
+    expect(sign.text).toBe("הלוגו שלכם");
+  });
+  it("the assumed-dimensions note reads width-first (LTR isolate around the numbers, M5)", () => {
+    const s = projectToScene(P({ journey: "store-sign", style: "lightbox" }));
+    expect(s.notes.join(" ")).toContain("\u2066300 × 80\u2069 ס״מ");
+  });
 });

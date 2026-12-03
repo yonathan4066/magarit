@@ -2,6 +2,7 @@
  * Hebrew NLU — deterministic extraction of intents and spec values from free text (typed or transcribed voice).
  * Pure functions, no I/O. The LLM adapter (when enabled) can add to this, but never replaces business rules.
  */
+import { isoLtr } from "./bidi";
 import type { Arrow, Journey, LightingMode, SignStyle } from "./types";
 
 /* ───────── helpers ───────── */
@@ -20,7 +21,7 @@ const has = (t: string, words: string | string[]) => heWord(words).test(t);
 /** normalise quotes, dashes, gershayim variants and spacing */
 export function normalize(input: string): string {
   return input
-    .replace(/[‏‎‪-‮]/g, "")
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
     .replace(/[׳`’]/g, "'")
     .replace(/[״“”„]/g, '"')
     .replace(/[–—־]/g, "-")
@@ -78,6 +79,10 @@ export interface Extraction {
     finish?: boolean;
     restart?: boolean;
     correction?: boolean;
+    /** a question — a clause ending with "?" that is not a request ("אפשר…?"), or a comparison (review round 2, M2) */
+    question?: boolean;
+    /** a comparison / advice question: "מה ההבדל…", "מה עדיף…", "איזה עדיף…", "מה כדאי…" */
+    compare?: boolean;
   };
   dims: Dim[];
   /** a single dimension given ("רוחב 2.5 מטר") */
@@ -117,6 +122,8 @@ export interface Extraction {
   windExposed?: boolean;
   usageNote?: string;
   darkWall?: boolean;
+  /** "רק הלוגו" / "בלי טקסט" — the sign face is the logo only */
+  logoOnly?: boolean;
   segmentHints: { procurement?: boolean; designer?: boolean };
 }
 
@@ -219,6 +226,41 @@ function parseSingleDim(t: string, label: "רוחב|באורך|אורך" | "גו
   return toCm(v, unitOf(m[2])).cm;
 }
 
+/* ───────── questions (review round 2, M2): a question names options, it does not choose one ───────── */
+
+/** comparison / advice phrasing — always a question, never a choice */
+export const COMPARE_RE =
+  /(מה\s*ה?הבדל|ה?הבדלים?\s*בין|(?:מה|איזה|איזו)\s*(?:[\u0590-\u05FF]+\s*)?(?:עדיף|עדיפה)|מה\s*כדאי|מה\s*יותר\s*(?:טוב|כדאי|מתאים|עמיד|יפה|משתלם)|איזה\s*יותר|במה\s*(?:הם\s*|הן\s*)?שונ|לעומת|להשוות|השוואה\s*בין)/;
+/** a request phrased as a question ("אפשר ארגז אור?", "אני רוצה אותיות?") is still a statement */
+const REQUEST_RE =
+  /^(?:אז\s*)?(?:אפשר|ניתן|תוכל[וי]?|בוא[וי]?\s*נ|נלך|תעשו|תוסיפ[וי]|תחליפ[וי]|תשנ[וי])|(?:^|\s)(?:רוצה|רוצים|מעדיפ(?:ה|ים)?|בוחר(?:ת|ים)?|נבחר|ניקח|לשנות\s*ל|במקום)(?=\s|$)/;
+/** a stated need before a question in the same sentence ("אני צריך שלט מואר, מה עדיף?") */
+const STATEMENT_RE = /(?:^|\s)(?:אני|אנחנו)\s*(?:צריכ|צריך|רוצ|מחפש|מעוניי)|(?:^|\s)(?:צריך|צריכה|צריכים|יש\s*(?:לי|לנו))(?=\s|$)/;
+
+export function isQuestion(sentence: string): boolean {
+  return COMPARE_RE.test(sentence) || (/\?\s*$/.test(sentence) && !REQUEST_RE.test(sentence));
+}
+
+/** The statement part of a message: question sentences are dropped, except a stated need that leads one. */
+export function choiceText(text: string): string {
+  const out: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?;])\s+|\n+/)) {
+    if (!sentence.trim()) continue;
+    if (!isQuestion(sentence)) {
+      out.push(sentence);
+      continue;
+    }
+    for (const part of sentence.split(/\s*,\s*/)) {
+      if (STATEMENT_RE.test(part) && !isQuestion(part)) out.push(part);
+      else break;
+    }
+  }
+  return out.join(". ");
+}
+
+/** "רק הלוגו", "רק עם הלוגו", "הלוגו בלבד", "בלי טקסט" */
+export const LOGO_ONLY_RE = /(?:^|\s)(?:רק\s*(?:עם\s*)?(?:את\s*)?ה?לוגו|ה?לוגו\s*בלבד|(?:בלי|ללא)\s*(?:טקסט|כיתוב))(?![\u0590-\u05FF])/;
+
 /* ───────── main ───────── */
 
 export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: Journey } = {}): Extraction {
@@ -242,6 +284,12 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   ex.intents.no = /^(לא|לא תודה|לא צריך|לא,? תודה|עדיף שלא|לא רוצה)[\s!.,]*$/.test(text);
   ex.intents.finish = /(זהו|זה הכל|זה הכול|סיימנו|תסכם|תסכמו|סכם|סיכום|אפשר\s*לסכם)/.test(t);
   ex.intents.restart = /(להתחיל\s*מחדש|מההתחלה|פרויקט\s*חדש|התחל\s*מחדש|נתחיל\s*מחדש|מתחילים\s*מחדש)/.test(t);
+  ex.intents.compare = COMPARE_RE.test(t);
+  ex.intents.question = ex.intents.compare || text.split(/(?<=[.!?;])\s+|\n+/).some((x) => isQuestion(x));
+  // choices (style, material, lighting, installation, files, finishing…) come from statements only — a question that
+  // names options ("מה ההבדל בין ארגז אור לאותיות?") never records one of them
+  const ct = ex.intents.question ? normalizeNumbers(choiceText(text)) : t;
+  const lowerCt = ct.toLowerCase();
 
   /* journey scoring */
   const sc = ex.journeyScores;
@@ -285,31 +333,32 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   ex.quantity = parseQuantity(t, asked);
 
   /* arrow */
-  const arrowCtx = /חץ|חצים/.test(t) || asked.has("text") || asked.has("arrow") || ctx.journey === "parking" || ex.journey === "parking";
-  if (/(?:בלי|ללא|אין)\s*חץ/.test(t)) ex.arrow = "none";
+  const arrowCtx = /חץ|חצים/.test(ct) || asked.has("text") || asked.has("arrow") || ctx.journey === "parking" || ex.journey === "parking";
+  if (/(?:בלי|ללא|אין)\s*חץ/.test(ct)) ex.arrow = "none";
   else if (arrowCtx) {
-    if (/(?:שמאלה|לשמאל|שמאל)/.test(t) && /(?:למעלה|ישר|קדימה)/.test(t)) ex.arrow = "up-left";
-    else if (/(?:ימינה|לימין|ימין)/.test(t) && /(?:למעלה|ישר|קדימה)/.test(t)) ex.arrow = "up-right";
-    else if (/(?:שמאלה|לשמאל|שמאלית|שמאל)/.test(t)) ex.arrow = "left";
-    else if (/(?:ימינה|לימין|ימנית|ימין)/.test(t)) ex.arrow = "right";
-    else if (/(?:למעלה|ישר|קדימה)/.test(t) && /חץ/.test(t)) ex.arrow = "up";
-    else if (/למטה/.test(t) && /חץ/.test(t)) ex.arrow = "down";
+    if (/(?:שמאלה|לשמאל|שמאל)/.test(ct) && /(?:למעלה|ישר|קדימה)/.test(ct)) ex.arrow = "up-left";
+    else if (/(?:ימינה|לימין|ימין)/.test(ct) && /(?:למעלה|ישר|קדימה)/.test(ct)) ex.arrow = "up-right";
+    else if (/(?:שמאלה|לשמאל|שמאלית|שמאל)/.test(ct)) ex.arrow = "left";
+    else if (/(?:ימינה|לימין|ימנית|ימין)/.test(ct)) ex.arrow = "right";
+    else if (/(?:למעלה|ישר|קדימה)/.test(ct) && /חץ/.test(ct)) ex.arrow = "up";
+    else if (/למטה/.test(ct) && /חץ/.test(ct)) ex.arrow = "down";
   }
 
   /* sign text */
   const i = ex.intents;
   const bareAllowed =
     !ex.dims.length && !ex.widthCm && !ex.heightCm && !ex.quantity && (!ex.journey || ex.journey === ctx.journey) &&
-    !(i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
+    !(i.question || i.compare || i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
     !/(אני|צריך|צריכה|רוצה|אפשר|יש\s*לי|תודה|\?)/.test(text);
+  ex.logoOnly = LOGO_ONLY_RE.test(t);
   ex.text = parseSignText(text, bareAllowed ? asked : new Set());
 
   /* material: first non-negated mention in text order (last one when the user is correcting) */
   const mentions: { pos: number; key: string; label: string }[] = [];
   for (const m of MATERIAL_VOCAB) {
     const re = heWord(m.words, "gi");
-    for (const mm of lower.matchAll(re)) {
-      const before = lower.slice(Math.max(0, (mm.index ?? 0) - 8), mm.index);
+    for (const mm of lowerCt.matchAll(re)) {
+      const before = lowerCt.slice(Math.max(0, (mm.index ?? 0) - 8), mm.index);
       if (/(לא|בלי|ללא|במקום)\s*$/.test(before)) continue;
       mentions.push({ pos: mm.index ?? 0, key: m.key, label: m.label });
     }
@@ -326,45 +375,45 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   }
 
   /* style & lighting */
-  if (/(הילה|halo|תאורה\s*אחורית|תאורת\s*רקע)/i.test(t)) {
+  if (/(הילה|halo|תאורה\s*אחורית|תאורת\s*רקע)/i.test(ct)) {
     ex.style = "halo-letters";
     ex.lighting = "halo";
-  } else if (/(ארגז\s*(?:אור|מואר)|לייטבוקס|lightbox|קופסת\s*אור)/i.test(t)) {
+  } else if (/(ארגז\s*(?:אור|מואר)|לייטבוקס|lightbox|קופסת\s*אור)/i.test(ct)) {
     ex.style = "lightbox";
     ex.lighting = "internal";
-  } else if (/ניאון/.test(t)) {
+  } else if (/ניאון/.test(ct)) {
     ex.style = "neon-flex";
     ex.lighting = "front";
-  } else if (/ספייסר|ספיסר/.test(t) || (/זכוכית/.test(t) && /שלט/.test(t) && !/חלון/.test(t))) {
+  } else if (/ספייסר|ספיסר/.test(ct) || (/זכוכית/.test(ct) && /שלט/.test(ct) && !/חלון/.test(ct))) {
     ex.style = "glass-spacers";
-  } else if (/אותיות/.test(t)) {
-    if (/(לא\s*מוארות|ללא\s*תאורה|בלי\s*תאורה)/.test(t)) ex.style = "flat-letters";
-    else if (/(מוארות|מואר|תאורה|לד)/.test(t)) ex.style = "channel-letters";
-    else ex.style = /תלת|בנויות|3d/i.test(t) ? "channel-letters" : "flat-letters";
+  } else if (/אותיות/.test(ct)) {
+    if (/(לא\s*מוארות|ללא\s*תאורה|בלי\s*תאורה)/.test(ct)) ex.style = "flat-letters";
+    else if (/(מוארות|מואר|תאורה|לד)/.test(ct)) ex.style = "channel-letters";
+    else ex.style = /תלת|בנויות|3d/i.test(ct) ? "channel-letters" : "flat-letters";
   }
-  if (/(לא\s*מואר|ללא\s*תאורה|בלי\s*תאורה|לא\s*צריך\s*תאורה|בלי\s*אור)/.test(t)) {
+  if (/(לא\s*מואר|ללא\s*תאורה|בלי\s*תאורה|לא\s*צריך\s*תאורה|בלי\s*אור)/.test(ct)) {
     ex.lighting = "none";
     ex.lit = false;
-  } else if (/(מואר|מוארת|מוארים|מוארות|תאורה|תאורת|led|לד(?![֐-׿])|לדים|יאיר|שיאיר|בלילה)/i.test(t)) {
+  } else if (/(מואר|מוארת|מוארים|מוארות|תאורה|תאורת|led|לד(?![֐-׿])|לדים|יאיר|שיאיר|בלילה)/i.test(ct)) {
     ex.lit = true;
     if (!ex.lighting && ex.style !== "lightbox") ex.lighting = ex.style === "halo-letters" ? "halo" : "front";
   }
-  if (/(3000|לבן\s*חם|אור\s*חם|גוון\s*חם|צהבהב)/.test(t)) ex.colorTemperatureK = 3000;
-  else if (/(4000|ניטרלי|נייטרלי)/.test(t)) ex.colorTemperatureK = 4000;
-  else if (/(6500|6000|לבן\s*קר|אור\s*קר|גוון\s*קר)/.test(t)) ex.colorTemperatureK = 6500;
-  else if (asked.has("lighting") && /^חם/.test(text)) ex.colorTemperatureK = 3000;
-  else if (asked.has("lighting") && /^קר/.test(text)) ex.colorTemperatureK = 6500;
+  if (/(3000|לבן\s*חם|אור\s*חם|גוון\s*חם|צהבהב)/.test(ct)) ex.colorTemperatureK = 3000;
+  else if (/(4000|ניטרלי|נייטרלי)/.test(ct)) ex.colorTemperatureK = 4000;
+  else if (/(6500|6000|לבן\s*קר|אור\s*קר|גוון\s*קר)/.test(ct)) ex.colorTemperatureK = 6500;
+  else if (asked.has("lighting") && /^חם/.test(ct)) ex.colorTemperatureK = 3000;
+  else if (asked.has("lighting") && /^קר/.test(ct)) ex.colorTemperatureK = 6500;
 
-  /* environment */
+  /* environment — context the customer states even inside a question ("שמשונית לגדר — מה עדיף?") */
   if (/(בחוץ|חיצוני|חיצונית|לחוץ|חוץ(?![\u0590-\u05FF])|ברחוב|בחזית|על\s*ה?גדר|לגדר|בגדר|על\s*ה?חזית|על\s*פיגום|בשמש|גשם|שטח\s*פתוח)/.test(t)) ex.environment = "outdoor";
   else if (/(בפנים|פנימי|פנימית|לפנים|פנים\s*(?:המשרד|החנות|המבנה)|במשרד|בלובי|בקניון|באולם|באירוע|בכנס)/.test(t)) ex.environment = "indoor";
   if (/(גדר|שטח\s*פתוח)/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על גדר / שטח פתוח";
   else if (/על\s*ה?חזית/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על חזית";
 
   /* installation */
-  if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(t))
+  if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(ct))
     ex.installNeeded = false;
-  else if (/(עם\s*התקנה|כולל\s*התקנה|צריך\s*התקנה|צריכ[הים]\s*התקנה|תתקינו|שתתקינו|מתקין|להתקין|התקנה\s*שלכם|התקנה\s*מקצועית)/.test(t)) ex.installNeeded = true;
+  else if (/(עם\s*התקנה|כולל\s*התקנה|צריך\s*התקנה|צריכ[הים]\s*התקנה|תתקינו|שתתקינו|מתקין|להתקין|התקנה\s*שלכם|התקנה\s*מקצועית)/.test(ct)) ex.installNeeded = true;
   if (/(יש\s*(?:נקודת\s*)?חשמל|נקודת\s*חשמל\s*קיימת|יש\s*שקע)/.test(t)) ex.electricityPoint = true;
   else if (/(אין\s*(?:נקודת\s*)?חשמל|אין\s*שקע)/.test(t)) ex.electricityPoint = false;
   const surf = /(?:על\s*)?(?:קיר\s*)?(גבס|בלוק|בטון|אבן|זכוכית|עמוד|גדר)/.exec(t);
@@ -372,16 +421,16 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   if (/(קיר\s*(?:כהה|שחור|אפור\s*פחם|אפור\s*כהה))/.test(t)) ex.darkWall = true;
 
   /* design / files */
-  if (/(אין\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|גרפיקה)|צריכ?[הים]?\s*(?:עיצוב|מעצב)|תעצבו|שתעצבו|אין\s*עיצוב|בלי\s*עיצוב|לעצב\s*לי|לעצב\s*לנו)/.test(t)) {
+  if (/(אין\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|גרפיקה)|צריכ?[הים]?\s*(?:עיצוב|מעצב)|תעצבו|שתעצבו|אין\s*עיצוב|בלי\s*עיצוב|לעצב\s*לי|לעצב\s*לנו)/.test(ct)) {
     ex.hasPrintReadyFile = false;
     ex.needsDesign = true;
-  } else if (/(יש\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|קבצים|גרפיקה)|קובץ\s*(?:מוכן|להדפסה|וקטורי|סגור)|עיצוב\s*מוכן|קבצים\s*מוכנים|pdf|קובץ\s*ai|\.ai\b|\beps\b)/i.test(t)) {
+  } else if (/(יש\s*(?:לי|לנו)\s*(?:קובץ|עיצוב|קבצים|גרפיקה)|קובץ\s*(?:מוכן|להדפסה|וקטורי|סגור)|עיצוב\s*מוכן|קבצים\s*מוכנים|pdf|קובץ\s*ai|\.ai\b|\beps\b)/i.test(ct)) {
     ex.hasPrintReadyFile = true;
   }
-  if (/(אין\s*(?:לי|לנו)\s*לוגו|בלי\s*לוגו)/.test(t)) ex.hasLogo = false;
-  else if (/לוגו/.test(t) && /(יש|מצרף|מצרפת|שלחתי|העליתי|נעלה|אעלה)/.test(t)) ex.hasLogo = true;
-  if (/(אין\s*(?:לי|לנו)?\s*ספר\s*מותג|בלי\s*ספר\s*מותג)/.test(t)) ex.hasBrandBook = false;
-  else if (/(ספר\s*מותג|brand\s*book|מדריך\s*מותג)/i.test(t)) ex.hasBrandBook = true;
+  if (/(אין\s*(?:לי|לנו)\s*לוגו|בלי\s*לוגו)/.test(ct)) ex.hasLogo = false;
+  else if (/לוגו/.test(ct) && /(יש|מצרף|מצרפת|שלחתי|העליתי|נעלה|אעלה)/.test(ct)) ex.hasLogo = true;
+  if (/(אין\s*(?:לי|לנו)?\s*ספר\s*מותג|בלי\s*ספר\s*מותג)/.test(ct)) ex.hasBrandBook = false;
+  else if (/(ספר\s*מותג|brand\s*book|מדריך\s*מותג)/i.test(ct)) ex.hasBrandBook = true;
   const url = /\b((?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]{0,62}(?:\.[a-z0-9-]{2,63})*\.(?:co\.il|org\.il|com|net|org|io|co|il|biz|info|shop|store|app)(?:\/[^\s"'<>]*)?)/i.exec(rawText);
   if (url) ex.websiteUrl = url[1].startsWith("http") ? url[1] : `https://${url[1]}`;
 
@@ -406,18 +455,18 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   ex.city = parseCity(text, otherFacts ? new Set() : asked);
 
   /* finishing */
-  if (/(בלי\s*טבעות|ללא\s*טבעות|לא\s*צריך\s*טבעות)/.test(t)) ex.grommets = false;
-  else if (/טבעות/.test(t) || (asked.has("finishing") && ex.intents.yes)) {
+  if (/(בלי\s*טבעות|ללא\s*טבעות|לא\s*צריך\s*טבעות)/.test(ct)) ex.grommets = false;
+  else if (/טבעות/.test(ct) || (asked.has("finishing") && ex.intents.yes)) {
     ex.grommets = true;
-    if (/(למעלה|עליון|רק\s*בצד\s*העליון)/.test(t)) ex.grommetsWhere = "top";
-    else if (/(היקפי|מסביב|בכל\s*הצדדים|בכל\s*ההיקף|בפינות)/.test(t)) ex.grommetsWhere = "perimeter";
+    if (/(למעלה|עליון|רק\s*בצד\s*העליון)/.test(ct)) ex.grommetsWhere = "top";
+    else if (/(היקפי|מסביב|בכל\s*הצדדים|בכל\s*ההיקף|בפינות)/.test(ct)) ex.grommetsWhere = "perimeter";
   }
-  if (/כיס\s*(?:ל)?מוט|שרוול/.test(t)) ex.grommetsWhere = "pole-pocket";
-  if (/(בלי|ללא|לא\s*צריך)\s*מחזיר\s*אור/.test(t)) ex.reflective = false;
-  else if (/(מחזיר\s*אור|זוהר|רפלקטיבי)/.test(t)) ex.reflective = true;
-  if (/(בלי|ללא|לא\s*צריך)\s*(?:חורי|חורים)/.test(t)) ex.mountingHoles = false;
-  else if (/(חורי\s*עיגון|חורים|קדחים|לקדוח)/.test(t)) ex.mountingHoles = true;
-  if (/(דו[\s-]?צדדי|שני\s*צדדים|משני\s*הצדדים)/.test(t)) ex.doubleSided = true;
+  if (/כיס\s*(?:ל)?מוט|שרוול/.test(ct)) ex.grommetsWhere = "pole-pocket";
+  if (/(בלי|ללא|לא\s*צריך)\s*מחזיר\s*אור/.test(ct)) ex.reflective = false;
+  else if (/(מחזיר\s*אור|זוהר|רפלקטיבי)/.test(ct)) ex.reflective = true;
+  if (/(בלי|ללא|לא\s*צריך)\s*(?:חורי|חורים)/.test(ct)) ex.mountingHoles = false;
+  else if (/(חורי\s*עיגון|חורים|קדחים|לקדוח)/.test(ct)) ex.mountingHoles = true;
+  if (/(דו[\s-]?צדדי|שני\s*צדדים|משני\s*הצדדים)/.test(ct)) ex.doubleSided = true;
   if (/(רוח|גדר\s*ארוכה|גדרות|פיגום|בגובה\s*רב|קומה\s*גבוהה|חשוף)/.test(t)) ex.windExposed = true;
 
   /* conflicting / suspicious sizes */
@@ -490,7 +539,7 @@ export function parseSignText(rawText: string, asked: Set<string> = new Set()): 
   if (asked.has("text")) {
     const cut = text.split(TEXT_STOP)[0];
     const v = clean(cut.replace(/^(?:שיהיה\s+כתוב|כתוב|הכיתוב|טקסט)\s*:?\s*/, ""));
-    if (v && v.length <= 60 && !/[?]/.test(text) && !/^(לא יודע|לא בטוח|אין)/.test(v)) return v;
+    if (v && v.length <= 60 && !/[?]/.test(text) && !/^(לא יודע|לא בטוח|אין)/.test(v) && !LOGO_ONLY_RE.test(` ${text}`)) return v;
   }
   return undefined;
 }
@@ -502,10 +551,11 @@ function clean(s: string): string {
     .trim();
 }
 
-/** Human readable echo for dims */
+/** Human readable echo for dims — engine OUTPUT only (never a spec value: it carries bidi isolates) */
 export function fmtDims(w?: number, h?: number): string {
   if (!w || !h) return "";
-  if (w % 100 === 0 && h % 100 === 0) return `${w / 100}×${h / 100} מ׳`;
-  if (w % 10 === 0 && h % 10 === 0 && w >= 100 && h >= 100) return `${w / 100}×${h / 100} מ׳`;
-  return `${w}×${h} ס״מ`;
+  // width first in an RTL line: the numbers sit in an LTR isolate, the unit after it (review round 2, M5)
+  if (w % 100 === 0 && h % 100 === 0) return `${isoLtr(`${w / 100} × ${h / 100}`)} מ׳`;
+  if (w % 10 === 0 && h % 10 === 0 && w >= 100 && h >= 100) return `${isoLtr(`${w / 100} × ${h / 100}`)} מ׳`;
+  return `${isoLtr(`${w} × ${h}`)} ס״מ`;
 }

@@ -7,7 +7,7 @@ import { AnimatePresence, LayoutGroup, MotionConfig, motion } from "motion/react
 import { ArrowUpLeft, History } from "lucide-react";
 import type { Attachment, ChatMessage, OrderRoute, ProjectSpec, UIBlock, UserAction } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
-import { readHandoff, track } from "@/components/composer/client-lib";
+import { readHandoff, track, uploadFile } from "@/components/composer/client-lib";
 import { saveProjectClient } from "@/components/forms/project-client";
 import { ConsentSlot } from "@/components/consent/ConsentSlot";
 import { AdvisorEyebrow, Conversation, StageIntro, StarterChips } from "./Conversation";
@@ -249,6 +249,8 @@ export function Studio({
     if (isMobile) {
       setTab("visual");
       setVisualPing(false);
+      // N6: the card that was activated unmounts with the chat tab — continue from the visual, never from <body>
+      requestAnimationFrame(() => document.getElementById("studio-visual")?.focus());
     } else {
       const el = document.getElementById("studio-visual");
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -319,6 +321,23 @@ export function Studio({
   );
 
   const onEdit = useCallback((a: UserAction) => send({ action: a }), [send]);
+
+  /** m4: "החלפת קובץ" in the visualizer — upload the new print file and send it as a chat turn (the same flow as a
+   *  file attached in the conversation). The newest design file is the one the visual shows. */
+  const onReplaceFile = useCallback(
+    async (file: File): Promise<string | null> => {
+      if (pending) return "היועץ עונה כרגע — נסו שוב בעוד רגע.";
+      const r = await uploadFile(file, "design-file");
+      if (!r.ok) {
+        track("upload_failed", { kind: "design-file" });
+        return r.error;
+      }
+      track("file_uploaded", { kind: "design-file", mime: file.type || "unknown", where: "visualizer" });
+      send({ attachments: [r.attachment] });
+      return null;
+    },
+    [pending, send],
+  );
   const onRequestQuote = useCallback(() => {
     if (focusQuoteForm()) return;
     send({ text: "אני רוצה לקבל הצעת מחיר" });
@@ -410,6 +429,7 @@ export function Studio({
       busy={pending}
       suggestions={suggestions}
       isMobile={isMobile}
+      keyboardOpen={keyboardOpen}
       onSend={onSend}
       hero={!isMobile && !started}
     />
@@ -455,9 +475,9 @@ export function Studio({
                     <p className="text-[0.8125rem] text-steel">הדמיה רעיונית</p>
                     <h2 className="mt-0.5 text-lg font-semibold text-chalk">{projectTitle(project)}</h2>
                   </div>
-                  <div id="studio-visual">
-                    <VisualPanel project={project} onPatchLocal={patchLocal} variant="full" />
-                  </div>
+                  <section id="studio-visual" aria-label="הדמיה" tabIndex={-1} className="scroll-mt-4 outline-none focus-visible:ring-1 focus-visible:ring-amber/60">
+                    <VisualPanel project={project} onPatchLocal={patchLocal} onReplaceFile={onReplaceFile} variant="full" />
+                  </section>
                   <button type="button" onClick={() => setTab("chat")} className="self-start text-sm text-amber underline decoration-amber/30 underline-offset-4">
                     חזרה לשיחה כדי לשנות
                   </button>
@@ -575,6 +595,7 @@ export function Studio({
                       onEdit={onEdit}
                       onPatchLocal={patchLocal}
                       onRequestQuote={onRequestQuote}
+                      onReplaceFile={onReplaceFile}
                       chatHasHandoff={chatHasHandoff}
                       quoteDemo={quoteDemo}
                     />

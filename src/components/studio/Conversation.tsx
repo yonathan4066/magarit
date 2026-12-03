@@ -40,7 +40,12 @@ export function Conversation({ messages, answers, brands, pending, error, restor
     const last = messages[messages.length - 1];
     const smooth = !first && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (last?.role === "assistant" && lastAssistantRef.current && !first) {
-      lastAssistantRef.current.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      const turn = lastAssistantRef.current;
+      turn.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      // N7: focus sat on the collapsed answer the user acted from (BlockRenderer keeps it there while the advisor
+      // thinks). The new turn scrolls it out of view — continue from the new turn instead, so focus stays visible.
+      const a = document.activeElement;
+      if (a instanceof HTMLElement && !turn.contains(a) && a.matches('[data-block-type][tabindex="-1"]')) turn.focus({ preventScroll: true });
     } else {
       endRef.current?.scrollIntoView({ block: "end", behavior: smooth ? "smooth" : "auto" });
     }
@@ -85,7 +90,13 @@ export function Conversation({ messages, answers, brands, pending, error, restor
             </Fragment>
           );
         return (
-          <div key={m.id} ref={isLast ? lastAssistantRef : undefined} className="scroll-mt-4" data-message-role="assistant">
+          <div
+            key={m.id}
+            ref={isLast ? lastAssistantRef : undefined}
+            tabIndex={isLast ? -1 : undefined}
+            className="scroll-mt-4 rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-amber/50 focus-visible:ring-offset-4 focus-visible:ring-offset-night"
+            data-message-role="assistant"
+          >
             {prev?.role !== "assistant" && (
               <p className="mb-2 flex items-center gap-2 text-xs text-steel">
                 <span aria-hidden className="size-1.5 rounded-full bg-amber shadow-[0_0_8px_rgb(255_181_71/0.8)]" />
