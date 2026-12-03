@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BetaMessage, MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/beta/messages/messages";
-import { isSafeAssistantText, runTurn, type LlmAdapter, type LlmAssistInput } from "@/lib/agent/engine";
+import { isSafeAssistantText, runTurn, sentenceCount, TRANSPARENCY, type LlmAdapter, type LlmAssistInput } from "@/lib/agent/engine";
 import { createAnthropicAdapter, DEFAULT_MODEL, estimateCostUsd, parseResponse, TOOLS, type MessagesClient } from "@/lib/agent/llm";
 import { buildMessages, buildSystemPrompt } from "@/lib/agent/llm/prompt";
 import { emptyProject, type ChatRequest } from "@/lib/agent/types";
@@ -25,11 +25,23 @@ const fakeLlm = (assist: LlmAdapter["assist"]): LlmAdapter => ({ model: "fake-mo
 describe("engine × LLM adapter", () => {
   it("merges the LLM patch, re-plans deterministically and uses safe LLM wording", async () => {
     const llm = fakeLlm(async () => ({ model: "fake-model", text: "מעולה, שלטי חניון. כמה שלטים ובאיזו מידה?", patch: { journey: "parking" } }));
-    const r = await runTurn(req("צריך משהו לסמן את החניה בבניין"), { llm });
+    const history = [{ id: "a0", role: "assistant" as const, text: "שלום", createdAt: "2026-12-03T00:00:00.000Z" }];
+    const r = await runTurn(req("צריך משהו לסמן את החניה בבניין", { history }), { llm });
     expect(r.engine).toMatchObject({ mode: "llm", model: "fake-model" });
     expect(r.project.journey).toBe("parking");
     expect(r.project.productId).toBeDefined();
     expect(r.messages[0].text).toBe("מעולה, שלטי חניון. כמה שלטים ובאיזו מידה?");
+  });
+
+  it("first turn: keeps the AI disclosure and the two-sentence cap around LLM wording", async () => {
+    const one = await runTurn(req("צריך משהו לסמן את החניה בבניין"), { llm: fakeLlm(async () => ({ model: "fake-model", text: "שלטי חניון — כמה שלטים ובאיזו מידה?", patch: { journey: "parking" } })) });
+    expect(one.messages[0].text).toBe(`${TRANSPARENCY}\nשלטי חניון — כמה שלטים ובאיזו מידה?`);
+    const long = await runTurn(req("צריך משהו לסמן את החניה בבניין"), {
+      llm: fakeLlm(async () => ({ model: "fake-model", text: "מעולה! שלטי חניון זה התחום שלנו. כמה שלטים? ובאיזו מידה?", patch: { journey: "parking" } })),
+    });
+    expect(long.engine.mode).toBe("llm");
+    expect(sentenceCount(long.messages[0].text)).toBeLessThanOrEqual(2);
+    expect(long.messages[0].text).toMatch(/עוזר AI/);
   });
 
   it("rejects LLM wording that mentions a price — keeps the deterministic text", async () => {

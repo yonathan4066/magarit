@@ -176,7 +176,9 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
   })();
   if (!body) return null;
 
-  const title = "title" in block && block.title && block.type !== "recommendation" && block.type !== "visualization" ? block.title : null;
+  const label = "title" in block && block.title ? block.title : null;
+  // these render their own heading (the quote form's is its <form> title) — no duplicate h3 above them
+  const title = label && block.type !== "recommendation" && block.type !== "visualization" && block.type !== "quote-form" ? label : null;
 
   return (
     <motion.section
@@ -185,7 +187,7 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      aria-label={title ?? undefined}
+      aria-label={(title ?? (block.type === "quote-form" ? label : null)) || undefined}
       data-block-type={block.type}
       data-block-id={block.id}
       data-answered={ctx.answered ? "true" : "false"}

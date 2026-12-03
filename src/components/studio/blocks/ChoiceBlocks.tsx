@@ -56,7 +56,7 @@ export function ChoicesBlock({ block, ctx }: { block: BlockOf<"choices">; ctx: B
                     on ? "border-amber/70" : "border-iron/70",
                   )}
                 >
-                  {o.visual && <ArtSlot visual={o.visual} className="!aspect-square !w-11 shrink-0" />}
+                  {o.visual && <ArtSlot visual={o.visual} size="icon" className="!aspect-square !w-11 shrink-0" />}
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex flex-wrap items-center gap-2 text-[0.9375rem] font-medium text-chalk">
                       {o.label}

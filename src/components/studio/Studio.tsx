@@ -151,7 +151,6 @@ export function Studio({
   const [hasPrev, setHasPrev] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [visualPing, setVisualPing] = useState(false);
-  const [textFocus, setTextFocus] = useState(false);
   const keyboardOpen = useKeyboardOpen();
   const composerRef = useRef<ComposerHandle>(null);
   const newRef = useRef<HTMLButtonElement>(null);
@@ -245,11 +244,6 @@ export function Studio({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
-  /* ── focus state resets: a send or a finished turn must never leave the UI thinking the keyboard is up ── */
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setTextFocus(document.activeElement?.id === "studio-input");
-  }, [pending]);
 
   const showVisual = useCallback(() => {
     if (isMobile) {
@@ -296,7 +290,6 @@ export function Studio({
   const onSend = useCallback(
     (text: string, attachments: Attachment[]) => {
       if (text.trim() === QUOTE_CHIP && !attachments.length && focusQuoteForm()) return;
-      setTextFocus(false);
       if (session && !session.messages.some((m) => m.role === "user")) track("chat_started", { source: "studio" });
       const id = send({ text, attachments });
       const url = text ? findUrl(text) : null;
@@ -402,7 +395,6 @@ export function Studio({
       suggestions={suggestions}
       isMobile={isMobile}
       onSend={onSend}
-      onTextFocus={setTextFocus}
       hero={!isMobile && !started}
     />
   );
@@ -479,7 +471,7 @@ export function Studio({
               {tab === "chat" && (
                 <div className="pb-2">
                   {composer}
-                  {!textFocus && !started && transparency}
+                  {!keyboardOpen && !started && transparency}
                 </div>
               )}
               {!hideNav && (

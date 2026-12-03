@@ -28,8 +28,6 @@ interface Props {
   suggestions: string[];
   isMobile: boolean;
   onSend: (text: string, attachments: Attachment[]) => void;
-  /** focus/blur of the textarea only (chips & tool buttons never count — they must not shift the layout mid-tap) */
-  onTextFocus?: (focused: boolean) => void;
   /** pre-conversation stage: the resting amber hairline of the home hero composer */
   hero?: boolean;
   className?: string;
@@ -37,7 +35,7 @@ interface Props {
 
 const MAX_REC_S = 120;
 
-export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, onSend, onTextFocus, hero, className }, ref) {
+export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioComposer({ busy, suggestions, isMobile, onSend, hero, className }, ref) {
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
@@ -137,6 +135,8 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
       setText("");
       items.forEach((i) => i.preview && URL.revokeObjectURL(i.preview));
       setItems([]);
+      // phone: close the keyboard so the answer gets the screen (and the tab bar comes back)
+      if (isMobile) taRef.current?.blur();
     }
   };
 
@@ -274,8 +274,6 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
                 maxLength={2000}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={onKey}
-                onFocus={() => onTextFocus?.(true)}
-                onBlur={() => onTextFocus?.(false)}
                 placeholder={busy ? "היועץ עונה…" : isMobile ? "כתבו או צרפו תמונה…" : "כתבו, הדביקו קישור לאתר, או צרפו תמונה…"}
                 enterKeyHint="send"
                 className="block max-h-[200px] min-h-[3.25rem] w-full resize-none bg-transparent px-5 pt-3.5 pb-1 text-base leading-relaxed text-chalk caret-amber outline-none placeholder:text-steel"
@@ -304,6 +302,8 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
             <button
               type="submit"
               data-testid="studio-send"
+              // keep focus (and the phone keyboard) where it is until the send happens — no layout jump mid-tap
+              onPointerDown={(e) => e.preventDefault()}
               disabled={!canSend}
               aria-label="שליחה"
               className={cn(
@@ -329,6 +329,7 @@ function ToolBtn({ label, onClick, pressed, children }: { label: string; onClick
   return (
     <button
       type="button"
+      onPointerDown={(e) => e.preventDefault()}
       onClick={onClick}
       aria-label={label}
       title={label}

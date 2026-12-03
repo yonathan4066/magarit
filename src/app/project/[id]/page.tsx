@@ -7,7 +7,8 @@ import { specHash } from "@/lib/server/canonical";
 import { getProduct, getCategory } from "@/lib/catalog";
 import { business } from "@/lib/site";
 import { Wordmark } from "@/components/site/Wordmark";
-import { SignArt } from "@/components/visualizer/SignArt";
+import { SceneSvg } from "@/components/visualizer/SceneSvg";
+import { projectToScene } from "@/lib/visualizer/scene";
 import { SpecSheet } from "@/components/studio/SpecSheet";
 import { ApprovalPanel, ProjectQuote, ProjectToolbar } from "@/components/studio/project/ProjectClient";
 import { JOURNEY_LABEL, KIND_LABEL, ROUTE_LABEL, STYLE_LABEL, dims } from "@/components/studio/labels";
@@ -154,7 +155,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.visualizationUrl} alt={`הדמיה רעיונית: ${title}`} className="block w-full" />
             ) : (
-              <SignArt style={p.style ?? (p.journey === "parking" ? "parking-sign" : p.journey === "banner" ? "banner" : "channel-letters")} lit text={p.text} title={`איור להמחשה: ${title}`} className="block w-full" />
+              <ProjectScene project={p} title={title} />
             )}
             <figcaption className="bg-chalk px-4 py-2.5 text-xs leading-relaxed text-iron">
               הדמיה רעיונית — אינה התחייבות לתוצאה סופית. צבעים, פרופורציות ופרטי ייצור ייקבעו בסקיצה לאישור.
@@ -277,4 +278,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
       </main>
     </div>
   );
+}
+
+/** The same scene engine as the Studio, rendered on the server: over the storefront photo when there is one (day),
+ *  otherwise the lit sign on its typical wall at night. The customer's own text, colours, size and file. */
+function ProjectScene({ project, title }: { project: Parameters<typeof projectToScene>[0]; title: string }) {
+  const scene = projectToScene(project, { aspect: 16 / 10 });
+  const night = !scene.photo && scene.sign.lighting !== "none";
+  return <SceneSvg scene={scene} night={night} idPrefix={`pj${project.id.slice(0, 6)}`} title={`הדמיה רעיונית: ${title}`} className="block h-auto w-full" />;
 }

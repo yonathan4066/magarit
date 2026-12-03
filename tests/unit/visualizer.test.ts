@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { emptyProject, type ProjectSpec } from "@/lib/agent/types";
 import {
   allowedLighting,
+  artworkFor,
+  materialFromProduct,
   contrast,
   defaultPlacement,
   emittedColor,
@@ -164,5 +166,52 @@ describe("variants", () => {
         expect(allowedLighting(v.patch.style)).toContain(v.patch.lighting);
       }
     }
+  });
+});
+
+describe("material from the product (no explicit material)", () => {
+  it("a flex lightbox is flex, never acrylic", () => {
+    const sign = signFromProject(P({ journey: "store-sign", style: "lightbox", productName: "שלט מואר פלקס (ארגז תאורה)" }));
+    expect(sign.materialLabel).toBe("פלקס מתוח");
+    expect(sign.materialLabel).not.toMatch(/אקריל/);
+    expect(sign.assumedMaterial).toBe(false);
+  });
+  it("recognises tin / aluminium composite / mesh with Hebrew word boundaries", () => {
+    expect(materialFromProduct("שלט פח מודפס")?.look).toBe("aluminium");
+    expect(materialFromProduct("שלט אלוקובונד")?.look).toBeDefined();
+    expect(materialFromProduct("שמשונית רשת מאש")?.label).toBe("רשת מאש");
+    // "מפחית" contains פח but is not tin
+    expect(materialFromProduct("שלט מפחית רעש")).toBeUndefined();
+  });
+  it("an explicit material always wins over the product", () => {
+    const sign = signFromProject(P({ style: "lightbox", productName: "ארגז תאורה פלקס", material: "אקריליק חלבי" }));
+    expect(sign.materialLabel).toBe("אקריליק חלבי");
+  });
+  it("with neither, the default look is flagged as assumed", () => {
+    expect(signFromProject(P({ style: "panel" })).assumedMaterial).toBe(true);
+  });
+});
+
+describe("customer artwork / print-ready file", () => {
+  const att = (o: Partial<ProjectSpec["attachments"][number]>) => ({ id: "a", kind: "design-file" as const, name: "logo.png", mime: "image/png", size: 10, url: "/api/uploads/a", ...o });
+  it("an image design file is drawn on the sign face", () => {
+    const p = P({ journey: "store-sign", style: "lightbox", attachments: [att({})], design: { hasPrintReadyFile: true } });
+    expect(artworkFor(p)).toEqual({ kind: "image", url: "/api/uploads/a", name: "logo.png" });
+    const sign = signFromProject(p);
+    expect(sign.artwork?.kind).toBe("image");
+    expect(sign.text).not.toBe("שם העסק");
+  });
+  it("a PDF becomes a neutral placard with the file name, never the placeholder business name", () => {
+    const p = P({ journey: "banner", attachments: [att({ name: "banner-final.pdf", mime: "application/pdf" })], design: { hasPrintReadyFile: true } });
+    expect(artworkFor(p)).toEqual({ kind: "file", name: "banner-final.pdf" });
+    expect(signFromProject(p).text).toBe("העיצוב שלכם");
+  });
+  it("print-ready flag without an upload still marks the design as the customer's", () => {
+    const p = P({ journey: "banner", design: { hasPrintReadyFile: true } });
+    expect(artworkFor(p)).toEqual({ kind: "file" });
+    expect(signFromProject(p).text).not.toBe("שם העסק");
+  });
+  it("no file → no artwork", () => {
+    expect(artworkFor(P({ journey: "store-sign", text: "קפה" }))).toBeUndefined();
   });
 });

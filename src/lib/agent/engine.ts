@@ -9,8 +9,10 @@
  *      same deterministic pipeline; pricing, routing and handoff stay in code. Any LLM error/timeout → local fallback.
  *
  * Turn policy (review round 1, UX #12 / creative #3):
- *   - one primary action per turn (+ at most one related block); a new professional recommendation is asked ALONE,
- *     right below its lead-in sentence, and stays open until answered (re-offered before the summary);
+ *   - one primary action per turn (+ at most one related block). A new professional recommendation leads its turn:
+ *     its block comes first, right below its lead-in sentence (the last line of the text), with at most one companion
+ *     block and no question text after it. It stays open until answered — `engineState.answered`, not `shown` — and an
+ *     open one is re-offered in the summary turn, above the summary;
  *   - the first assistant turn is at most two short sentences;
  *   - the expert hand-off card appears once (at the summary, at once for chains, or whenever the customer asks);
  *   - quick replies never duplicate a button of the same turn.
@@ -175,7 +177,10 @@ const GREETING = "שלום, אני עוזר AI של מאגרית מימד — כ
 export const QUOTE_CTA = "לשלוח בקשה להצעת מחיר";
 export const FILE_KIND_QUESTION = "קיבלתי — זה לוגו, תמונת חזית או קובץ להדפסה?";
 const REC_LEAD = "יש לי המלצה מקצועית אחת:";
-const REC_REOFFER = "לפני שנסכם — נשארה פתוחה ההמלצה הזו:";
+/** after a companion question: the recommendation still comes first on screen */
+const REC_LEAD_COMPANION = "ולפני כן — יש לי המלצה מקצועית אחת:";
+const REC_LEAD_SUMMARY = "ולפני השליחה — יש לי המלצה מקצועית אחת:";
+const REC_REOFFER = "ולפני השליחה — נשארה פתוחה ההמלצה המקצועית הזו:";
 const MEASURE_REASON = "הפרויקט מחייב מדידה בשטח והתאמה הנדסית";
 
 function hasUserInput(req: ChatRequest) {
@@ -321,7 +326,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const transcripts: string[] = [];
   const received: Attachment[] = [];
   for (const a0 of incoming) {
-    const kind = a0.kind === "other" || (!typedByBlock && RECLASSIFY.has(a0.kind)) ? classifyAttachment(a0, rawText, incoming.length) : a0.kind;
+    // "other" is classified (or asked about); a composer's guess (JPEG → storefront, PDF → design file) is only
+    // overridden by a clearer signal, e.g. "זה הלוגו שלי" with the file
+    const guess = a0.kind === "other" || (!typedByBlock && RECLASSIFY.has(a0.kind)) ? classifyAttachment(a0, rawText, incoming.length) : a0.kind;
+    const kind = guess === "other" ? a0.kind : guess;
     const a: Attachment = { ...a0, kind };
     const i = p.attachments.findIndex((x) => x.id === a.id);
     if (i >= 0) p.attachments[i] = a;
@@ -554,11 +562,8 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
           ? "rec"
           : pending.length && !forcedSummary
             ? "asks"
-            : openRec && !forcedSummary
-              ? "rec"
-              : "summary";
-  const rec = primary === "rec" ? (freshRec ?? openRec) : undefined;
-  const reoffer = !!rec && rec.id === openRec?.id && rec.id !== freshRec?.id;
+            : "summary";
+  const rec = primary === "rec" ? freshRec : undefined;
 
   const askedKeys: string[] = [];
   const asks: Ask[] = [];
@@ -576,6 +581,15 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     if (asks.some((a) => a.blocks.some((b) => b.id === "install-city"))) {
       ctx.shown.add("ask-city");
       askedKeys.push("installCity");
+    }
+  }
+  // a recommendation turn may carry ONE companion block: the visualization shown this turn, or the next single question
+  let companion: Ask | undefined;
+  if (rec && !vizShown && !firstTurn && pending.length) {
+    const ask = askFor(pending[0].key, p, product, segment);
+    if (ask.blocks.length === 1) {
+      companion = ask;
+      askedKeys.push(pending[0].key);
     }
   }
   if (rec) {
@@ -630,21 +644,22 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${shortName(product)}` : ""}.`;
     core = missing.length ? `כמעט סיימנו — חסר עוד: ${missing.join(", ")}.` : "סיימנו לאפיין — הנה סיכום הפרויקט.";
 
-    // one related block next to summary + quote form: an open recommendation › the optional city › a catalog upsell
+    // one related block next to summary + quote form: an open recommendation (re-offered ABOVE the summary, so it is
+    // never silently dropped) › the optional installation city › a catalog upsell
     const related: UIBlock[] = [];
     const relatedRec = freshRec ?? openRec;
     let relatedLine: string | undefined;
+    let recFirst: UIBlock | undefined;
     if (relatedRec) {
       ctx.shown.add(relatedRec.id);
       askedKeys.push(`rec:${relatedRec.id}`);
-      related.push(recBlock(relatedRec));
-      relatedLine = "לפני השליחה — המלצה מקצועית אחת שעדיין פתוחה.";
+      recFirst = recBlock(relatedRec);
     } else if (p.installation?.needed && !p.installation.city && !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity")) {
       ctx.shown.add("ask-city");
       askedKeys.push("installCity");
       related.push(cityBlock());
       relatedLine = CITY_LINE;
-    } else if (!handoffNow) {
+    } else if (!handoffNow && !ctx.pre.some((b) => b.type !== "notice")) {
       const upsell = upsellFor(p, product, ctx);
       if (upsell) {
         ctx.shown.add(upsell.id);
@@ -660,8 +675,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       if (handoffNow && !explicitHandoff && reasons.length) textParts.push(`${reasons[0]}, ולכן מומחה מאגרית ילווה את הפרויקט אישית.`);
       if (relatedLine) textParts.push(relatedLine);
       textParts.push("השלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.");
+      // the recommendation's lead-in is the last line, right above its block
+      if (recFirst) textParts.push(relatedRec === openRec && relatedRec !== freshRec ? REC_REOFFER : REC_LEAD_SUMMARY);
     }
-    blocks = [...ctx.pre, { type: "summary", id: "summary", title: "סיכום הפרויקט" }];
+    blocks = [...(recFirst ? [recFirst] : []), ...ctx.pre, { type: "summary", id: "summary", title: "סיכום הפרויקט" }];
     if (pricing.status === "estimate") {
       blocks.push({
         type: "comparison",
@@ -695,9 +712,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       core = ctx.core ?? "";
       blocks = [...ctx.pre];
     } else if (primary === "rec") {
-      core = reoffer ? REC_REOFFER : REC_LEAD;
-      // the recommendation sits right below its lead-in sentence
-      blocks = [recBlock(rec!), ...ctx.pre];
+      core = REC_LEAD;
+      // the recommendation sits right below its lead-in sentence; a companion question's block follows it
+      blocks = [recBlock(rec!), ...ctx.pre, ...(companion?.blocks ?? [])];
+      ctx.suggestions.push(...(companion?.suggestions ?? []));
     } else {
       blocks = [...ctx.pre];
       for (const a of asks) {
@@ -711,10 +729,11 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
         if (vizMissing) textParts.push(`כדי להציג הדמיה חסר לי עוד: ${vizMissing}.`);
         if (ex.intents.quote) textParts.push(`לגבי מחיר: ${pricing.explanation}`);
         textParts.push(...asks.map((a) => a.text));
-      } else if (primary !== "chain") textParts.push(core);
+      } else if (primary === "rec" && companion) textParts.push(companion.text, REC_LEAD_COMPANION);
+      else if (primary !== "chain") textParts.push(core);
     }
     blocks.push(...ctx.post, ...handoffBlocks());
-    askPrompt = primary === "asks" ? asks.map((a) => a.text).join(" ") : core;
+    askPrompt = primary === "asks" ? asks.map((a) => a.text).join(" ") : companion ? `${companion.text} ${REC_LEAD_COMPANION}` : core;
   }
 
   if (firstTurn) {
@@ -764,8 +783,8 @@ function composeFirstLine(fileAck: string | undefined, ackLine: string | undefin
 
 /** upload blocks request a specific kind — their uploads arrive typed and are trusted */
 const UPLOAD_BLOCKS = new Set(["photo", "logo", "designUpload", "designAssets", "brandBook"]);
-/** kinds a composer upload may carry only as a guess (file-extension heuristics) — re-checked here */
-const RECLASSIFY = new Set<AttachmentKind>(["other", "storefront-photo", "design-file"]);
+/** kinds a composer upload may carry only as a guess (client-lib guessKind: file-extension heuristics) — re-checked here */
+const RECLASSIFY = new Set<AttachmentKind>(["storefront-photo", "design-file"]);
 const FILE_KINDS: AttachmentKind[] = ["logo", "storefront-photo", "design-file"];
 
 /**

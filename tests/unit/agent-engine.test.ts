@@ -124,7 +124,8 @@ describe("journey (c) store sign", () => {
     ]);
     expect(find(turns[0].response, "upload-request")?.kinds).toContain("storefront-photo");
     expect(turns[0].response.project.needsHuman).toBe(true); // measure route
-    expect(types(turns[0].response)).toContain("handoff");
+    // the expert card is not part of the first turn any more — it appears once, next to the summary (UX #12)
+    expect(types(turns[0].response)).not.toContain("handoff");
     expect(find(turns[1].response, "choices")?.id).toBe("style");
     expect(turns[2].response.project.productId).toBe(16);
     expect(types(turns[3].response)).toContain("visualization");
@@ -135,6 +136,7 @@ describe("journey (c) store sign", () => {
     const last = turns[7].response;
     expect(project.stage).toBe("summary");
     expect(types(last)).toEqual(expect.arrayContaining(["summary", "quote-form", "handoff"]));
+    expect(turns.flatMap((t) => types(t.response)).filter((t) => t === "handoff")).toHaveLength(1);
   });
 
   it("high installation flags human review", async () => {
@@ -257,8 +259,19 @@ describe("edge cases (brief NG §38)", () => {
   it("quote-form submit acknowledges honestly with next steps", async () => {
     const { turns, project } = await simulate(["4 שלטים לחניון 1 על 1", { action: { blockId: "quote-form", type: "submit", patch: { stage: "quote-requested" } } }]);
     expect(project.stage).toBe("quote-requested");
+    // the action does not say the lead was delivered → honest demo-mode copy, never "נשלחה"
     const t = turns[1].response.messages[0].text;
-    expect(t).toMatch(/נקלטה/);
+    expect(t).toMatch(/מצב הדגמה/);
+    expect(t).toMatch(/הצוות לא קיבל הודעה/);
+    expect(t).toContain("050-5365460");
+    expect(t).not.toMatch(/נשלחה|מה קורה עכשיו/);
+  });
+
+  it("quote-form submit with confirmed delivery lists the real next steps", async () => {
+    const { turns } = await simulate(["4 שלטים לחניון 1 על 1", { action: { blockId: "quote-form", type: "submit", optionId: "sent", patch: { stage: "quote-requested" } } }]);
+    const t = turns[1].response.messages[0].text;
+    expect(t).toMatch(/נשלחה לצוות מאגרית/);
+    expect(t).toMatch(/מה קורה עכשיו/);
     expect(t).toMatch(/אין חיוב/);
   });
 
@@ -272,11 +285,13 @@ describe("edge cases (brief NG §38)", () => {
   });
 
   it("segment: designer with a print-ready file skips design questions", async () => {
-    const { turns } = await simulate(["אני מעצבת ויש לי קובץ PDF סגור לשמשונית 4 על 2"]);
+    const { turns } = await simulate(["אני מעצבת ויש לי קובץ PDF סגור לשמשונית 4 על 2", "2 יחידות"]);
     const r = turns[0].response;
     expect(r.project.design?.hasPrintReadyFile).toBe(true);
-    expect(r.messages[0].text).toMatch(/וקטור/);
     expect(blocks(r).some((b) => b.id === "designAssets")).toBe(false);
+    // the file requirements are context, not a question — they come on the second turn (first turn ≤ 2 sentences)
+    expect(turns[1].response.messages[0].text).toMatch(/וקטור/);
+    expect(blocks(turns[1].response).some((b) => b.id === "designAssets" || b.id === "colors")).toBe(false);
   });
 });
 
