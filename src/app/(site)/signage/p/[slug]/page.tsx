@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Phone } from "lucide-react";
-import { categories, getCategory, getProduct, productHref, products, productsInCategory, routeLabels, splitProTip, studioHref, categoryHref } from "@/lib/catalog";
+import { categories, getCategory, getProduct, productHref, products, productsInCategory, routeLabels, splitProTip, studioHref, categoryHref, displayName } from "@/lib/catalog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbJsonLd, graph, productJsonLd, serviceJsonLd, webPageJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -98,7 +98,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             · פריט <span className="num">{p.id}</span>
           </>
         }
-        title={p.nameHe}
+        title={displayName(p)}
         titleClassName="text-h1 font-[850] tracking-[-0.03em] text-balance [font-size:clamp(2.1rem,1.4rem+3vw,4.25rem)]"
         lead={
           <span lang="en" dir="ltr" className="inline-block text-steel">

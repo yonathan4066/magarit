@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { productHref, shortDescription, getCategory, type Product } from "@/lib/catalog";
+import { productHref, shortDescription, getCategory, type Product, displayName } from "@/lib/catalog";
 import { ProductArt } from "./ProductArt";
 import { ProductTags } from "./ProductTags";
 import { productArt } from "./sign-style";
@@ -22,7 +22,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div>
           <h3 className="text-[1.02rem] font-bold leading-snug tracking-[-0.01em] text-balance sm:text-[1.15rem]">
             <Link href={productHref(product)} className="after:absolute after:inset-0 after:content-['']">
-              {product.nameHe}
+              {displayName(product)}
             </Link>
           </h3>
           <p lang="en" dir="ltr" className="mt-1 hidden text-end text-[0.8125rem] text-steel sm:block">

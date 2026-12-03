@@ -103,3 +103,13 @@ export function splitProTip(p: Product): { body: string; tip: string | null } {
   if (idx === -1) return { body: p.description, tip: null };
   return { body: p.description.slice(0, idx).trim(), tip: p.description.slice(idx + "טיפ מקצועי:".length).trim() };
 }
+
+/**
+ * Display title for headings and chips: the catalog name without parenthetical aliases or internal notes
+ * ("(Front-Lit)", "(מאש / Mesh Banner)", "(התאמה מלאה לחזית ולתקציב)"). Verified unique across the catalog.
+ * The full catalog name stays in metadata, JSON-LD and the spec.
+ */
+export function displayName(p: Pick<Product, "nameHe"> | string): string {
+  const name = typeof p === "string" ? p : p.nameHe;
+  return name.replace(/\s*\([^()]*\)/g, "").replace(/\s{2,}/g, " ").trim() || name;
+}
