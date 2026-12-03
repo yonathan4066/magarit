@@ -66,3 +66,8 @@
 {"ts":"2026-12-03T21:08:38.072Z","action":"upload.created","actor":"customer","target":"CHr4oKLHFbB2Gp24e2qzN","detail":{"kind":"design-file","type":"pdf","size":193},"ipHash":"354f0082e48c"}
 {"ts":"2026-12-03T21:09:32.069Z","action":"upload.created","actor":"customer","target":"TxWe-2fla4hqXgozlq-wA","detail":{"kind":"design-file","type":"pdf","size":193},"ipHash":"354f0082e48c"}
 {"ts":"2026-12-03T21:09:33.983Z","action":"project.created","actor":"customer","target":"vOG8pVO33t15o73DbI7k7","detail":{"journey":"banner","stage":"summary"},"ipHash":"354f0082e48c"}
+{"ts":"2026-12-03T21:09:53.557Z","action":"project.created","actor":"customer","target":"revSecProj1796332193","detail":{"journey":"store-sign","stage":"spec"},"ipHash":"354f0082e48c"}
+{"ts":"2026-12-03T21:10:00.839Z","action":"lead.created","actor":"customer","target":"rDRlpR_6gdzTbmaf8UoQ8","detail":{"kind":"quote","tier":"warm","delivery":"mocked"},"ipHash":"354f0082e48c"}
+{"ts":"2026-12-03T21:10:12.336Z","action":"upload.created","actor":"customer","target":"TKI1tCDZjrmF0FYXWKjuz","detail":{"kind":"storefront-photo","type":"jpeg","size":38265},"ipHash":"354f0082e48c"}
+{"ts":"2026-12-03T21:10:21.323Z","action":"project.created","actor":"customer","target":"BIAh19boWi-p3mo9a2mgE","detail":{"journey":"store-sign","stage":"summary"},"ipHash":"354f0082e48c"}
+{"ts":"2026-12-03T21:10:27.980Z","action":"admin.login","actor":"admin","ipHash":"354f0082e48c"}

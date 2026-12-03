@@ -215,8 +215,8 @@ status = {
     "meta": {
         "date": now.strftime("%Y-%m-%d"),
         "generatedAt": now.strftime("%Y-%m-%d %H:%M UTC"),
-        "summary": (f"{len(reqs)} דרישות: {counts['PASS']} PASS · {counts['PARTIAL']} PARTIAL · {counts['MOCK']} MOCK · "
-                    f"{counts['BLOCKED']} BLOCKED · {counts['DOC']} DOC · {counts['FAIL']} FAIL. "
+        "summary": (f"{len(reqs)} דרישות: {counts['PASS']} עברו · {counts['PARTIAL']} חלקיות · {counts['MOCK']} מוכנות לחיבור (מדומות) · "
+                    f"{counts['BLOCKED']} חסומות בנתוני עסק · {counts['DOC']} מסמכי תכנון · {counts['FAIL']} נכשלו. "
                     "אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית."),
         "localUrl": "http://localhost:3000",
         "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",

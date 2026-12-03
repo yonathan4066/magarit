@@ -130,3 +130,14 @@
 {"ts":"2026-12-03T21:09:31.073Z","sessionId":"2UQgUn3K1q5uMG2s","mode":"local-rules","latencyMs":2,"stage":"spec","journey":"banner","handoff":false}
 {"ts":"2026-12-03T21:09:31.607Z","sessionId":"2UQgUn3K1q5uMG2s","mode":"local-rules","latencyMs":2,"stage":"design","journey":"banner","handoff":false}
 {"ts":"2026-12-03T21:09:32.739Z","sessionId":"2UQgUn3K1q5uMG2s","mode":"local-rules","latencyMs":0,"stage":"summary","journey":"banner","handoff":false}
+{"ts":"2026-12-03T21:10:11.561Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:12.605Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:13.540Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:14.121Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:17.193Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:17.761Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":3,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:18.339Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":3,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:18.895Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:19.452Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":7,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:19.987Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":1,"stage":"spec","journey":"store-sign","handoff":true}
+{"ts":"2026-12-03T21:10:20.553Z","sessionId":"DVno-HwjN1GPGVC1","mode":"local-rules","latencyMs":2,"stage":"summary","journey":"store-sign","handoff":true}

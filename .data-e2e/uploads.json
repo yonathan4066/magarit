@@ -213,5 +213,21 @@
   "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
   "createdAt": "2026-12-03T21:09:32.066Z",
   "projectId": "vOG8pVO33t15o73DbI7k7"
+ },
+ "TKI1tCDZjrmF0FYXWKjuz": {
+  "id": "TKI1tCDZjrmF0FYXWKjuz",
+  "kind": "storefront-photo",
+  "type": "jpeg",
+  "name": "storefront.jpg",
+  "mime": "image/jpeg",
+  "ext": "jpg",
+  "size": 38265,
+  "width": 1600,
+  "height": 1000,
+  "warnings": [],
+  "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
+  "createdAt": "2026-12-03T21:10:12.333Z",
+  "sanitized": true,
+  "projectId": "BIAh19boWi-p3mo9a2mgE"
  }
 }

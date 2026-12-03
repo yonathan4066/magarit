@@ -1,8 +1,8 @@
 {
  "meta": {
   "date": "2026-12-03",
-  "generatedAt": "2026-12-03 21:09 UTC",
-  "summary": "106 דרישות: 79 PASS · 7 PARTIAL · 7 MOCK · 1 BLOCKED · 12 DOC · 0 FAIL. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
+  "generatedAt": "2026-12-03 21:10 UTC",
+  "summary": "106 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 1 חסומות בנתוני עסק · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
   "localUrl": "http://localhost:3000",
   "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
   "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 100 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0, TBT 90 אלפיות שנייה); דסקטופ: 100/100/100/100",
