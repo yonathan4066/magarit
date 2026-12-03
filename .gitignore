@@ -13,3 +13,8 @@ test-results/
 coverage/
 .DS_Store
 lighthouse-tmp/
+
+# QA/runtime data and reviewer scratch scripts (never commit)
+.data-e2e/
+scripts/review-tmp*/
+scripts/tmp-*/
