@@ -112,15 +112,15 @@ export function DimensionedLetter({ className }: { className?: string }) {
             <line {...seg(off(F, 5), off(F, 24))} pathLength={1} className={s.draw} style={{ ["--i" as string]: 0 }} />
             <line {...seg(off(K, 5), off(K, 24))} pathLength={1} className={s.draw} style={{ ["--i" as string]: 0 }} />
             <line {...seg(dimDepth.a, dimDepth.b)} pathLength={1} className={s.draw} style={{ ["--i" as string]: 1 }} />
-            <polyline points={pts(tick(dimDepth.a))} strokeWidth={1.2} />
-            <polyline points={pts(tick(dimDepth.b))} strokeWidth={1.2} />
+            <polyline points={pts(tick(dimDepth.a))} strokeWidth={1.2} pathLength={1} className={s.draw} style={{ ["--i" as string]: 1 }} />
+            <polyline points={pts(tick(dimDepth.b))} strokeWidth={1.2} pathLength={1} className={s.draw} style={{ ["--i" as string]: 1 }} />
 
             {/* height */}
             <line {...seg([O.x + 158, O.y], [HX + 6, O.y])} pathLength={1} className={s.draw} style={{ ["--i" as string]: 1 }} />
             <line {...seg([O.x + 158, O.y + 160], [HX + 6, O.y + 160])} pathLength={1} className={s.draw} style={{ ["--i" as string]: 1 }} />
             <line {...seg([HX, O.y], [HX, O.y + 160])} pathLength={1} className={s.draw} style={{ ["--i" as string]: 2 }} />
-            <polyline points={pts(tick([HX, O.y]))} strokeWidth={1.2} />
-            <polyline points={pts(tick([HX, O.y + 160]))} strokeWidth={1.2} />
+            <polyline points={pts(tick([HX, O.y]))} strokeWidth={1.2} pathLength={1} className={s.draw} style={{ ["--i" as string]: 2 }} />
+            <polyline points={pts(tick([HX, O.y + 160]))} strokeWidth={1.2} pathLength={1} className={s.draw} style={{ ["--i" as string]: 2 }} />
 
             {/* leaders: wall (from the top return) and face (from the left leg) */}
             <polyline points={pts([[O.x + 52, O.y - 11], [O.x - 36, O.y - 58], [O.x - 58, O.y - 58]])} pathLength={1} className={s.draw} style={{ ["--i" as string]: 3 }} />

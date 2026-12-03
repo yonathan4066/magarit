@@ -96,12 +96,10 @@ export default function ProjectsPage() {
 
       <section aria-labelledby="clients-h" className="border-b border-ink/10">
         <div className={`${wrap} py-12 md:py-20`}>
-          <div className="grid gap-x-10 gap-y-4 md:grid-cols-12 md:items-baseline">
-            <p className="eyebrow text-steel md:col-span-4 lg:col-span-3">ארבע רשתות</p>
-            <h2 id="clients-h" className="text-h3 font-bold leading-[1.2] tracking-[-0.02em] md:col-span-8 lg:col-span-9">
-              החלפת שילוט ומיתוג בפריסה ארצית.
-            </h2>
-          </div>
+          <p className="eyebrow mb-3 text-steel">ארבע רשתות</p>
+          <h2 id="clients-h" className="text-h3 font-bold leading-[1.2] tracking-[-0.02em]">
+            החלפת שילוט ומיתוג בפריסה ארצית.
+          </h2>
           <ul className="mt-10 border-t-2 border-ink">
             {nationalProjects.map((p, i) => {
               const scope = p.summary === GENERIC_SCOPE ? null : p.summary;
@@ -137,7 +135,7 @@ export default function ProjectsPage() {
               מה כרוך בפרויקט הסבת מיתוג
             </h2>
             <p className="mt-5 text-lead text-graphite/85">
-              שבעה שלבים של פרויקט רב־סניפי, כפי שהם מתוארים בקטלוג השירותים שלנו. זה תיאור כללי של סוג העבודה, ולא תיעוד של פרויקט מסוים.
+              שבעת השלבים של פרויקט רב־סניפי, כפי שהם מוגדרים בקטלוג השירותים שלנו.
             </p>
           </div>
           <ol className="mt-12 border-t-2 border-ink">
