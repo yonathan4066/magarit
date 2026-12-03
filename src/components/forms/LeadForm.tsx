@@ -60,7 +60,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
   const startedAt = useRef(0);
   const requestId = useRef("");
   const resultRef = useRef<HTMLDivElement>(null);
-  const refs = { name: useRef<HTMLInputElement>(null), phone: useRef<HTMLInputElement>(null), email: useRef<HTMLInputElement>(null), message: useRef<HTMLTextAreaElement>(null) };
+  const focusField = (k: FieldKey) => document.getElementById(`${uid}-${k}`)?.focus();
   const night = tone === "night";
   const hasProject = Boolean(project);
 
@@ -75,11 +75,9 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
   }, [status.s]);
 
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {
-    setF((prev) => {
-      const next = { ...prev, [k]: v };
-      if (k in touched && touched[k as FieldKey]) setErrors(validate(kind, next, hasProject));
-      return next;
-    });
+    const next = { ...f, [k]: v };
+    setF(next);
+    if (touched[k as FieldKey]) setErrors(validate(kind, next, hasProject));
   };
   const blur = (k: FieldKey) => {
     setTouched((t) => ({ ...t, [k]: true }));
@@ -95,7 +93,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
     setTouched({ name: true, phone: true, email: true, message: true });
     const first = ORDER.find((k) => errs[k]);
     if (first) {
-      refs[first].current?.focus();
+      focusField(first);
       return;
     }
     setStatus({ s: "sending" });
@@ -150,7 +148,7 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
         if (Object.keys(map).length) {
           setErrors(map);
           setStatus({ s: "idle" });
-          refs[ORDER.find((k) => map[k])!].current?.focus();
+          focusField(ORDER.find((k) => map[k])!);
           return;
         }
       }
@@ -239,7 +237,6 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             שם מלא <span aria-hidden>*</span>
           </label>
           <input
-            ref={refs.name}
             id={`${uid}-name`}
             name="name"
             autoComplete="name"
@@ -259,7 +256,6 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             טלפון <span aria-hidden>*</span>
           </label>
           <input
-            ref={refs.phone}
             id={`${uid}-phone`}
             name="phone"
             type="tel"
@@ -283,7 +279,6 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             דוא״ל {kind === "quote" ? <span aria-hidden>*</span> : <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>}
           </label>
           <input
-            ref={refs.email}
             id={`${uid}-email`}
             name="email"
             type="email"
@@ -317,7 +312,6 @@ export function LeadForm({ kind, project, transcript, compact, tone = "day", tit
             {kind === "quote" ? "הערות לצוות" : "במה נוכל לעזור?"} {kind === "contact" && !hasProject ? <span aria-hidden>*</span> : <span className={cn("font-normal", night ? "text-aluminium" : "text-steel")}>(רשות)</span>}
           </label>
           <textarea
-            ref={refs.message}
             id={`${uid}-message`}
             name="message"
             rows={compact ? 3 : 4}

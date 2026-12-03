@@ -61,7 +61,10 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
     if (r.ok) {
       update(key, { status: "done", progress: 100, attachment: r.attachment });
       track("file_uploaded", { kind, mime: file.type || "unknown", where: "composer" });
-    } else update(key, { status: "error", error: r.error });
+    } else {
+      update(key, { status: "error", error: r.error });
+      track("upload_failed", { kind: kind });
+    }
   }, []);
 
   const startRecorder = useCallback(async () => {
@@ -164,7 +167,10 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
             <li key={s} className="shrink-0">
               <button
                 type="button"
-                onClick={() => send(s)}
+                onClick={() => {
+                  track("suggestion_clicked", { position: suggestions.indexOf(s) });
+                  send(s);
+                }}
                 className="rounded-full border border-iron/80 bg-night px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-aluminium transition-colors duration-300 hover:border-amber/50 hover:text-chalk"
               >
                 {s}

@@ -140,7 +140,7 @@ export function publicView(s: StoredProject, withTranscript = false) {
     createdAt: s.createdAt,
     updatedAt: s.updatedAt,
     specHash: specHash(s.project),
-    approvals: s.approvals.map(({ ipHash: _ip, ...a }) => a),
+    approvals: s.approvals.map((a) => ({ ...a, ipHash: undefined })),
     ...(withTranscript ? { transcript: s.transcript } : {}),
   };
 }

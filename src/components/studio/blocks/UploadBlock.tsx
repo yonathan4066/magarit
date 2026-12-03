@@ -60,7 +60,10 @@ export function UploadBlock({ block, ctx }: { block: BlockOf<"upload-request">; 
     if (r.ok) {
       update(key, { status: "done", progress: 100, attachment: r.attachment, lowRes });
       track("file_uploaded", { kind: k, mime: file.type || "unknown", where: "block" });
-    } else update(key, { status: "error", error: r.error });
+    } else {
+      update(key, { status: "error", error: r.error });
+      track("upload_failed", { kind: k });
+    }
   };
 
   const add = (list: FileList | null) => {

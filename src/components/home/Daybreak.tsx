@@ -34,7 +34,7 @@ export function Daybreak() {
         <ul className={`${s.block} grid sm:grid-cols-2 lg:grid-cols-4`}>
           {clients.map((c) => (
             <li key={c} className={`${s.cell} flex min-h-28 flex-col justify-between gap-6 px-1 py-5 sm:px-5 md:min-h-36`}>
-              <span className="text-[1.75rem] leading-none font-[750] tracking-[-0.02em] md:text-[2.1rem]">{c}</span>
+              <span className="text-[1.75rem] leading-none font-[750] tracking-[-0.02em] md:text-[1.85rem]">{c}</span>
               {national.has(c) ? (
                 <span className="flex items-center gap-2 text-sm text-amber-deep">
                   <span aria-hidden className="size-1.5 rounded-full bg-amber-deep" />

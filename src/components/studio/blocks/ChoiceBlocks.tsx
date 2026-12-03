@@ -5,6 +5,7 @@ import { Check, ThumbsUp } from "lucide-react";
 import type { ChoiceOption } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import { ArtSlot } from "../ArtSlot";
+import { track } from "@/components/composer/client-lib";
 import type { BlockCtx, BlockOf } from "./types";
 import { PrimaryButton, GhostButton, Recommended } from "./ui";
 
@@ -206,7 +207,7 @@ export function VariantsBlock({ block, ctx }: { block: BlockOf<"variants">; ctx:
           <button
             type="button"
             disabled={ctx.busy}
-            onClick={() => ctx.act({ blockId: block.id, type: "choose", optionId: String(i), patch: { variant: i }, label: `חלופה ${i + 1}` })}
+            onClick={() => { track("variant_selected", { variant: i }); ctx.act({ blockId: block.id, type: "choose", optionId: String(i), patch: { variant: i }, label: `חלופה ${i + 1}` }); }}
             className={cn(
               "group w-full overflow-hidden rounded-md border text-start transition-colors duration-300 disabled:opacity-60",
               ctx.project.variant === i ? "border-amber/70" : "border-iron/70 hover:border-aluminium/60",
