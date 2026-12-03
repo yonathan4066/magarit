@@ -1,6 +1,6 @@
 {
- "4fpWn8ZuXofyOprSu_D4W": {
-  "id": "4fpWn8ZuXofyOprSu_D4W",
+ "cZJltXXVsR2ZEtvk50GLd": {
+  "id": "cZJltXXVsR2ZEtvk50GLd",
   "project": {
    "journey": "parking",
    "productId": 108,
@@ -18,9 +18,9 @@
    "installation": {
     "needed": false
    },
-   "id": "4fpWn8ZuXofyOprSu_D4W",
-   "createdAt": "2026-12-03T20:54:41.278Z",
-   "updatedAt": "2026-12-03T20:54:48.290Z",
+   "id": "cZJltXXVsR2ZEtvk50GLd",
+   "createdAt": "2026-12-03T20:56:50.873Z",
+   "updatedAt": "2026-12-03T20:56:58.179Z",
    "stage": "summary",
    "productName": "שלט חניון סטנדרטי",
    "categoryId": 8,
@@ -42,13 +42,13 @@
   },
   "transcript": [
    {
-    "id": "u_vG0PpqeWeH",
+    "id": "u_uA__yw9Vav",
     "role": "user",
     "text": "אני צריך 4 שלטים לחניון 1 על 1 מטר מפח שיהיה כתוב יציאה עם חץ שמאלה",
-    "createdAt": "2026-12-03T20:54:41.604Z"
+    "createdAt": "2026-12-03T20:56:51.141Z"
    },
    {
-    "id": "a_0GbLUMQ9tt",
+    "id": "a_mhbay5vDuK",
     "role": "assistant",
     "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nרשמתי: 4 שלטים · 1×1 מ׳ · כיתוב \"יציאה\" עם חץ שמאלה · פח.\nשלט חניון סטנדרטי — הזמנה אונליין + משלוח.\nיש לי המלצה מקצועית אחת:\nתוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -140,16 +140,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:41.660Z"
+    "createdAt": "2026-12-03T20:56:51.173Z"
    },
    {
-    "id": "u_QCh5-P-BR8",
+    "id": "u_5DLHb3P0HD",
     "role": "user",
     "text": "נשארים עם פח",
-    "createdAt": "2026-12-03T20:54:42.324Z"
+    "createdAt": "2026-12-03T20:56:51.881Z"
    },
    {
-    "id": "a_qp-h5-KxIF",
+    "id": "a_FyvtszFTVN",
     "role": "assistant",
     "text": "תוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -220,16 +220,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:42.330Z"
+    "createdAt": "2026-12-03T20:56:51.889Z"
    },
    {
-    "id": "u_hBUOK8Qp0Y",
+    "id": "u_6XvHNmaa43",
     "role": "user",
     "text": "מחזיר אור",
-    "createdAt": "2026-12-03T20:54:43.369Z"
+    "createdAt": "2026-12-03T20:56:52.901Z"
    },
    {
-    "id": "a_N4Q_S5QoEC",
+    "id": "a_OTYFePvlGv",
     "role": "assistant",
     "text": "רשמתי: מחזיר אור.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -263,16 +263,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:43.380Z"
+    "createdAt": "2026-12-03T20:56:52.908Z"
    },
    {
-    "id": "u_Y_DjiGzwkw",
+    "id": "u_O5LQzDs9no",
     "role": "user",
     "text": "משלוח / איסוף — נתקין בעצמנו",
-    "createdAt": "2026-12-03T20:54:44.337Z"
+    "createdAt": "2026-12-03T20:56:53.847Z"
    },
    {
-    "id": "a_e8wCTpXwdg",
+    "id": "a_X2nQ19ww0J",
     "role": "assistant",
     "text": "רשמתי: בלי התקנה.\nסיימנו לאפיין — הנה סיכום הפרויקט: שלט חניון סטנדרטי.\nהמחיר נקבע לפי יחידה ומידה. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
     "ui": [
@@ -288,17 +288,17 @@
       "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי יחידה ומידה). אין התחייבות ואין חיוב בשלב זה."
      }
     ],
-    "createdAt": "2026-12-03T20:54:44.343Z"
+    "createdAt": "2026-12-03T20:56:53.852Z"
    }
   ],
-  "createdAt": "2026-12-03T20:54:44.969Z",
-  "updatedAt": "2026-12-03T20:54:48.290Z",
-  "shareToken": "MXatekwNdQLQvtzJadC0D4hiBlyCiA9c",
+  "createdAt": "2026-12-03T20:56:54.905Z",
+  "updatedAt": "2026-12-03T20:56:58.179Z",
+  "shareToken": "nKMEhGCsRsNJzMStFcaRiwKroLMOb5fz",
   "approvals": [],
   "status": "quote-requested"
  },
- "Qaf6a3w6Bie7qf84Wh_rL": {
-  "id": "Qaf6a3w6Bie7qf84Wh_rL",
+ "9XuDHB4l-rNWqM-_-8iew": {
+  "id": "9XuDHB4l-rNWqM-_-8iew",
   "project": {
    "journey": "banner",
    "productId": 66,
@@ -316,21 +316,21 @@
     "hasPrintReadyFile": true
    },
    "notes": "טבעות: היקפיות · תלייה על גדר / שטח פתוח",
-   "id": "Qaf6a3w6Bie7qf84Wh_rL",
-   "createdAt": "2026-12-03T20:54:49.238Z",
-   "updatedAt": "2026-12-03T20:54:59.829Z",
+   "id": "9XuDHB4l-rNWqM-_-8iew",
+   "createdAt": "2026-12-03T20:56:59.165Z",
+   "updatedAt": "2026-12-03T20:57:09.621Z",
    "stage": "summary",
    "productName": "רשת שמשונית מחוררת נגד רוח (מאש / Mesh Banner)",
    "categoryId": 5,
    "orderRoute": "online",
    "attachments": [
     {
-     "id": "PIi2C8xud-wH0Tlx1qEGj",
+     "id": "Q40ZQA3wlObQMbXSGU2ru",
      "kind": "design-file",
      "name": "banner-design.pdf",
      "mime": "application/pdf",
      "size": 193,
-     "url": "/api/uploads/PIi2C8xud-wH0Tlx1qEGj"
+     "url": "/api/uploads/Q40ZQA3wlObQMbXSGU2ru"
     }
    ],
    "missing": [],
@@ -353,13 +353,13 @@
   },
   "transcript": [
    {
-    "id": "u_5h3aAFuaJw",
+    "id": "u_bHivlB5lcj",
     "role": "user",
     "text": "אני רוצה להזמין שמשונית",
-    "createdAt": "2026-12-03T20:54:49.487Z"
+    "createdAt": "2026-12-03T20:56:59.372Z"
    },
    {
-    "id": "a_XOESG0LMUH",
+    "id": "a_jEBkkg80-P",
     "role": "assistant",
     "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשמשונית מודפסת בפורמט רחב — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: הזמנה אונליין + משלוח.\nמה המידות? (רוחב × גובה)\nכמה יחידות?",
     "ui": [
@@ -401,16 +401,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:49.493Z"
+    "createdAt": "2026-12-03T20:56:59.377Z"
    },
    {
-    "id": "u_c_4l4l1ynm",
+    "id": "u_3H2AwBkbcN",
     "role": "user",
     "text": "⁦300 × 100⁩ ס״מ",
-    "createdAt": "2026-12-03T20:54:50.570Z"
+    "createdAt": "2026-12-03T20:57:00.398Z"
    },
    {
-    "id": "a_odaZyTVGm2",
+    "id": "a_u9eg-vQ2n5",
     "role": "assistant",
     "text": "רשמתי: 3×1 מ׳.\nכמה יחידות?\n(התקדמות: 1 מתוך 5 פרטים)",
     "ui": [
@@ -427,16 +427,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:50.580Z"
+    "createdAt": "2026-12-03T20:57:00.403Z"
    },
    {
-    "id": "u_m7OQbfhmqi",
+    "id": "u_Pi6JqxYote",
     "role": "user",
     "text": "2 יחידות",
-    "createdAt": "2026-12-03T20:54:51.604Z"
+    "createdAt": "2026-12-03T20:57:01.429Z"
    },
    {
-    "id": "a_c5iIZaEi4h",
+    "id": "a_KAYlRUYIBI",
     "role": "assistant",
     "text": "רשמתי: 2 שמשוניות.\nאיך תולים? טבעות — עיניות מתכת בשולי השמשונית לקשירה.\n(התקדמות: 2 מתוך 5 פרטים)",
     "ui": [
@@ -496,16 +496,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:51.613Z"
+    "createdAt": "2026-12-03T20:57:01.433Z"
    },
    {
-    "id": "u_Qp0PeyB2-N",
+    "id": "u_QG706HgrkF",
     "role": "user",
     "text": "טבעות מסביב",
-    "createdAt": "2026-12-03T20:54:52.586Z"
+    "createdAt": "2026-12-03T20:57:02.363Z"
    },
    {
-    "id": "a_tBhaOT7XRq",
+    "id": "a_nC1v1ZnnhI",
     "role": "assistant",
     "text": "רשמתי: עם טבעות.\nאיפה השמשונית תיתלה?\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 3 מתוך 5 פרטים)",
     "ui": [
@@ -575,16 +575,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:52.592Z"
+    "createdAt": "2026-12-03T20:57:02.367Z"
    },
    {
-    "id": "u_6Dr_qAbTON",
+    "id": "u_8k5LRb4uE8",
     "role": "user",
     "text": "על גדר / בשטח פתוח",
-    "createdAt": "2026-12-03T20:54:53.554Z"
+    "createdAt": "2026-12-03T20:57:03.312Z"
    },
    {
-    "id": "a_3cyfwlyoyt",
+    "id": "a_4QYWvcuLaC",
     "role": "assistant",
     "text": "רשמתי: תלייה על גדר.\nיש לי המלצה מקצועית אחת:\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
     "ui": [
@@ -636,16 +636,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:53.560Z"
+    "createdAt": "2026-12-03T20:57:03.316Z"
    },
    {
-    "id": "u_kz9vTLkJcf",
+    "id": "u_CsYOLmuc4w",
     "role": "user",
     "text": "עוברים לרשת מאש",
-    "createdAt": "2026-12-03T20:54:54.526Z"
+    "createdAt": "2026-12-03T20:57:04.249Z"
    },
    {
-    "id": "a_KJbX3Gotqi",
+    "id": "a_peOTxliR-H",
     "role": "assistant",
     "text": "רשמתי: רשת מאש.\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
     "ui": [
@@ -681,16 +681,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:54:54.531Z"
+    "createdAt": "2026-12-03T20:57:04.253Z"
    },
    {
-    "id": "u_XdgWnJ3JIb",
+    "id": "u_2JLTGlkd2h",
     "role": "user",
     "text": "יש קובץ מוכן",
-    "createdAt": "2026-12-03T20:54:55.501Z"
+    "createdAt": "2026-12-03T20:57:05.213Z"
    },
    {
-    "id": "a_YWSE-1JpO_",
+    "id": "a_h1qkeLtLbh",
     "role": "assistant",
     "text": "מעולה — העלו את הקובץ. כל קובץ עובר בדיקה מקצועית (Preflight) לפני ייצור.",
     "ui": [
@@ -705,26 +705,26 @@
       "optional": true
      }
     ],
-    "createdAt": "2026-12-03T20:54:55.507Z"
+    "createdAt": "2026-12-03T20:57:05.218Z"
    },
    {
-    "id": "u_Rsg8J523c2",
+    "id": "u_H1d6nXHi9V",
     "role": "user",
     "text": "צירפתי קובץ עיצוב",
     "attachments": [
      {
-      "id": "PIi2C8xud-wH0Tlx1qEGj",
+      "id": "Q40ZQA3wlObQMbXSGU2ru",
       "kind": "design-file",
       "name": "banner-design.pdf",
       "mime": "application/pdf",
       "size": 193,
-      "url": "/api/uploads/PIi2C8xud-wH0Tlx1qEGj"
+      "url": "/api/uploads/Q40ZQA3wlObQMbXSGU2ru"
      }
     ],
-    "createdAt": "2026-12-03T20:54:56.075Z"
+    "createdAt": "2026-12-03T20:57:05.852Z"
    },
    {
-    "id": "a_Xp2zUhI5vq",
+    "id": "a_8gA07jiXke",
     "role": "assistant",
     "text": "קיבלתי את הקובץ. כל קובץ עובר בדיקה מקצועית של צוות מאגרית לפני ייצור (Preflight).\nאם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.\nסיימנו לאפיין — הנה סיכום הפרויקט: רשת שמשונית מחוררת נגד רוח.\nהמחיר נקבע לפי מ״ר. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
     "ui": [
@@ -761,17 +761,17 @@
       "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר). אין התחייבות ואין חיוב בשלב זה."
      }
     ],
-    "createdAt": "2026-12-03T20:54:56.083Z"
+    "createdAt": "2026-12-03T20:57:05.861Z"
    }
   ],
-  "createdAt": "2026-12-03T20:54:57.334Z",
-  "updatedAt": "2026-12-03T20:54:59.829Z",
-  "shareToken": "kXAxydaWOleaZ6QWLEA1xLuhTgDUbHfm",
+  "createdAt": "2026-12-03T20:57:07.119Z",
+  "updatedAt": "2026-12-03T20:57:09.621Z",
+  "shareToken": "KwDGaREguSy-XTTnqY7FOsTzadO5n5wr",
   "approvals": [],
   "status": "quote-requested"
  },
- "PkLx4EoeWozKUoZHguUTH": {
-  "id": "PkLx4EoeWozKUoZHguUTH",
+ "s2lBHVn0cXE5VVvtKhcbW": {
+  "id": "s2lBHVn0cXE5VVvtKhcbW",
   "project": {
    "journey": "store-sign",
    "productId": 2,
@@ -787,21 +787,21 @@
     "heightM": 2.5,
     "electricityPoint": true
    },
-   "id": "PkLx4EoeWozKUoZHguUTH",
-   "createdAt": "2026-12-03T20:55:00.464Z",
-   "updatedAt": "2026-12-03T20:55:12.426Z",
+   "id": "s2lBHVn0cXE5VVvtKhcbW",
+   "createdAt": "2026-12-03T20:57:10.320Z",
+   "updatedAt": "2026-12-03T20:57:22.543Z",
    "stage": "summary",
    "productName": "ארגז אור חד-צדדי עם חזית פרספקס",
    "categoryId": 1,
    "orderRoute": "measure",
    "attachments": [
     {
-     "id": "XWXPDx2HnisZXfcr7rrWH",
+     "id": "lMniZSuWsKNriMX_4Loc7",
      "kind": "storefront-photo",
      "name": "storefront.jpg",
      "mime": "image/jpeg",
      "size": 38265,
-     "url": "/api/uploads/XWXPDx2HnisZXfcr7rrWH",
+     "url": "/api/uploads/lMniZSuWsKNriMX_4Loc7",
      "width": 1600,
      "height": 1000
     }
@@ -826,13 +826,13 @@
   },
   "transcript": [
    {
-    "id": "u_mNQk8RYqz-",
+    "id": "u_VflyY01_0U",
     "role": "user",
     "text": "אני צריך שלט לחנות",
-    "createdAt": "2026-12-03T20:55:00.622Z"
+    "createdAt": "2026-12-03T20:57:10.556Z"
    },
    {
-    "id": "a_z-UzvVKJE1",
+    "id": "a_Wy9UBdL6jD",
     "role": "assistant",
     "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.\nהפרויקט מחייב מדידה בשטח והתאמה הנדסית, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.\nכדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך.",
     "ui": [
@@ -853,28 +853,28 @@
       "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
      }
     ],
-    "createdAt": "2026-12-03T20:55:00.626Z"
+    "createdAt": "2026-12-03T20:57:10.560Z"
    },
    {
-    "id": "u_ikJnk-NzWd",
+    "id": "u_Dh-u6Eylrm",
     "role": "user",
     "text": "צירפתי תמונת חזית",
     "attachments": [
      {
-      "id": "XWXPDx2HnisZXfcr7rrWH",
+      "id": "lMniZSuWsKNriMX_4Loc7",
       "kind": "storefront-photo",
       "name": "storefront.jpg",
       "mime": "image/jpeg",
       "size": 38265,
-      "url": "/api/uploads/XWXPDx2HnisZXfcr7rrWH",
+      "url": "/api/uploads/lMniZSuWsKNriMX_4Loc7",
       "width": 1600,
       "height": 1000
      }
     ],
-    "createdAt": "2026-12-03T20:55:01.255Z"
+    "createdAt": "2026-12-03T20:57:11.199Z"
    },
    {
-    "id": "a_TVNbeh8cg-",
+    "id": "a_FlSyymirKa",
     "role": "assistant",
     "text": "קיבלתי את תמונת החזית — ההדמיה תוצג עליה.\nאיזה סוג שלט מדבר אליכם? בחרו כיוון — ואפשר להחליף בכל שלב.",
     "ui": [
@@ -948,16 +948,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:01.261Z"
+    "createdAt": "2026-12-03T20:57:11.206Z"
    },
    {
-    "id": "u_StPu5lYum1",
+    "id": "u_BLAZviJjLZ",
     "role": "user",
     "text": "ארגז אור",
-    "createdAt": "2026-12-03T20:55:02.292Z"
+    "createdAt": "2026-12-03T20:57:12.248Z"
    },
    {
-    "id": "a_FulyYXb-yK",
+    "id": "a_tpkHIMDdSv",
     "role": "assistant",
     "text": "רשמתי: ארגז אור.\nמה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).\n(התקדמות: 1 מתוך 5 פרטים)",
     "ui": [
@@ -978,16 +978,16 @@
       "optional": true
      }
     ],
-    "createdAt": "2026-12-03T20:55:02.296Z"
+    "createdAt": "2026-12-03T20:57:12.252Z"
    },
    {
-    "id": "u_ywd5Pk3SaT",
+    "id": "u_1Ii04UStrX",
     "role": "user",
     "text": "״קפה לוטוס״",
-    "createdAt": "2026-12-03T20:55:03.286Z"
+    "createdAt": "2026-12-03T20:57:13.248Z"
    },
    {
-    "id": "a_kVG0J8TKyg",
+    "id": "a_M_raEBCN9t",
     "role": "assistant",
     "text": "רשמתי: כיתוב \"קפה לוטוס\".\nמה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
     "ui": [
@@ -1029,16 +1029,16 @@
       "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
      }
     ],
-    "createdAt": "2026-12-03T20:55:03.290Z"
+    "createdAt": "2026-12-03T20:57:13.252Z"
    },
    {
-    "id": "u_XCYBfruMkr",
+    "id": "u_OuqOv1u_xd",
     "role": "user",
     "text": "חלופה 1",
-    "createdAt": "2026-12-03T20:55:03.901Z"
+    "createdAt": "2026-12-03T20:57:13.939Z"
    },
    {
-    "id": "a_pBhp-PYjGW",
+    "id": "a_aci6O5fQqq",
     "role": "assistant",
     "text": "מה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
     "ui": [
@@ -1068,16 +1068,16 @@
       "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
      }
     ],
-    "createdAt": "2026-12-03T20:55:03.908Z"
+    "createdAt": "2026-12-03T20:57:13.946Z"
    },
    {
-    "id": "u_tFLvx9AsTc",
+    "id": "u_cuUIzoPQmP",
     "role": "user",
     "text": "⁦400 × 80⁩ ס״מ",
-    "createdAt": "2026-12-03T20:55:04.868Z"
+    "createdAt": "2026-12-03T20:57:14.997Z"
    },
    {
-    "id": "a_Uw8F_n959V",
+    "id": "a_d2fzXfzCus",
     "role": "assistant",
     "text": "רשמתי: 400×80 ס״מ.\nיש לי המלצה מקצועית אחת:\nבאיזה גוון אור?\n(התקדמות: 3 מתוך 5 פרטים)",
     "ui": [
@@ -1135,16 +1135,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:04.873Z"
+    "createdAt": "2026-12-03T20:57:15.002Z"
    },
    {
-    "id": "u_XLA-RETFk7",
+    "id": "u_Aw7pXc4G0T",
     "role": "user",
     "text": "לבן חם 3000K",
-    "createdAt": "2026-12-03T20:55:05.818Z"
+    "createdAt": "2026-12-03T20:57:15.950Z"
    },
    {
-    "id": "a_38lDJFwm4j",
+    "id": "a_pqCA-bnyYq",
     "role": "assistant",
     "text": "רשמתי: 3000K.\nתרצו שצוות ההתקנה של מאגרית יתקין, או שתתקינו בעצמכם?\n(התקדמות: 4 מתוך 5 פרטים)",
     "ui": [
@@ -1178,16 +1178,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:05.822Z"
+    "createdAt": "2026-12-03T20:57:15.955Z"
    },
    {
-    "id": "u_K5cBMcnAke",
+    "id": "u_DwOwfasvJ5",
     "role": "user",
     "text": "התקנה ע״י מאגרית",
-    "createdAt": "2026-12-03T20:55:06.786Z"
+    "createdAt": "2026-12-03T20:57:16.944Z"
    },
    {
-    "id": "a_9H_2XUapPc",
+    "id": "a_Fic8f_MkrF",
     "role": "assistant",
     "text": "רשמתי: כולל התקנה.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -1256,16 +1256,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:06.792Z"
+    "createdAt": "2026-12-03T20:57:16.949Z"
    },
    {
-    "id": "u_1EmhCEpyvD",
+    "id": "u_1AcN6v-SCA",
     "role": "user",
     "text": "עד 2.5 מ׳",
-    "createdAt": "2026-12-03T20:55:07.751Z"
+    "createdAt": "2026-12-03T20:57:17.879Z"
    },
    {
-    "id": "a_5ZsmgXElz9",
+    "id": "a_oYXpn_c8Xm",
     "role": "assistant",
     "text": "רשמתי: גובה התקנה ~2.5 מ׳.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -1296,16 +1296,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:07.755Z"
+    "createdAt": "2026-12-03T20:57:17.884Z"
    },
    {
-    "id": "u_Viovx0xHJ0",
+    "id": "u_4Ip2qysQt5",
     "role": "user",
     "text": "יש נקודת חשמל",
-    "createdAt": "2026-12-03T20:55:08.700Z"
+    "createdAt": "2026-12-03T20:57:18.832Z"
    },
    {
-    "id": "a_OL8RltNIOr",
+    "id": "a_X1TaNphICU",
     "role": "assistant",
     "text": "רשמתי: יש נקודת חשמל.\nסיימנו לאפיין — הנה סיכום הפרויקט: ארגז אור חד-צדדי עם חזית פרספקס.\nהמחיר נקבע לפי מ״ר + התקנה. כדי לתמחר צריך עוד: עיר ההתקנה, מדידה בשטח ע״י צוות מאגרית. הצעת המחיר תוכן ע״י צוות מאגרית לאחר השלמת המפרט ובדיקתו — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
     "ui": [
@@ -1327,17 +1327,17 @@
       "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר + התקנה). אין התחייבות ואין חיוב בשלב זה."
      }
     ],
-    "createdAt": "2026-12-03T20:55:08.705Z"
+    "createdAt": "2026-12-03T20:57:18.843Z"
    }
   ],
-  "createdAt": "2026-12-03T20:55:09.949Z",
-  "updatedAt": "2026-12-03T20:55:12.426Z",
-  "shareToken": "S4CxHtHGfMl-NklQ98Y7SyQHvVWiTJqN",
+  "createdAt": "2026-12-03T20:57:20.094Z",
+  "updatedAt": "2026-12-03T20:57:22.543Z",
+  "shareToken": "-0lAFe_f7IqdNl8OEeFn1_HVBLdk1U-p",
   "approvals": [],
   "status": "quote-requested"
  },
- "6Kec8ZxjNhC5rdSY-lzuR": {
-  "id": "6Kec8ZxjNhC5rdSY-lzuR",
+ "34iwgzikfxE9zttla4rZo": {
+  "id": "34iwgzikfxE9zttla4rZo",
   "project": {
    "journey": "parking",
    "productId": 108,
@@ -1355,9 +1355,9 @@
    "installation": {
     "needed": false
    },
-   "id": "6Kec8ZxjNhC5rdSY-lzuR",
-   "createdAt": "2026-12-03T20:55:18.999Z",
-   "updatedAt": "2026-12-03T20:55:25.508Z",
+   "id": "34iwgzikfxE9zttla4rZo",
+   "createdAt": "2026-12-03T20:57:29.670Z",
+   "updatedAt": "2026-12-03T20:57:36.437Z",
    "stage": "summary",
    "productName": "שלט חניון סטנדרטי",
    "categoryId": 8,
@@ -1379,13 +1379,13 @@
   },
   "transcript": [
    {
-    "id": "u_YFG4Iz1Ssu",
+    "id": "u_GIvx_7Nyny",
     "role": "user",
     "text": "אני צריך 4 שלטים לחניון 1 על 1 מטר מפח שיהיה כתוב יציאה עם חץ שמאלה",
-    "createdAt": "2026-12-03T20:55:19.189Z"
+    "createdAt": "2026-12-03T20:57:29.901Z"
    },
    {
-    "id": "a_lShICsGdAJ",
+    "id": "a_ET0Zckbg_O",
     "role": "assistant",
     "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nרשמתי: 4 שלטים · 1×1 מ׳ · כיתוב \"יציאה\" עם חץ שמאלה · פח.\nשלט חניון סטנדרטי — הזמנה אונליין + משלוח.\nיש לי המלצה מקצועית אחת:\nתוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -1477,16 +1477,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:19.194Z"
+    "createdAt": "2026-12-03T20:57:29.905Z"
    },
    {
-    "id": "u_K2J3IOKjDa",
+    "id": "u_E5awiiZW0K",
     "role": "user",
     "text": "נשארים עם פח",
-    "createdAt": "2026-12-03T20:55:19.790Z"
+    "createdAt": "2026-12-03T20:57:30.467Z"
    },
    {
-    "id": "a_9vYRjAiNFK",
+    "id": "a_VeMPKk-5Nc",
     "role": "assistant",
     "text": "תוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -1557,16 +1557,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:19.799Z"
+    "createdAt": "2026-12-03T20:57:30.477Z"
    },
    {
-    "id": "u_mDVDOBhbhi",
+    "id": "u_ZWwhnhCeY5",
     "role": "user",
     "text": "מחזיר אור",
-    "createdAt": "2026-12-03T20:55:20.817Z"
+    "createdAt": "2026-12-03T20:57:31.518Z"
    },
    {
-    "id": "a_BhoT46EzNW",
+    "id": "a_kZdDJtrA7X",
     "role": "assistant",
     "text": "רשמתי: מחזיר אור.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
     "ui": [
@@ -1600,16 +1600,16 @@
       ]
      }
     ],
-    "createdAt": "2026-12-03T20:55:20.821Z"
+    "createdAt": "2026-12-03T20:57:31.525Z"
    },
    {
-    "id": "u_zb_bS65Np3",
+    "id": "u_U_Aigg6m3L",
     "role": "user",
     "text": "משלוח / איסוף — נתקין בעצמנו",
-    "createdAt": "2026-12-03T20:55:21.769Z"
+    "createdAt": "2026-12-03T20:57:32.581Z"
    },
    {
-    "id": "a_2jRzSgdWry",
+    "id": "a_3_cDZ6rRHw",
     "role": "assistant",
     "text": "רשמתי: בלי התקנה.\nסיימנו לאפיין — הנה סיכום הפרויקט: שלט חניון סטנדרטי.\nהמחיר נקבע לפי יחידה ומידה. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
     "ui": [
@@ -1625,12 +1625,3725 @@
       "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי יחידה ומידה). אין התחייבות ואין חיוב בשלב זה."
      }
     ],
-    "createdAt": "2026-12-03T20:55:21.785Z"
+    "createdAt": "2026-12-03T20:57:32.586Z"
    }
   ],
-  "createdAt": "2026-12-03T20:55:22.360Z",
-  "updatedAt": "2026-12-03T20:55:25.508Z",
-  "shareToken": "0Ig4jkcD6FjytLBEXeZMu8QR_I7r4FyZ",
+  "createdAt": "2026-12-03T20:57:33.217Z",
+  "updatedAt": "2026-12-03T20:57:36.437Z",
+  "shareToken": "iGwj5cFurNksljuU7nB0L0Yrlqy-axw-",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "rlJcxGKtvp9gO3RNHEc0j": {
+  "id": "rlJcxGKtvp9gO3RNHEc0j",
+  "project": {
+   "journey": "banner",
+   "productId": 66,
+   "style": "banner",
+   "widthCm": 300,
+   "heightCm": 100,
+   "quantity": 2,
+   "material": "רשת מאש",
+   "environment": "outdoor",
+   "finishing": {
+    "grommets": true,
+    "hem": true
+   },
+   "design": {
+    "hasPrintReadyFile": true
+   },
+   "notes": "טבעות: היקפיות · תלייה על גדר / שטח פתוח",
+   "id": "rlJcxGKtvp9gO3RNHEc0j",
+   "createdAt": "2026-12-03T20:57:37.574Z",
+   "updatedAt": "2026-12-03T20:57:47.960Z",
+   "stage": "summary",
+   "productName": "רשת שמשונית מחוררת נגד רוח (מאש / Mesh Banner)",
+   "categoryId": 5,
+   "orderRoute": "online",
+   "attachments": [
+    {
+     "id": "0FiUasp9IIof_wa8ogS-B",
+     "kind": "design-file",
+     "name": "banner-design.pdf",
+     "mime": "application/pdf",
+     "size": 193,
+     "url": "/api/uploads/0FiUasp9IIof_wa8ogS-B"
+    }
+   ],
+   "missing": [],
+   "needsHuman": false,
+   "engineState": {
+    "lastAsked": [
+     "rec:rec-upsell-66"
+    ],
+    "shown": [
+     "intro-banner",
+     "rec-banner-mesh",
+     "designer",
+     "viz",
+     "rec-upsell-66"
+    ],
+    "deferred": [],
+    "segment": "designer",
+    "turns": 8
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_H41_hqHIuE",
+    "role": "user",
+    "text": "אני רוצה להזמין שמשונית",
+    "createdAt": "2026-12-03T20:57:37.769Z"
+   },
+   {
+    "id": "a_yjgkBArB96",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשמשונית מודפסת בפורמט רחב — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: הזמנה אונליין + משלוח.\nמה המידות? (רוחב × גובה)\nכמה יחידות?",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 30,
+      "maxCm": 5000,
+      "presets": [
+       {
+        "label": "2×1 מ׳",
+        "widthCm": 200,
+        "heightCm": 100
+       },
+       {
+        "label": "3×1 מ׳",
+        "widthCm": 300,
+        "heightCm": 100
+       },
+       {
+        "label": "4×1.5 מ׳",
+        "widthCm": 400,
+        "heightCm": 150
+       }
+      ],
+      "hint": "לגדר ארוכה אפשר לכתוב את האורך במטרים — נחלק ליריעות."
+     },
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:37.774Z"
+   },
+   {
+    "id": "u_2pyvJd8iw-",
+    "role": "user",
+    "text": "⁦300 × 100⁩ ס״מ",
+    "createdAt": "2026-12-03T20:57:38.764Z"
+   },
+   {
+    "id": "a_LwOVSKpJEe",
+    "role": "assistant",
+    "text": "רשמתי: 3×1 מ׳.\nכמה יחידות?\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:38.769Z"
+   },
+   {
+    "id": "u_3nIYLY59St",
+    "role": "user",
+    "text": "2 יחידות",
+    "createdAt": "2026-12-03T20:57:39.765Z"
+   },
+   {
+    "id": "a_CoyvOqqXjx",
+    "role": "assistant",
+    "text": "רשמתי: 2 שמשוניות.\nאיך תולים? טבעות — עיניות מתכת בשולי השמשונית לקשירה.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "גימור ותלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "grommets-all",
+        "label": "טבעות מסביב",
+        "recommended": true,
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: היקפיות"
+        }
+       },
+       {
+        "id": "grommets-top",
+        "label": "טבעות רק למעלה",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: בצד העליון בלבד"
+        }
+       },
+       {
+        "id": "pocket",
+        "label": "כיס למוט",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false,
+          "hem": true
+         },
+         "notes": "כיס להשחלת מוט"
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי טבעות",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:39.774Z"
+   },
+   {
+    "id": "u_Ozt940V-lY",
+    "role": "user",
+    "text": "טבעות מסביב",
+    "createdAt": "2026-12-03T20:57:40.731Z"
+   },
+   {
+    "id": "a_pwOCKGk5ak",
+    "role": "assistant",
+    "text": "רשמתי: עם טבעות.\nאיפה השמשונית תיתלה?\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "usage",
+      "title": "מיקום התלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "fence",
+        "label": "על גדר / בשטח פתוח",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על גדר / שטח פתוח"
+        }
+       },
+       {
+        "id": "facade",
+        "label": "על חזית מבנה",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על חזית"
+        }
+       },
+       {
+        "id": "indoor",
+        "label": "בפנים / באירוע",
+        "visual": "banner",
+        "patch": {
+         "environment": "indoor"
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:40.735Z"
+   },
+   {
+    "id": "u_hJX6rnlEMs",
+    "role": "user",
+    "text": "על גדר / בשטח פתוח",
+    "createdAt": "2026-12-03T20:57:41.660Z"
+   },
+   {
+    "id": "a_Rd4i-vyoJC",
+    "role": "assistant",
+    "text": "רשמתי: תלייה על גדר.\nיש לי המלצה מקצועית אחת:\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-banner-mesh",
+      "title": "המלצה: רשת מאש לאזור חשוף לרוח",
+      "body": "באזורים חשופי רוח (גדרות ארוכות או קומה גבוהה) עדיפה שמשונית רשת מאש — יריעה מחוררת שמעבירה רוח, כך שהשמשונית לא הופכת למפרש ולא נקרעת.",
+      "accept": {
+       "label": "עוברים לרשת מאש",
+       "patch": {
+        "productId": 66,
+        "material": "רשת מאש"
+       }
+      },
+      "decline": {
+       "label": "נשארים עם שמשונית רגילה"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:41.667Z"
+   },
+   {
+    "id": "u_4NmBM2_O9F",
+    "role": "user",
+    "text": "עוברים לרשת מאש",
+    "createdAt": "2026-12-03T20:57:42.616Z"
+   },
+   {
+    "id": "a_iw3kjtt3lH",
+    "role": "assistant",
+    "text": "רשמתי: רשת מאש.\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:42.627Z"
+   },
+   {
+    "id": "u_bT701GhtJc",
+    "role": "user",
+    "text": "יש קובץ מוכן",
+    "createdAt": "2026-12-03T20:57:43.578Z"
+   },
+   {
+    "id": "a_y4rH3aGP4C",
+    "role": "assistant",
+    "text": "מעולה — העלו את הקובץ. כל קובץ עובר בדיקה מקצועית (Preflight) לפני ייצור.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "designUpload",
+      "title": "קובץ להדפסה",
+      "kinds": [
+       "design-file"
+      ],
+      "hint": "לוגו וטקסט — עדיף קובץ וקטורי (AI / PDF / SVG / EPS) עם פונטים מומרים לקווים. תמונות — ברזולוציה מספקת לגודל ההדפסה בפועל; קבצי JPG/PNG קטנים מהאינטרנט בדרך כלל אינם מספיקים לפורמט רחב. גלישות הדפסה (Bleed) סביב הגרפיקה ומרווח בטיחות מהקצוות ומהטבעות.",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:43.584Z"
+   },
+   {
+    "id": "u_51kClf-p7F",
+    "role": "user",
+    "text": "צירפתי קובץ עיצוב",
+    "attachments": [
+     {
+      "id": "0FiUasp9IIof_wa8ogS-B",
+      "kind": "design-file",
+      "name": "banner-design.pdf",
+      "mime": "application/pdf",
+      "size": 193,
+      "url": "/api/uploads/0FiUasp9IIof_wa8ogS-B"
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:44.213Z"
+   },
+   {
+    "id": "a_rwvkPa5Zs9",
+    "role": "assistant",
+    "text": "קיבלתי את הקובץ. כל קובץ עובר בדיקה מקצועית של צוות מאגרית לפני ייצור (Preflight).\nאם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.\nסיימנו לאפיין — הנה סיכום הפרויקט: רשת שמשונית מחוררת נגד רוח.\nהמחיר נקבע לפי מ״ר. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על רקע להמחשה, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "recommendation",
+      "id": "rec-upsell-66",
+      "title": "רעיון לשדרוג",
+      "body": "לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות",
+      "accept": {
+       "label": "מעניין — שהצוות יציע",
+       "patch": {
+        "notes": "לבדוק שדרוג: לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות"
+       }
+      },
+      "decline": {
+       "label": "לא, תודה"
+      }
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:44.218Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:57:45.454Z",
+  "updatedAt": "2026-12-03T20:57:47.960Z",
+  "shareToken": "guhNKFcoTkjVikcIxzHDQ20a9VDdtK4B",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "fY2OHRCXlQE0fBHL89_kD": {
+  "id": "fY2OHRCXlQE0fBHL89_kD",
+  "project": {
+   "journey": "store-sign",
+   "productId": 2,
+   "style": "lightbox",
+   "text": "קפה לוטוס",
+   "widthCm": 400,
+   "heightCm": 80,
+   "lighting": "internal",
+   "colorTemperatureK": 3000,
+   "environment": "outdoor",
+   "installation": {
+    "needed": true,
+    "heightM": 2.5,
+    "electricityPoint": true
+   },
+   "id": "fY2OHRCXlQE0fBHL89_kD",
+   "createdAt": "2026-12-03T20:57:48.748Z",
+   "updatedAt": "2026-12-03T20:58:01.029Z",
+   "stage": "summary",
+   "productName": "ארגז אור חד-צדדי עם חזית פרספקס",
+   "categoryId": 1,
+   "orderRoute": "measure",
+   "attachments": [
+    {
+     "id": "zA87N7C0VUKKWDyD2C6_r",
+     "kind": "storefront-photo",
+     "name": "storefront.jpg",
+     "mime": "image/jpeg",
+     "size": 38265,
+     "url": "/api/uploads/zA87N7C0VUKKWDyD2C6_r",
+     "width": 1600,
+     "height": 1000
+    }
+   ],
+   "variant": 0,
+   "missing": [],
+   "needsHuman": true,
+   "humanReason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית",
+   "engineState": {
+    "lastAsked": [],
+    "shown": [
+     "handoff-auto",
+     "intro-store-sign",
+     "viz",
+     "variants",
+     "rec-lightbox-flex"
+    ],
+    "deferred": [],
+    "segment": "small-business",
+    "turns": 10
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_NAV6XEZ4Db",
+    "role": "user",
+    "text": "אני צריך שלט לחנות",
+    "createdAt": "2026-12-03T20:57:48.979Z"
+   },
+   {
+    "id": "a_4W5q8-CoVr",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.\nהפרויקט מחייב מדידה בשטח והתאמה הנדסית, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.\nכדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "photo",
+      "title": "תמונת חזית העסק",
+      "kinds": [
+       "storefront-photo"
+      ],
+      "hint": "צילום חזיתי, באור יום, כשהקיר כולו בפריים.",
+      "optional": true
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:48.991Z"
+   },
+   {
+    "id": "u_VEAx_t28rZ",
+    "role": "user",
+    "text": "צירפתי תמונת חזית",
+    "attachments": [
+     {
+      "id": "zA87N7C0VUKKWDyD2C6_r",
+      "kind": "storefront-photo",
+      "name": "storefront.jpg",
+      "mime": "image/jpeg",
+      "size": 38265,
+      "url": "/api/uploads/zA87N7C0VUKKWDyD2C6_r",
+      "width": 1600,
+      "height": 1000
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:49.595Z"
+   },
+   {
+    "id": "a__tIppsVrXb",
+    "role": "assistant",
+    "text": "קיבלתי את תמונת החזית — ההדמיה תוצג עליה.\nאיזה סוג שלט מדבר אליכם? בחרו כיוון — ואפשר להחליף בכל שלב.",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "style",
+      "title": "סוג השלט",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "lightbox",
+        "label": "ארגז אור",
+        "description": "הפתרון הקלאסי והמשתלם לחזית מוארת",
+        "visual": "lightbox",
+        "patch": {
+         "style": "lightbox",
+         "lighting": "internal",
+         "productId": 2
+        }
+       },
+       {
+        "id": "channel-letters",
+        "label": "אותיות בנויות מוארות",
+        "description": "כל אות יחידה תלת-ממדית — חדה וקריאה מרחוק",
+        "visual": "channel-letters",
+        "patch": {
+         "style": "channel-letters",
+         "lighting": "front",
+         "productId": 16
+        }
+       },
+       {
+        "id": "halo-letters",
+        "label": "אותיות בתאורת הילה",
+        "description": "אור עדין שמוקרן לקיר מאחורי האותיות — מראה יוקרתי",
+        "visual": "halo-letters",
+        "patch": {
+         "style": "halo-letters",
+         "lighting": "halo",
+         "productId": 17
+        }
+       },
+       {
+        "id": "panel",
+        "label": "לוח אלוקובונד מודפס",
+        "description": "לא מחליד, שטוח ונקי; אפשר להוסיף פנסי זרוע",
+        "visual": "panel",
+        "patch": {
+         "style": "panel",
+         "productId": 33,
+         "material": "אלוקובונד"
+        }
+       },
+       {
+        "id": "glass-spacers",
+        "label": "זכוכית עם ספייסרים",
+        "description": "ספייסרים — מרווחנים שמרחיקים את השלט מהקיר. מתאים במיוחד לכניסות ומשרדים",
+        "visual": "glass-spacers",
+        "patch": {
+         "style": "glass-spacers",
+         "productId": 47,
+         "material": "זכוכית מחוסמת",
+         "lighting": "none"
+        }
+       },
+       {
+        "id": "unknown",
+        "label": "לא בטוחים — תמליצו",
+        "visual": "unknown"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:49.600Z"
+   },
+   {
+    "id": "u_AiROqFvQdr",
+    "role": "user",
+    "text": "ארגז אור",
+    "createdAt": "2026-12-03T20:57:50.613Z"
+   },
+   {
+    "id": "a_W2RsSONhAB",
+    "role": "assistant",
+    "text": "רשמתי: ארגז אור.\nמה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "text-content",
+      "id": "text",
+      "title": "שם העסק / הכיתוב",
+      "placeholder": "שם העסק"
+     },
+     {
+      "type": "upload-request",
+      "id": "logo",
+      "title": "לוגו (לא חובה)",
+      "kinds": [
+       "logo"
+      ],
+      "hint": "AI / PDF / SVG — או PNG באיכות גבוהה",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:50.618Z"
+   },
+   {
+    "id": "u_K8KpwvC761",
+    "role": "user",
+    "text": "״קפה לוטוס״",
+    "createdAt": "2026-12-03T20:57:51.595Z"
+   },
+   {
+    "id": "a_iZZbJpe_JE",
+    "role": "assistant",
+    "text": "רשמתי: כיתוב \"קפה לוטוס\".\nמה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על התמונה שהעליתם, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "variants",
+      "id": "variants",
+      "title": "חלופות להשוואה",
+      "count": 3
+     },
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:51.601Z"
+   },
+   {
+    "id": "u_-E6PrflBov",
+    "role": "user",
+    "text": "חלופה 1",
+    "createdAt": "2026-12-03T20:57:52.545Z"
+   },
+   {
+    "id": "a_kgvYkRYvap",
+    "role": "assistant",
+    "text": "מה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:52.552Z"
+   },
+   {
+    "id": "u_uN-se1gTh3",
+    "role": "user",
+    "text": "⁦400 × 80⁩ ס״מ",
+    "createdAt": "2026-12-03T20:57:53.514Z"
+   },
+   {
+    "id": "a_2tMBSPKVhD",
+    "role": "assistant",
+    "text": "רשמתי: 400×80 ס״מ.\nיש לי המלצה מקצועית אחת:\nבאיזה גוון אור?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-lightbox-flex",
+      "title": "המלצה: ארגז פלקס ללא תפרים",
+      "body": "באורך מעל 3 מטר חזית פרספקס דורשת תפר חיבור בין לוחות. ארגז אור עם חזית מתוחה (פלקס) נותן מראה חלק ורציף.",
+      "accept": {
+       "label": "עוברים לארגז פלקס",
+       "patch": {
+        "productId": 3
+       }
+      },
+      "decline": {
+       "label": "נשארים עם פרספקס"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "lighting",
+      "title": "גוון התאורה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "3000",
+        "label": "לבן חם 3000K",
+        "description": "אווירה חמה ונעימה — נפוץ בתאורת הילה ובבוטיק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 3000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "4000",
+        "label": "לבן ניטרלי 4000K",
+        "description": "מאוזן ונקי — מופיע במפרטי החברה לשילוט חוץ ופנים",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 4000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "6500",
+        "label": "לבן קר 6500K",
+        "description": "בוהק וחד — נראות גבוהה מרחוק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 6500,
+         "lighting": "internal"
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:53.518Z"
+   },
+   {
+    "id": "u_lOV3OlSfMp",
+    "role": "user",
+    "text": "לבן חם 3000K",
+    "createdAt": "2026-12-03T20:57:54.460Z"
+   },
+   {
+    "id": "a_iokp1W1tN5",
+    "role": "assistant",
+    "text": "רשמתי: 3000K.\nתרצו שצוות ההתקנה של מאגרית יתקין, או שתתקינו בעצמכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "רק ייצור — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:54.464Z"
+   },
+   {
+    "id": "u_qm51oM_120",
+    "role": "user",
+    "text": "התקנה ע״י מאגרית",
+    "createdAt": "2026-12-03T20:57:55.411Z"
+   },
+   {
+    "id": "a_fOu2mSq_5i",
+    "role": "assistant",
+    "text": "רשמתי: כולל התקנה.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install-height",
+      "title": "גובה ההתקנה מהקרקע",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "low",
+        "label": "עד 2.5 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 2.5
+         }
+        }
+       },
+       {
+        "id": "mid",
+        "label": "2.5–4 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 4
+         }
+        }
+       },
+       {
+        "id": "high",
+        "label": "מעל 4 מ׳ / גג",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 6
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:55.416Z"
+   },
+   {
+    "id": "u_i3nTgxF_xv",
+    "role": "user",
+    "text": "עד 2.5 מ׳",
+    "createdAt": "2026-12-03T20:57:56.360Z"
+   },
+   {
+    "id": "a_FoaAYEgIiH",
+    "role": "assistant",
+    "text": "רשמתי: גובה התקנה ~2.5 מ׳.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:56.365Z"
+   },
+   {
+    "id": "u_EerpbrjEjS",
+    "role": "user",
+    "text": "יש נקודת חשמל",
+    "createdAt": "2026-12-03T20:57:57.311Z"
+   },
+   {
+    "id": "a_24y3NXcvwV",
+    "role": "assistant",
+    "text": "רשמתי: יש נקודת חשמל.\nסיימנו לאפיין — הנה סיכום הפרויקט: ארגז אור חד-צדדי עם חזית פרספקס.\nהמחיר נקבע לפי מ״ר + התקנה. כדי לתמחר צריך עוד: עיר ההתקנה, מדידה בשטח ע״י צוות מאגרית. הצעת המחיר תוכן ע״י צוות מאגרית לאחר השלמת המפרט ובדיקתו — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר + התקנה). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:57:57.316Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:57:58.556Z",
+  "updatedAt": "2026-12-03T20:58:01.029Z",
+  "shareToken": "mDbj21jWOGI1GjgsfNmHLpDpN2QUr5GV",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "idNMvyOWx7FYzTg2NUS6b": {
+  "id": "idNMvyOWx7FYzTg2NUS6b",
+  "project": {
+   "journey": "parking",
+   "productId": 108,
+   "style": "parking-sign",
+   "text": "יציאה",
+   "arrow": "left",
+   "widthCm": 100,
+   "heightCm": 100,
+   "quantity": 4,
+   "material": "פח",
+   "environment": "outdoor",
+   "finishing": {
+    "reflective": true
+   },
+   "installation": {
+    "needed": false
+   },
+   "id": "idNMvyOWx7FYzTg2NUS6b",
+   "createdAt": "2026-12-03T20:58:13.527Z",
+   "updatedAt": "2026-12-03T20:58:20.479Z",
+   "stage": "summary",
+   "productName": "שלט חניון סטנדרטי",
+   "categoryId": 8,
+   "orderRoute": "online",
+   "attachments": [],
+   "missing": [],
+   "needsHuman": false,
+   "engineState": {
+    "lastAsked": [],
+    "shown": [
+     "rec-parking-alucobond",
+     "viz",
+     "intro-parking"
+    ],
+    "deferred": [],
+    "segment": "small-business",
+    "turns": 4
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_ngWIiKPLrI",
+    "role": "user",
+    "text": "אני צריך 4 שלטים לחניון 1 על 1 מטר מפח שיהיה כתוב יציאה עם חץ שמאלה",
+    "createdAt": "2026-12-03T20:58:13.818Z"
+   },
+   {
+    "id": "a_oxnXN5hlVj",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nרשמתי: 4 שלטים · 1×1 מ׳ · כיתוב \"יציאה\" עם חץ שמאלה · פח.\nשלט חניון סטנדרטי — הזמנה אונליין + משלוח.\nיש לי המלצה מקצועית אחת:\nתוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-parking-alucobond",
+      "title": "המלצה: אלוקובונד 3 מ״מ במקום פח",
+      "body": "בשלט במידה 1×1 מ׳ אנחנו ממליצים על לוח אלוקובונד 3 מ״מ במקום פח — הוא לא מחליד, קל יותר להתקנה ונראה נקי יותר. (אלוקובונד — לוח אלומיניום מרוכב.)",
+      "accept": {
+       "label": "עוברים לאלוקובונד",
+       "patch": {
+        "material": "אלוקובונד 3 מ״מ"
+       }
+      },
+      "decline": {
+       "label": "נשארים עם פח"
+      }
+     },
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על רקע להמחשה, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "תוספות",
+      "multi": true,
+      "layout": "chips",
+      "options": [
+       {
+        "id": "reflective",
+        "label": "מחזיר אור",
+        "patch": {
+         "finishing": {
+          "reflective": true
+         }
+        }
+       },
+       {
+        "id": "holes",
+        "label": "חורי עיגון",
+        "patch": {
+         "finishing": {
+          "mountingHoles": true
+         }
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי תוספות",
+        "patch": {
+         "finishing": {
+          "reflective": false,
+          "mountingHoles": false
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:13.822Z"
+   },
+   {
+    "id": "u_RLlwrA1TMm",
+    "role": "user",
+    "text": "נשארים עם פח",
+    "createdAt": "2026-12-03T20:58:14.546Z"
+   },
+   {
+    "id": "a_3Sl2mAq5-G",
+    "role": "assistant",
+    "text": "תוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "תוספות",
+      "multi": true,
+      "layout": "chips",
+      "options": [
+       {
+        "id": "reflective",
+        "label": "מחזיר אור",
+        "patch": {
+         "finishing": {
+          "reflective": true
+         }
+        }
+       },
+       {
+        "id": "holes",
+        "label": "חורי עיגון",
+        "patch": {
+         "finishing": {
+          "mountingHoles": true
+         }
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי תוספות",
+        "patch": {
+         "finishing": {
+          "reflective": false,
+          "mountingHoles": false
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:14.553Z"
+   },
+   {
+    "id": "u_jf2-bhFEfo",
+    "role": "user",
+    "text": "מחזיר אור",
+    "createdAt": "2026-12-03T20:58:15.595Z"
+   },
+   {
+    "id": "a_n2AEGfjKXo",
+    "role": "assistant",
+    "text": "רשמתי: מחזיר אור.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:15.599Z"
+   },
+   {
+    "id": "u_euWubCdSZr",
+    "role": "user",
+    "text": "משלוח / איסוף — נתקין בעצמנו",
+    "createdAt": "2026-12-03T20:58:16.594Z"
+   },
+   {
+    "id": "a_AXZ3hyo5Cl",
+    "role": "assistant",
+    "text": "רשמתי: בלי התקנה.\nסיימנו לאפיין — הנה סיכום הפרויקט: שלט חניון סטנדרטי.\nהמחיר נקבע לפי יחידה ומידה. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי יחידה ומידה). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:16.598Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:58:17.197Z",
+  "updatedAt": "2026-12-03T20:58:20.479Z",
+  "shareToken": "N7PxUHvkbcKpAgYzq8X0z8QOlUTX5CX9",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "1wWQdt2oXz5riyZ-1tdd7": {
+  "id": "1wWQdt2oXz5riyZ-1tdd7",
+  "project": {
+   "journey": "banner",
+   "productId": 66,
+   "style": "banner",
+   "widthCm": 300,
+   "heightCm": 100,
+   "quantity": 2,
+   "material": "רשת מאש",
+   "environment": "outdoor",
+   "finishing": {
+    "grommets": true,
+    "hem": true
+   },
+   "design": {
+    "hasPrintReadyFile": true
+   },
+   "notes": "טבעות: היקפיות · תלייה על גדר / שטח פתוח",
+   "id": "1wWQdt2oXz5riyZ-1tdd7",
+   "createdAt": "2026-12-03T20:58:21.572Z",
+   "updatedAt": "2026-12-03T20:58:31.631Z",
+   "stage": "summary",
+   "productName": "רשת שמשונית מחוררת נגד רוח (מאש / Mesh Banner)",
+   "categoryId": 5,
+   "orderRoute": "online",
+   "attachments": [
+    {
+     "id": "yVIrqloGFgWtn4VF_O479",
+     "kind": "design-file",
+     "name": "banner-design.pdf",
+     "mime": "application/pdf",
+     "size": 193,
+     "url": "/api/uploads/yVIrqloGFgWtn4VF_O479"
+    }
+   ],
+   "missing": [],
+   "needsHuman": false,
+   "engineState": {
+    "lastAsked": [
+     "rec:rec-upsell-66"
+    ],
+    "shown": [
+     "intro-banner",
+     "rec-banner-mesh",
+     "designer",
+     "viz",
+     "rec-upsell-66"
+    ],
+    "deferred": [],
+    "segment": "designer",
+    "turns": 8
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_48ZogP8p09",
+    "role": "user",
+    "text": "אני רוצה להזמין שמשונית",
+    "createdAt": "2026-12-03T20:58:21.838Z"
+   },
+   {
+    "id": "a_FPYaM75Gdg",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשמשונית מודפסת בפורמט רחב — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: הזמנה אונליין + משלוח.\nמה המידות? (רוחב × גובה)\nכמה יחידות?",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 30,
+      "maxCm": 5000,
+      "presets": [
+       {
+        "label": "2×1 מ׳",
+        "widthCm": 200,
+        "heightCm": 100
+       },
+       {
+        "label": "3×1 מ׳",
+        "widthCm": 300,
+        "heightCm": 100
+       },
+       {
+        "label": "4×1.5 מ׳",
+        "widthCm": 400,
+        "heightCm": 150
+       }
+      ],
+      "hint": "לגדר ארוכה אפשר לכתוב את האורך במטרים — נחלק ליריעות."
+     },
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:21.842Z"
+   },
+   {
+    "id": "u_sq9Bl-iwwf",
+    "role": "user",
+    "text": "⁦300 × 100⁩ ס״מ",
+    "createdAt": "2026-12-03T20:58:22.429Z"
+   },
+   {
+    "id": "a_wO9ovM0nn7",
+    "role": "assistant",
+    "text": "רשמתי: 3×1 מ׳.\nכמה יחידות?\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:22.433Z"
+   },
+   {
+    "id": "u_HSexL_e2_o",
+    "role": "user",
+    "text": "2 יחידות",
+    "createdAt": "2026-12-03T20:58:23.460Z"
+   },
+   {
+    "id": "a_QWq_-T5esK",
+    "role": "assistant",
+    "text": "רשמתי: 2 שמשוניות.\nאיך תולים? טבעות — עיניות מתכת בשולי השמשונית לקשירה.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "גימור ותלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "grommets-all",
+        "label": "טבעות מסביב",
+        "recommended": true,
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: היקפיות"
+        }
+       },
+       {
+        "id": "grommets-top",
+        "label": "טבעות רק למעלה",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: בצד העליון בלבד"
+        }
+       },
+       {
+        "id": "pocket",
+        "label": "כיס למוט",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false,
+          "hem": true
+         },
+         "notes": "כיס להשחלת מוט"
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי טבעות",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:23.464Z"
+   },
+   {
+    "id": "u_tkavwGZlg-",
+    "role": "user",
+    "text": "טבעות מסביב",
+    "createdAt": "2026-12-03T20:58:24.427Z"
+   },
+   {
+    "id": "a_uoofwV0r67",
+    "role": "assistant",
+    "text": "רשמתי: עם טבעות.\nאיפה השמשונית תיתלה?\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "usage",
+      "title": "מיקום התלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "fence",
+        "label": "על גדר / בשטח פתוח",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על גדר / שטח פתוח"
+        }
+       },
+       {
+        "id": "facade",
+        "label": "על חזית מבנה",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על חזית"
+        }
+       },
+       {
+        "id": "indoor",
+        "label": "בפנים / באירוע",
+        "visual": "banner",
+        "patch": {
+         "environment": "indoor"
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:24.432Z"
+   },
+   {
+    "id": "u_GsL-03K-kv",
+    "role": "user",
+    "text": "על גדר / בשטח פתוח",
+    "createdAt": "2026-12-03T20:58:25.371Z"
+   },
+   {
+    "id": "a_WME_OxWfKj",
+    "role": "assistant",
+    "text": "רשמתי: תלייה על גדר.\nיש לי המלצה מקצועית אחת:\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-banner-mesh",
+      "title": "המלצה: רשת מאש לאזור חשוף לרוח",
+      "body": "באזורים חשופי רוח (גדרות ארוכות או קומה גבוהה) עדיפה שמשונית רשת מאש — יריעה מחוררת שמעבירה רוח, כך שהשמשונית לא הופכת למפרש ולא נקרעת.",
+      "accept": {
+       "label": "עוברים לרשת מאש",
+       "patch": {
+        "productId": 66,
+        "material": "רשת מאש"
+       }
+      },
+      "decline": {
+       "label": "נשארים עם שמשונית רגילה"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:25.379Z"
+   },
+   {
+    "id": "u_XaILZ84CxS",
+    "role": "user",
+    "text": "עוברים לרשת מאש",
+    "createdAt": "2026-12-03T20:58:26.329Z"
+   },
+   {
+    "id": "a_ZHhvf8FU3W",
+    "role": "assistant",
+    "text": "רשמתי: רשת מאש.\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:26.333Z"
+   },
+   {
+    "id": "u_-mRzrYkjEN",
+    "role": "user",
+    "text": "יש קובץ מוכן",
+    "createdAt": "2026-12-03T20:58:27.312Z"
+   },
+   {
+    "id": "a_i11f99irO8",
+    "role": "assistant",
+    "text": "מעולה — העלו את הקובץ. כל קובץ עובר בדיקה מקצועית (Preflight) לפני ייצור.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "designUpload",
+      "title": "קובץ להדפסה",
+      "kinds": [
+       "design-file"
+      ],
+      "hint": "לוגו וטקסט — עדיף קובץ וקטורי (AI / PDF / SVG / EPS) עם פונטים מומרים לקווים. תמונות — ברזולוציה מספקת לגודל ההדפסה בפועל; קבצי JPG/PNG קטנים מהאינטרנט בדרך כלל אינם מספיקים לפורמט רחב. גלישות הדפסה (Bleed) סביב הגרפיקה ומרווח בטיחות מהקצוות ומהטבעות.",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:27.317Z"
+   },
+   {
+    "id": "u_b4I_eEHHhA",
+    "role": "user",
+    "text": "צירפתי קובץ עיצוב",
+    "attachments": [
+     {
+      "id": "yVIrqloGFgWtn4VF_O479",
+      "kind": "design-file",
+      "name": "banner-design.pdf",
+      "mime": "application/pdf",
+      "size": 193,
+      "url": "/api/uploads/yVIrqloGFgWtn4VF_O479"
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:27.862Z"
+   },
+   {
+    "id": "a_n0sWRbMP5e",
+    "role": "assistant",
+    "text": "קיבלתי את הקובץ. כל קובץ עובר בדיקה מקצועית של צוות מאגרית לפני ייצור (Preflight).\nאם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.\nסיימנו לאפיין — הנה סיכום הפרויקט: רשת שמשונית מחוררת נגד רוח.\nהמחיר נקבע לפי מ״ר. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על רקע להמחשה, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "recommendation",
+      "id": "rec-upsell-66",
+      "title": "רעיון לשדרוג",
+      "body": "לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות",
+      "accept": {
+       "label": "מעניין — שהצוות יציע",
+       "patch": {
+        "notes": "לבדוק שדרוג: לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות"
+       }
+      },
+      "decline": {
+       "label": "לא, תודה"
+      }
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:27.866Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:58:29.156Z",
+  "updatedAt": "2026-12-03T20:58:31.631Z",
+  "shareToken": "Ol9dct6y0JIOd6OBGVdSD6iMSUT3x4w1",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "WXimz1IAJe0cCZNAAG3Oq": {
+  "id": "WXimz1IAJe0cCZNAAG3Oq",
+  "project": {
+   "journey": "store-sign",
+   "productId": 2,
+   "style": "lightbox",
+   "text": "קפה לוטוס",
+   "widthCm": 400,
+   "heightCm": 80,
+   "lighting": "internal",
+   "colorTemperatureK": 3000,
+   "environment": "outdoor",
+   "installation": {
+    "needed": true,
+    "heightM": 2.5,
+    "electricityPoint": true
+   },
+   "id": "WXimz1IAJe0cCZNAAG3Oq",
+   "createdAt": "2026-12-03T20:58:32.490Z",
+   "updatedAt": "2026-12-03T20:58:44.735Z",
+   "stage": "summary",
+   "productName": "ארגז אור חד-צדדי עם חזית פרספקס",
+   "categoryId": 1,
+   "orderRoute": "measure",
+   "attachments": [
+    {
+     "id": "k50V_hJvwPxbVYVYyrRY9",
+     "kind": "storefront-photo",
+     "name": "storefront.jpg",
+     "mime": "image/jpeg",
+     "size": 38265,
+     "url": "/api/uploads/k50V_hJvwPxbVYVYyrRY9",
+     "width": 1600,
+     "height": 1000
+    }
+   ],
+   "variant": 0,
+   "missing": [],
+   "needsHuman": true,
+   "humanReason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית",
+   "engineState": {
+    "lastAsked": [],
+    "shown": [
+     "handoff-auto",
+     "intro-store-sign",
+     "viz",
+     "variants",
+     "rec-lightbox-flex"
+    ],
+    "deferred": [],
+    "segment": "small-business",
+    "turns": 10
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_4GQCu28ISp",
+    "role": "user",
+    "text": "אני צריך שלט לחנות",
+    "createdAt": "2026-12-03T20:58:32.669Z"
+   },
+   {
+    "id": "a_STjo_J-Vfj",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.\nהפרויקט מחייב מדידה בשטח והתאמה הנדסית, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.\nכדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "photo",
+      "title": "תמונת חזית העסק",
+      "kinds": [
+       "storefront-photo"
+      ],
+      "hint": "צילום חזיתי, באור יום, כשהקיר כולו בפריים.",
+      "optional": true
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:32.674Z"
+   },
+   {
+    "id": "u_g9fS6eBnDW",
+    "role": "user",
+    "text": "צירפתי תמונת חזית",
+    "attachments": [
+     {
+      "id": "k50V_hJvwPxbVYVYyrRY9",
+      "kind": "storefront-photo",
+      "name": "storefront.jpg",
+      "mime": "image/jpeg",
+      "size": 38265,
+      "url": "/api/uploads/k50V_hJvwPxbVYVYyrRY9",
+      "width": 1600,
+      "height": 1000
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:33.266Z"
+   },
+   {
+    "id": "a_MZRrigMw2E",
+    "role": "assistant",
+    "text": "קיבלתי את תמונת החזית — ההדמיה תוצג עליה.\nאיזה סוג שלט מדבר אליכם? בחרו כיוון — ואפשר להחליף בכל שלב.",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "style",
+      "title": "סוג השלט",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "lightbox",
+        "label": "ארגז אור",
+        "description": "הפתרון הקלאסי והמשתלם לחזית מוארת",
+        "visual": "lightbox",
+        "patch": {
+         "style": "lightbox",
+         "lighting": "internal",
+         "productId": 2
+        }
+       },
+       {
+        "id": "channel-letters",
+        "label": "אותיות בנויות מוארות",
+        "description": "כל אות יחידה תלת-ממדית — חדה וקריאה מרחוק",
+        "visual": "channel-letters",
+        "patch": {
+         "style": "channel-letters",
+         "lighting": "front",
+         "productId": 16
+        }
+       },
+       {
+        "id": "halo-letters",
+        "label": "אותיות בתאורת הילה",
+        "description": "אור עדין שמוקרן לקיר מאחורי האותיות — מראה יוקרתי",
+        "visual": "halo-letters",
+        "patch": {
+         "style": "halo-letters",
+         "lighting": "halo",
+         "productId": 17
+        }
+       },
+       {
+        "id": "panel",
+        "label": "לוח אלוקובונד מודפס",
+        "description": "לא מחליד, שטוח ונקי; אפשר להוסיף פנסי זרוע",
+        "visual": "panel",
+        "patch": {
+         "style": "panel",
+         "productId": 33,
+         "material": "אלוקובונד"
+        }
+       },
+       {
+        "id": "glass-spacers",
+        "label": "זכוכית עם ספייסרים",
+        "description": "ספייסרים — מרווחנים שמרחיקים את השלט מהקיר. מתאים במיוחד לכניסות ומשרדים",
+        "visual": "glass-spacers",
+        "patch": {
+         "style": "glass-spacers",
+         "productId": 47,
+         "material": "זכוכית מחוסמת",
+         "lighting": "none"
+        }
+       },
+       {
+        "id": "unknown",
+        "label": "לא בטוחים — תמליצו",
+        "visual": "unknown"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:33.271Z"
+   },
+   {
+    "id": "u_AGuM1urkj6",
+    "role": "user",
+    "text": "ארגז אור",
+    "createdAt": "2026-12-03T20:58:34.282Z"
+   },
+   {
+    "id": "a_HxDINBguzy",
+    "role": "assistant",
+    "text": "רשמתי: ארגז אור.\nמה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "text-content",
+      "id": "text",
+      "title": "שם העסק / הכיתוב",
+      "placeholder": "שם העסק"
+     },
+     {
+      "type": "upload-request",
+      "id": "logo",
+      "title": "לוגו (לא חובה)",
+      "kinds": [
+       "logo"
+      ],
+      "hint": "AI / PDF / SVG — או PNG באיכות גבוהה",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:34.286Z"
+   },
+   {
+    "id": "u_2ppMMr-K42",
+    "role": "user",
+    "text": "״קפה לוטוס״",
+    "createdAt": "2026-12-03T20:58:35.311Z"
+   },
+   {
+    "id": "a_J8e8iCMIb0",
+    "role": "assistant",
+    "text": "רשמתי: כיתוב \"קפה לוטוס\".\nמה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על התמונה שהעליתם, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "variants",
+      "id": "variants",
+      "title": "חלופות להשוואה",
+      "count": 3
+     },
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:35.315Z"
+   },
+   {
+    "id": "u_MARMBPzqby",
+    "role": "user",
+    "text": "חלופה 1",
+    "createdAt": "2026-12-03T20:58:35.984Z"
+   },
+   {
+    "id": "a_gtdpR0LmNp",
+    "role": "assistant",
+    "text": "מה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:35.989Z"
+   },
+   {
+    "id": "u_VVG21TDW3d",
+    "role": "user",
+    "text": "⁦400 × 80⁩ ס״מ",
+    "createdAt": "2026-12-03T20:58:37.012Z"
+   },
+   {
+    "id": "a_kh1W-UflRA",
+    "role": "assistant",
+    "text": "רשמתי: 400×80 ס״מ.\nיש לי המלצה מקצועית אחת:\nבאיזה גוון אור?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-lightbox-flex",
+      "title": "המלצה: ארגז פלקס ללא תפרים",
+      "body": "באורך מעל 3 מטר חזית פרספקס דורשת תפר חיבור בין לוחות. ארגז אור עם חזית מתוחה (פלקס) נותן מראה חלק ורציף.",
+      "accept": {
+       "label": "עוברים לארגז פלקס",
+       "patch": {
+        "productId": 3
+       }
+      },
+      "decline": {
+       "label": "נשארים עם פרספקס"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "lighting",
+      "title": "גוון התאורה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "3000",
+        "label": "לבן חם 3000K",
+        "description": "אווירה חמה ונעימה — נפוץ בתאורת הילה ובבוטיק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 3000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "4000",
+        "label": "לבן ניטרלי 4000K",
+        "description": "מאוזן ונקי — מופיע במפרטי החברה לשילוט חוץ ופנים",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 4000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "6500",
+        "label": "לבן קר 6500K",
+        "description": "בוהק וחד — נראות גבוהה מרחוק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 6500,
+         "lighting": "internal"
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:37.017Z"
+   },
+   {
+    "id": "u_4bR-hoh6qV",
+    "role": "user",
+    "text": "לבן חם 3000K",
+    "createdAt": "2026-12-03T20:58:38.046Z"
+   },
+   {
+    "id": "a_p-4D1PBTFL",
+    "role": "assistant",
+    "text": "רשמתי: 3000K.\nתרצו שצוות ההתקנה של מאגרית יתקין, או שתתקינו בעצמכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "רק ייצור — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:38.051Z"
+   },
+   {
+    "id": "u_zHgKsgmaUi",
+    "role": "user",
+    "text": "התקנה ע״י מאגרית",
+    "createdAt": "2026-12-03T20:58:39.011Z"
+   },
+   {
+    "id": "a_qX1B-PWtPx",
+    "role": "assistant",
+    "text": "רשמתי: כולל התקנה.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install-height",
+      "title": "גובה ההתקנה מהקרקע",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "low",
+        "label": "עד 2.5 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 2.5
+         }
+        }
+       },
+       {
+        "id": "mid",
+        "label": "2.5–4 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 4
+         }
+        }
+       },
+       {
+        "id": "high",
+        "label": "מעל 4 מ׳ / גג",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 6
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:39.016Z"
+   },
+   {
+    "id": "u_ed4TLvv8q0",
+    "role": "user",
+    "text": "עד 2.5 מ׳",
+    "createdAt": "2026-12-03T20:58:40.046Z"
+   },
+   {
+    "id": "a_Xbu5OQ9P_K",
+    "role": "assistant",
+    "text": "רשמתי: גובה התקנה ~2.5 מ׳.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:40.050Z"
+   },
+   {
+    "id": "u_yBQAmn8I1F",
+    "role": "user",
+    "text": "יש נקודת חשמל",
+    "createdAt": "2026-12-03T20:58:41.009Z"
+   },
+   {
+    "id": "a_lbKSCtv4oC",
+    "role": "assistant",
+    "text": "רשמתי: יש נקודת חשמל.\nסיימנו לאפיין — הנה סיכום הפרויקט: ארגז אור חד-צדדי עם חזית פרספקס.\nהמחיר נקבע לפי מ״ר + התקנה. כדי לתמחר צריך עוד: עיר ההתקנה, מדידה בשטח ע״י צוות מאגרית. הצעת המחיר תוכן ע״י צוות מאגרית לאחר השלמת המפרט ובדיקתו — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר + התקנה). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:41.013Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:58:42.263Z",
+  "updatedAt": "2026-12-03T20:58:44.735Z",
+  "shareToken": "TfMvJOUcnUN5h8dPlkp_iIaiLkdqKv9y",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "KMW2jbmv5nepcX-emfRcE": {
+  "id": "KMW2jbmv5nepcX-emfRcE",
+  "project": {
+   "journey": "parking",
+   "productId": 108,
+   "style": "parking-sign",
+   "text": "יציאה",
+   "arrow": "left",
+   "widthCm": 100,
+   "heightCm": 100,
+   "quantity": 4,
+   "material": "פח",
+   "environment": "outdoor",
+   "finishing": {
+    "reflective": true
+   },
+   "installation": {
+    "needed": false
+   },
+   "id": "KMW2jbmv5nepcX-emfRcE",
+   "createdAt": "2026-12-03T20:58:51.866Z",
+   "updatedAt": "2026-12-03T20:58:58.637Z",
+   "stage": "summary",
+   "productName": "שלט חניון סטנדרטי",
+   "categoryId": 8,
+   "orderRoute": "online",
+   "attachments": [],
+   "missing": [],
+   "needsHuman": false,
+   "engineState": {
+    "lastAsked": [],
+    "shown": [
+     "rec-parking-alucobond",
+     "viz",
+     "intro-parking"
+    ],
+    "deferred": [],
+    "segment": "small-business",
+    "turns": 4
+   }
+  },
+  "transcript": [
+   {
+    "id": "u__hXIc-rXs5",
+    "role": "user",
+    "text": "אני צריך 4 שלטים לחניון 1 על 1 מטר מפח שיהיה כתוב יציאה עם חץ שמאלה",
+    "createdAt": "2026-12-03T20:58:52.083Z"
+   },
+   {
+    "id": "a_NkzH1U-f5x",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nרשמתי: 4 שלטים · 1×1 מ׳ · כיתוב \"יציאה\" עם חץ שמאלה · פח.\nשלט חניון סטנדרטי — הזמנה אונליין + משלוח.\nיש לי המלצה מקצועית אחת:\nתוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-parking-alucobond",
+      "title": "המלצה: אלוקובונד 3 מ״מ במקום פח",
+      "body": "בשלט במידה 1×1 מ׳ אנחנו ממליצים על לוח אלוקובונד 3 מ״מ במקום פח — הוא לא מחליד, קל יותר להתקנה ונראה נקי יותר. (אלוקובונד — לוח אלומיניום מרוכב.)",
+      "accept": {
+       "label": "עוברים לאלוקובונד",
+       "patch": {
+        "material": "אלוקובונד 3 מ״מ"
+       }
+      },
+      "decline": {
+       "label": "נשארים עם פח"
+      }
+     },
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על רקע להמחשה, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "תוספות",
+      "multi": true,
+      "layout": "chips",
+      "options": [
+       {
+        "id": "reflective",
+        "label": "מחזיר אור",
+        "patch": {
+         "finishing": {
+          "reflective": true
+         }
+        }
+       },
+       {
+        "id": "holes",
+        "label": "חורי עיגון",
+        "patch": {
+         "finishing": {
+          "mountingHoles": true
+         }
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי תוספות",
+        "patch": {
+         "finishing": {
+          "reflective": false,
+          "mountingHoles": false
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:52.088Z"
+   },
+   {
+    "id": "u_xRFNi0ctMy",
+    "role": "user",
+    "text": "נשארים עם פח",
+    "createdAt": "2026-12-03T20:58:52.749Z"
+   },
+   {
+    "id": "a_7O3KyxM3-A",
+    "role": "assistant",
+    "text": "תוספות לשלט? מחזיר אור — יריעה שמחזירה את אור הפנסים בלילה; חורי עיגון — קדחים מוכנים להתקנה.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "תוספות",
+      "multi": true,
+      "layout": "chips",
+      "options": [
+       {
+        "id": "reflective",
+        "label": "מחזיר אור",
+        "patch": {
+         "finishing": {
+          "reflective": true
+         }
+        }
+       },
+       {
+        "id": "holes",
+        "label": "חורי עיגון",
+        "patch": {
+         "finishing": {
+          "mountingHoles": true
+         }
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי תוספות",
+        "patch": {
+         "finishing": {
+          "reflective": false,
+          "mountingHoles": false
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:52.755Z"
+   },
+   {
+    "id": "u_yj_mOB86C6",
+    "role": "user",
+    "text": "מחזיר אור",
+    "createdAt": "2026-12-03T20:58:53.776Z"
+   },
+   {
+    "id": "a_6ZW2e5m96h",
+    "role": "assistant",
+    "text": "רשמתי: מחזיר אור.\nצריך גם התקנה, או שמשלוח מספיק?\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "משלוח / איסוף — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:53.782Z"
+   },
+   {
+    "id": "u_EXGrQQTuRa",
+    "role": "user",
+    "text": "משלוח / איסוף — נתקין בעצמנו",
+    "createdAt": "2026-12-03T20:58:54.760Z"
+   },
+   {
+    "id": "a_BvApOidQIU",
+    "role": "assistant",
+    "text": "רשמתי: בלי התקנה.\nסיימנו לאפיין — הנה סיכום הפרויקט: שלט חניון סטנדרטי.\nהמחיר נקבע לפי יחידה ומידה. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי יחידה ומידה). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:54.764Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:58:55.349Z",
+  "updatedAt": "2026-12-03T20:58:58.637Z",
+  "shareToken": "7HFSe3CGnXd-K2EB_pVgZE3D4htq1TWd",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "kw5I93bAx_EVUbwJfShXn": {
+  "id": "kw5I93bAx_EVUbwJfShXn",
+  "project": {
+   "journey": "banner",
+   "productId": 66,
+   "style": "banner",
+   "widthCm": 300,
+   "heightCm": 100,
+   "quantity": 2,
+   "material": "רשת מאש",
+   "environment": "outdoor",
+   "finishing": {
+    "grommets": true,
+    "hem": true
+   },
+   "design": {
+    "hasPrintReadyFile": true
+   },
+   "notes": "טבעות: היקפיות · תלייה על גדר / שטח פתוח",
+   "id": "kw5I93bAx_EVUbwJfShXn",
+   "createdAt": "2026-12-03T20:58:59.788Z",
+   "updatedAt": "2026-12-03T20:59:10.170Z",
+   "stage": "summary",
+   "productName": "רשת שמשונית מחוררת נגד רוח (מאש / Mesh Banner)",
+   "categoryId": 5,
+   "orderRoute": "online",
+   "attachments": [
+    {
+     "id": "Y1o0jva6kyzMqi3DLtUDL",
+     "kind": "design-file",
+     "name": "banner-design.pdf",
+     "mime": "application/pdf",
+     "size": 193,
+     "url": "/api/uploads/Y1o0jva6kyzMqi3DLtUDL"
+    }
+   ],
+   "missing": [],
+   "needsHuman": false,
+   "engineState": {
+    "lastAsked": [
+     "rec:rec-upsell-66"
+    ],
+    "shown": [
+     "intro-banner",
+     "rec-banner-mesh",
+     "designer",
+     "viz",
+     "rec-upsell-66"
+    ],
+    "deferred": [],
+    "segment": "designer",
+    "turns": 8
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_ABN5uwxEAz",
+    "role": "user",
+    "text": "אני רוצה להזמין שמשונית",
+    "createdAt": "2026-12-03T20:58:59.949Z"
+   },
+   {
+    "id": "a_foclfJa7kK",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשמשונית מודפסת בפורמט רחב — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: הזמנה אונליין + משלוח.\nמה המידות? (רוחב × גובה)\nכמה יחידות?",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 30,
+      "maxCm": 5000,
+      "presets": [
+       {
+        "label": "2×1 מ׳",
+        "widthCm": 200,
+        "heightCm": 100
+       },
+       {
+        "label": "3×1 מ׳",
+        "widthCm": 300,
+        "heightCm": 100
+       },
+       {
+        "label": "4×1.5 מ׳",
+        "widthCm": 400,
+        "heightCm": 150
+       }
+      ],
+      "hint": "לגדר ארוכה אפשר לכתוב את האורך במטרים — נחלק ליריעות."
+     },
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:58:59.953Z"
+   },
+   {
+    "id": "u_0DLX4fdJx2",
+    "role": "user",
+    "text": "⁦300 × 100⁩ ס״מ",
+    "createdAt": "2026-12-03T20:59:00.961Z"
+   },
+   {
+    "id": "a_HcsVfRcL9C",
+    "role": "assistant",
+    "text": "רשמתי: 3×1 מ׳.\nכמה יחידות?\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "quantity",
+      "id": "quantity",
+      "title": "כמות",
+      "presets": [
+       1,
+       2,
+       3,
+       5,
+       10
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:00.966Z"
+   },
+   {
+    "id": "u_RwgE1gRf5F",
+    "role": "user",
+    "text": "2 יחידות",
+    "createdAt": "2026-12-03T20:59:01.976Z"
+   },
+   {
+    "id": "a_P-kYYi9Tfd",
+    "role": "assistant",
+    "text": "רשמתי: 2 שמשוניות.\nאיך תולים? טבעות — עיניות מתכת בשולי השמשונית לקשירה.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "finishing",
+      "title": "גימור ותלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "grommets-all",
+        "label": "טבעות מסביב",
+        "recommended": true,
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: היקפיות"
+        }
+       },
+       {
+        "id": "grommets-top",
+        "label": "טבעות רק למעלה",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": true,
+          "hem": true
+         },
+         "notes": "טבעות: בצד העליון בלבד"
+        }
+       },
+       {
+        "id": "pocket",
+        "label": "כיס למוט",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false,
+          "hem": true
+         },
+         "notes": "כיס להשחלת מוט"
+        }
+       },
+       {
+        "id": "none",
+        "label": "בלי טבעות",
+        "visual": "banner",
+        "patch": {
+         "finishing": {
+          "grommets": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:01.979Z"
+   },
+   {
+    "id": "u_d7N5Miev_p",
+    "role": "user",
+    "text": "טבעות מסביב",
+    "createdAt": "2026-12-03T20:59:02.924Z"
+   },
+   {
+    "id": "a_v3W-B3Hy0G",
+    "role": "assistant",
+    "text": "רשמתי: עם טבעות.\nאיפה השמשונית תיתלה?\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "usage",
+      "title": "מיקום התלייה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "fence",
+        "label": "על גדר / בשטח פתוח",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על גדר / שטח פתוח"
+        }
+       },
+       {
+        "id": "facade",
+        "label": "על חזית מבנה",
+        "visual": "banner",
+        "patch": {
+         "environment": "outdoor",
+         "notes": "תלייה על חזית"
+        }
+       },
+       {
+        "id": "indoor",
+        "label": "בפנים / באירוע",
+        "visual": "banner",
+        "patch": {
+         "environment": "indoor"
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:02.928Z"
+   },
+   {
+    "id": "u_Q45X3MBMp3",
+    "role": "user",
+    "text": "על גדר / בשטח פתוח",
+    "createdAt": "2026-12-03T20:59:03.958Z"
+   },
+   {
+    "id": "a_Sgd-qGnygM",
+    "role": "assistant",
+    "text": "רשמתי: תלייה על גדר.\nיש לי המלצה מקצועית אחת:\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-banner-mesh",
+      "title": "המלצה: רשת מאש לאזור חשוף לרוח",
+      "body": "באזורים חשופי רוח (גדרות ארוכות או קומה גבוהה) עדיפה שמשונית רשת מאש — יריעה מחוררת שמעבירה רוח, כך שהשמשונית לא הופכת למפרש ולא נקרעת.",
+      "accept": {
+       "label": "עוברים לרשת מאש",
+       "patch": {
+        "productId": 66,
+        "material": "רשת מאש"
+       }
+      },
+      "decline": {
+       "label": "נשארים עם שמשונית רגילה"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:03.963Z"
+   },
+   {
+    "id": "u_TKWPf4C1_5",
+    "role": "user",
+    "text": "עוברים לרשת מאש",
+    "createdAt": "2026-12-03T20:59:04.909Z"
+   },
+   {
+    "id": "a_3oseMejHKi",
+    "role": "assistant",
+    "text": "רשמתי: רשת מאש.\nיש לכם קובץ עיצוב מוכן להדפסה, או שנעצב עבורכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "designFile",
+      "title": "עיצוב",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "has-file",
+        "label": "יש קובץ מוכן",
+        "description": "PDF / AI / SVG",
+        "visual": "upload",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": true
+         }
+        }
+       },
+       {
+        "id": "needs-design",
+        "label": "צריך עיצוב",
+        "description": "נתחיל מהלוגו, ספר המותג או האתר שלכם",
+        "visual": "unknown",
+        "patch": {
+         "design": {
+          "hasPrintReadyFile": false,
+          "needsDesign": true
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:04.915Z"
+   },
+   {
+    "id": "u_tqgLFzcCZt",
+    "role": "user",
+    "text": "יש קובץ מוכן",
+    "createdAt": "2026-12-03T20:59:05.863Z"
+   },
+   {
+    "id": "a_JWI__2U7P7",
+    "role": "assistant",
+    "text": "מעולה — העלו את הקובץ. כל קובץ עובר בדיקה מקצועית (Preflight) לפני ייצור.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "designUpload",
+      "title": "קובץ להדפסה",
+      "kinds": [
+       "design-file"
+      ],
+      "hint": "לוגו וטקסט — עדיף קובץ וקטורי (AI / PDF / SVG / EPS) עם פונטים מומרים לקווים. תמונות — ברזולוציה מספקת לגודל ההדפסה בפועל; קבצי JPG/PNG קטנים מהאינטרנט בדרך כלל אינם מספיקים לפורמט רחב. גלישות הדפסה (Bleed) סביב הגרפיקה ומרווח בטיחות מהקצוות ומהטבעות.",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:05.868Z"
+   },
+   {
+    "id": "u_ZKrjGb7Yhi",
+    "role": "user",
+    "text": "צירפתי קובץ עיצוב",
+    "attachments": [
+     {
+      "id": "Y1o0jva6kyzMqi3DLtUDL",
+      "kind": "design-file",
+      "name": "banner-design.pdf",
+      "mime": "application/pdf",
+      "size": 193,
+      "url": "/api/uploads/Y1o0jva6kyzMqi3DLtUDL"
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:06.412Z"
+   },
+   {
+    "id": "a_rwuGOuti96",
+    "role": "assistant",
+    "text": "קיבלתי את הקובץ. כל קובץ עובר בדיקה מקצועית של צוות מאגרית לפני ייצור (Preflight).\nאם יש לכם קבצים סגורים — נדלג על שאלות העיצוב. דרישות בקצרה: לוגו וטקסט כווקטור (AI / PDF / SVG, פונטים מומרים לקווים), גלישות הדפסה ומרווח בטיחות מהקצוות.\nסיימנו לאפיין — הנה סיכום הפרויקט: רשת שמשונית מחוררת נגד רוח.\nהמחיר נקבע לפי מ״ר. המפרט מוכן לבדיקה. הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על רקע להמחשה, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "recommendation",
+      "id": "rec-upsell-66",
+      "title": "רעיון לשדרוג",
+      "body": "לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות",
+      "accept": {
+       "label": "מעניין — שהצוות יציע",
+       "patch": {
+        "notes": "לבדוק שדרוג: לשילוט ארוך טווח על גדרות בנייה – הוספת הלחמת חיזוק כפולה עם חבל פנימי בשוליים לעמידות בסערות"
+       }
+      },
+      "decline": {
+       "label": "לא, תודה"
+      }
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:06.417Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:59:07.682Z",
+  "updatedAt": "2026-12-03T20:59:10.170Z",
+  "shareToken": "fS9M6WXlXfsjHNh_lasFWUIMgejB6TOr",
+  "approvals": [],
+  "status": "quote-requested"
+ },
+ "BEbTNEnQs76ufK4BBsrry": {
+  "id": "BEbTNEnQs76ufK4BBsrry",
+  "project": {
+   "journey": "store-sign",
+   "productId": 2,
+   "style": "lightbox",
+   "text": "קפה לוטוס",
+   "widthCm": 400,
+   "heightCm": 80,
+   "lighting": "internal",
+   "colorTemperatureK": 3000,
+   "environment": "outdoor",
+   "installation": {
+    "needed": true,
+    "heightM": 2.5,
+    "electricityPoint": true
+   },
+   "id": "BEbTNEnQs76ufK4BBsrry",
+   "createdAt": "2026-12-03T20:59:10.872Z",
+   "updatedAt": "2026-12-03T20:59:23.284Z",
+   "stage": "summary",
+   "productName": "ארגז אור חד-צדדי עם חזית פרספקס",
+   "categoryId": 1,
+   "orderRoute": "measure",
+   "attachments": [
+    {
+     "id": "bKMSn7oHbN_N6VLUC_1in",
+     "kind": "storefront-photo",
+     "name": "storefront.jpg",
+     "mime": "image/jpeg",
+     "size": 38265,
+     "url": "/api/uploads/bKMSn7oHbN_N6VLUC_1in",
+     "width": 1600,
+     "height": 1000
+    }
+   ],
+   "variant": 0,
+   "missing": [],
+   "needsHuman": true,
+   "humanReason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית",
+   "engineState": {
+    "lastAsked": [],
+    "shown": [
+     "handoff-auto",
+     "intro-store-sign",
+     "viz",
+     "variants",
+     "rec-lightbox-flex"
+    ],
+    "deferred": [],
+    "segment": "small-business",
+    "turns": 10
+   }
+  },
+  "transcript": [
+   {
+    "id": "u_s6cwZO9XE_",
+    "role": "user",
+    "text": "אני צריך שלט לחנות",
+    "createdAt": "2026-12-03T20:59:11.070Z"
+   },
+   {
+    "id": "a_UG4AHWLAvF",
+    "role": "assistant",
+    "text": "אני יועץ השילוט הדיגיטלי של מאגרית מימד (עוזר AI). כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.\nשלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.\nהפרויקט מחייב מדידה בשטח והתאמה הנדסית, ולכן מומחה מאגרית ילווה את הפרויקט אישית. בינתיים נאסוף כאן את הפרטים — כך הוא יגיע מוכן.\nכדי להראות לכם איך השלט ייראה על העסק — העלו תמונה של החזית (צילום ישר, באור יום). אין תמונה כרגע? אפשר לדלג ולהמשיך.",
+    "ui": [
+     {
+      "type": "upload-request",
+      "id": "photo",
+      "title": "תמונת חזית העסק",
+      "kinds": [
+       "storefront-photo"
+      ],
+      "hint": "צילום חזיתי, באור יום, כשהקיר כולו בפריים.",
+      "optional": true
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:11.078Z"
+   },
+   {
+    "id": "u_LuKRJXoIGQ",
+    "role": "user",
+    "text": "צירפתי תמונת חזית",
+    "attachments": [
+     {
+      "id": "bKMSn7oHbN_N6VLUC_1in",
+      "kind": "storefront-photo",
+      "name": "storefront.jpg",
+      "mime": "image/jpeg",
+      "size": 38265,
+      "url": "/api/uploads/bKMSn7oHbN_N6VLUC_1in",
+      "width": 1600,
+      "height": 1000
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:12.174Z"
+   },
+   {
+    "id": "a_qM_t32ioP8",
+    "role": "assistant",
+    "text": "קיבלתי את תמונת החזית — ההדמיה תוצג עליה.\nאיזה סוג שלט מדבר אליכם? בחרו כיוון — ואפשר להחליף בכל שלב.",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "style",
+      "title": "סוג השלט",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "lightbox",
+        "label": "ארגז אור",
+        "description": "הפתרון הקלאסי והמשתלם לחזית מוארת",
+        "visual": "lightbox",
+        "patch": {
+         "style": "lightbox",
+         "lighting": "internal",
+         "productId": 2
+        }
+       },
+       {
+        "id": "channel-letters",
+        "label": "אותיות בנויות מוארות",
+        "description": "כל אות יחידה תלת-ממדית — חדה וקריאה מרחוק",
+        "visual": "channel-letters",
+        "patch": {
+         "style": "channel-letters",
+         "lighting": "front",
+         "productId": 16
+        }
+       },
+       {
+        "id": "halo-letters",
+        "label": "אותיות בתאורת הילה",
+        "description": "אור עדין שמוקרן לקיר מאחורי האותיות — מראה יוקרתי",
+        "visual": "halo-letters",
+        "patch": {
+         "style": "halo-letters",
+         "lighting": "halo",
+         "productId": 17
+        }
+       },
+       {
+        "id": "panel",
+        "label": "לוח אלוקובונד מודפס",
+        "description": "לא מחליד, שטוח ונקי; אפשר להוסיף פנסי זרוע",
+        "visual": "panel",
+        "patch": {
+         "style": "panel",
+         "productId": 33,
+         "material": "אלוקובונד"
+        }
+       },
+       {
+        "id": "glass-spacers",
+        "label": "זכוכית עם ספייסרים",
+        "description": "ספייסרים — מרווחנים שמרחיקים את השלט מהקיר. מתאים במיוחד לכניסות ומשרדים",
+        "visual": "glass-spacers",
+        "patch": {
+         "style": "glass-spacers",
+         "productId": 47,
+         "material": "זכוכית מחוסמת",
+         "lighting": "none"
+        }
+       },
+       {
+        "id": "unknown",
+        "label": "לא בטוחים — תמליצו",
+        "visual": "unknown"
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:12.179Z"
+   },
+   {
+    "id": "u_9PtInbx4pR",
+    "role": "user",
+    "text": "ארגז אור",
+    "createdAt": "2026-12-03T20:59:13.174Z"
+   },
+   {
+    "id": "a_IQKfXLNiEj",
+    "role": "assistant",
+    "text": "רשמתי: ארגז אור.\nמה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).\n(התקדמות: 1 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "text-content",
+      "id": "text",
+      "title": "שם העסק / הכיתוב",
+      "placeholder": "שם העסק"
+     },
+     {
+      "type": "upload-request",
+      "id": "logo",
+      "title": "לוגו (לא חובה)",
+      "kinds": [
+       "logo"
+      ],
+      "hint": "AI / PDF / SVG — או PNG באיכות גבוהה",
+      "optional": true
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:13.195Z"
+   },
+   {
+    "id": "u_cP76uaBuco",
+    "role": "user",
+    "text": "״קפה לוטוס״",
+    "createdAt": "2026-12-03T20:59:13.741Z"
+   },
+   {
+    "id": "a_OL9ib1YaiN",
+    "role": "assistant",
+    "text": "רשמתי: כיתוב \"קפה לוטוס\".\nמה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "visualization",
+      "id": "viz",
+      "title": "הדמיה ראשונית",
+      "caption": "המחשה בלבד — על התמונה שהעליתם, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור."
+     },
+     {
+      "type": "variants",
+      "id": "variants",
+      "title": "חלופות להשוואה",
+      "count": 3
+     },
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:13.746Z"
+   },
+   {
+    "id": "u_-4KPL0AWXN",
+    "role": "user",
+    "text": "חלופה 1",
+    "createdAt": "2026-12-03T20:59:14.792Z"
+   },
+   {
+    "id": "a_XUgH-KHuVT",
+    "role": "assistant",
+    "text": "מה המידות המשוערות? מדידה גסה של רוחב החזית מספיקה — המידה הסופית נקבעת במדידה בשטח.\n(התקדמות: 2 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "dimensions",
+      "id": "dims",
+      "title": "מידות (רוחב × גובה)",
+      "minCm": 20,
+      "maxCm": 3000,
+      "presets": [
+       {
+        "label": "3 מ׳ × 80 ס״מ",
+        "widthCm": 300,
+        "heightCm": 80
+       },
+       {
+        "label": "4 מ׳ × 1 מ׳",
+        "widthCm": 400,
+        "heightCm": 100
+       },
+       {
+        "label": "5 מ׳ × 1.2 מ׳",
+        "widthCm": 500,
+        "heightCm": 120
+       }
+      ],
+      "hint": "אפשר גם לכתוב, למשל: 1 על 1 מטר או 120×60"
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:14.797Z"
+   },
+   {
+    "id": "u_QBifx8ENdV",
+    "role": "user",
+    "text": "⁦400 × 80⁩ ס״מ",
+    "createdAt": "2026-12-03T20:59:15.777Z"
+   },
+   {
+    "id": "a_osPgNvKirH",
+    "role": "assistant",
+    "text": "רשמתי: 400×80 ס״מ.\nיש לי המלצה מקצועית אחת:\nבאיזה גוון אור?\n(התקדמות: 3 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "recommendation",
+      "id": "rec-lightbox-flex",
+      "title": "המלצה: ארגז פלקס ללא תפרים",
+      "body": "באורך מעל 3 מטר חזית פרספקס דורשת תפר חיבור בין לוחות. ארגז אור עם חזית מתוחה (פלקס) נותן מראה חלק ורציף.",
+      "accept": {
+       "label": "עוברים לארגז פלקס",
+       "patch": {
+        "productId": 3
+       }
+      },
+      "decline": {
+       "label": "נשארים עם פרספקס"
+      }
+     },
+     {
+      "type": "choices",
+      "id": "lighting",
+      "title": "גוון התאורה",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "3000",
+        "label": "לבן חם 3000K",
+        "description": "אווירה חמה ונעימה — נפוץ בתאורת הילה ובבוטיק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 3000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "4000",
+        "label": "לבן ניטרלי 4000K",
+        "description": "מאוזן ונקי — מופיע במפרטי החברה לשילוט חוץ ופנים",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 4000,
+         "lighting": "internal"
+        }
+       },
+       {
+        "id": "6500",
+        "label": "לבן קר 6500K",
+        "description": "בוהק וחד — נראות גבוהה מרחוק",
+        "visual": "lightbox",
+        "patch": {
+         "colorTemperatureK": 6500,
+         "lighting": "internal"
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:15.782Z"
+   },
+   {
+    "id": "u_C5AG6kaYnV",
+    "role": "user",
+    "text": "לבן חם 3000K",
+    "createdAt": "2026-12-03T20:59:16.740Z"
+   },
+   {
+    "id": "a_lExQyQ5Y5b",
+    "role": "assistant",
+    "text": "רשמתי: 3000K.\nתרצו שצוות ההתקנה של מאגרית יתקין, או שתתקינו בעצמכם?\n(התקדמות: 4 מתוך 5 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install",
+      "title": "התקנה",
+      "layout": "cards",
+      "options": [
+       {
+        "id": "install",
+        "label": "התקנה ע״י מאגרית",
+        "description": "צוות מקצועי, כולל עבודה בגובה כשצריך",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": true
+         }
+        }
+       },
+       {
+        "id": "self",
+        "label": "רק ייצור — נתקין בעצמנו",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "needed": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:16.744Z"
+   },
+   {
+    "id": "u_9bAnmCtc17",
+    "role": "user",
+    "text": "התקנה ע״י מאגרית",
+    "createdAt": "2026-12-03T20:59:17.690Z"
+   },
+   {
+    "id": "a_Frdaxc8HY6",
+    "role": "assistant",
+    "text": "רשמתי: כולל התקנה.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "install-height",
+      "title": "גובה ההתקנה מהקרקע",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "low",
+        "label": "עד 2.5 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 2.5
+         }
+        }
+       },
+       {
+        "id": "mid",
+        "label": "2.5–4 מ׳",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 4
+         }
+        }
+       },
+       {
+        "id": "high",
+        "label": "מעל 4 מ׳ / גג",
+        "visual": "install",
+        "patch": {
+         "installation": {
+          "heightM": 6
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:17.694Z"
+   },
+   {
+    "id": "u_GDQlaendga",
+    "role": "user",
+    "text": "עד 2.5 מ׳",
+    "createdAt": "2026-12-03T20:59:18.625Z"
+   },
+   {
+    "id": "a_JzlV2sGWD3",
+    "role": "assistant",
+    "text": "רשמתי: גובה התקנה ~2.5 מ׳.\nשני פרטים להתקנה: באיזה גובה והאם יש נקודת חשמל קרובה? (ואם תרצו — גם באיזו עיר.)\n(התקדמות: 5 מתוך 6 פרטים)",
+    "ui": [
+     {
+      "type": "choices",
+      "id": "electricity",
+      "title": "נקודת חשמל ליד השלט",
+      "layout": "chips",
+      "options": [
+       {
+        "id": "yes",
+        "label": "יש נקודת חשמל",
+        "patch": {
+         "installation": {
+          "electricityPoint": true
+         }
+        }
+       },
+       {
+        "id": "no",
+        "label": "אין / לא בטוחים",
+        "patch": {
+         "installation": {
+          "electricityPoint": false
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:18.629Z"
+   },
+   {
+    "id": "u_F8aI7Gwzw0",
+    "role": "user",
+    "text": "יש נקודת חשמל",
+    "createdAt": "2026-12-03T20:59:19.573Z"
+   },
+   {
+    "id": "a_YpGINb0ast",
+    "role": "assistant",
+    "text": "רשמתי: יש נקודת חשמל.\nסיימנו לאפיין — הנה סיכום הפרויקט: ארגז אור חד-צדדי עם חזית פרספקס.\nהמחיר נקבע לפי מ״ר + התקנה. כדי לתמחר צריך עוד: עיר ההתקנה, מדידה בשטח ע״י צוות מאגרית. הצעת המחיר תוכן ע״י צוות מאגרית לאחר השלמת המפרט ובדיקתו — לא מוצג כאן מחיר אוטומטי.\nהשלב הבא: שולחים בקשה להצעת מחיר, מומחה מאגרית בודק את המפרט, ולפני ייצור נשלחת סקיצה לאישורכם.",
+    "ui": [
+     {
+      "type": "summary",
+      "id": "summary",
+      "title": "סיכום הפרויקט"
+     },
+     {
+      "type": "handoff",
+      "id": "handoff",
+      "title": "לדבר עם מומחה מאגרית",
+      "reason": "הפרויקט מחייב מדידה בשטח והתאמה הנדסית"
+     },
+     {
+      "type": "quote-form",
+      "id": "quote-form",
+      "title": "בקשת הצעת מחיר",
+      "note": "הצעת המחיר תוכן ע״י צוות מאגרית לאחר בדיקת המפרט (לפי מ״ר + התקנה). אין התחייבות ואין חיוב בשלב זה."
+     }
+    ],
+    "createdAt": "2026-12-03T20:59:19.577Z"
+   }
+  ],
+  "createdAt": "2026-12-03T20:59:20.821Z",
+  "updatedAt": "2026-12-03T20:59:23.284Z",
+  "shareToken": "EBdqumGcB7l71haHfz6fOblbg2ApAtt0",
   "approvals": [],
   "status": "quote-requested"
  }

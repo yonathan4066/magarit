@@ -1,0 +1,20 @@
+{
+  "event": "lead.created",
+  "leadId": "9akn1eTZPssS7T2KvK4GR",
+  "createdAt": "2026-12-03T20:58:31.748Z",
+  "kind": "quote",
+  "contact": {
+    "name": "בדיקת E2E שמשונית",
+    "phone": "+972521234567",
+    "email": "e2e-banner@example.com"
+  },
+  "score": 50,
+  "tier": "warm",
+  "needsHuman": false,
+  "summary": "בקשת הצעת מחיר · ציון 50 (פושר)\nלקוח: בדיקת E2E שמשונית · 052-1234567 · e2e-banner@example.com\nסוג פרויקט: שמשונית (באנר)\nמוצר: רשת שמשונית מחוררת נגד רוח (מאש / Mesh Banner)\nסגנון: שמשונית\nמידות: 300 × 100 ס״מ\nכמות: 2\nחומר: רשת מאש\nסביבה: חוץ\nגימור: טבעות, תפירת שוליים\nעיצוב: יש קובץ מוכן לדפוס\nמסלול הזמנה: אונליין + משלוח\nקבצים מצורפים: קובץ עיצוב\nהערות: טבעות: היקפיות · תלייה על גדר / שטח פתוח",
+  "projectUrl": "http://localhost:3000/project/1wWQdt2oXz5riyZ-1tdd7",
+  "utm": {
+    "landing_page": "/studio"
+  },
+  "consentMarketing": false
+}

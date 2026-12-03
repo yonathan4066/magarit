@@ -91,21 +91,22 @@ export function ConsentBanner() {
             appSurface ? "top-[calc(64px+env(safe-area-inset-top))] p-4 md:p-5" : "bottom-[calc(12px+var(--safe-b))] p-5 md:p-6"
           }`}
         >
-          <h2 className="text-lg font-extrabold tracking-tight">פרטיות ועוגיות</h2>
-          <p className="mt-2 text-[0.95rem] leading-relaxed text-iron">
-            האתר עובד גם בלי עוגיות מדידה. אם תאשרו, נאסוף נתוני שימוש אנונימיים כדי לשפר את האתר ואת יועץ השילוט. לא נשתמש בעוגיות שיווק ללא הסכמתכם.{" "}
+          {/* Kept deliberately short: this client-only banner must not become the page's LCP element (Lighthouse mobile). */}
+          <h2 className="text-base font-extrabold tracking-tight">פרטיות ועוגיות</h2>
+          <p className="mt-1 text-sm leading-relaxed text-iron">
+            עוגיות מדידה אנונימיות — רק באישורכם. האתר עובד גם בלי, ואין עוגיות שיווק ללא הסכמה.{" "}
             <Link href="/privacy" className="font-semibold text-amber-deep underline underline-offset-4">
               מדיניות הפרטיות
             </Link>
           </p>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <button type="button" onClick={() => decide(true, true)} className="min-h-11 rounded-full border border-ink bg-ink px-5 font-bold text-chalk transition hover:bg-graphite">
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <button type="button" onClick={() => decide(true, true)} className="min-h-11 rounded-full border border-ink bg-ink px-4 text-sm font-bold text-chalk transition hover:bg-graphite sm:px-5">
               אישור הכול
             </button>
-            <button type="button" onClick={() => decide(false, false)} className="min-h-11 rounded-full border border-ink bg-ink px-5 font-bold text-chalk transition hover:bg-graphite">
+            <button type="button" onClick={() => decide(false, false)} className="min-h-11 rounded-full border border-ink bg-ink px-4 text-sm font-bold text-chalk transition hover:bg-graphite sm:px-5">
               דחייה
             </button>
-            <button type="button" onClick={() => setSettingsOpen(true)} className="col-span-2 min-h-11 rounded-full border border-ink/25 px-5 font-semibold text-ink transition hover:border-ink sm:col-span-1">
+            <button type="button" onClick={() => setSettingsOpen(true)} className="min-h-11 rounded-full border border-ink/25 px-4 text-sm font-semibold text-ink transition hover:border-ink sm:px-5">
               הגדרות
             </button>
           </div>

@@ -1,6 +1,6 @@
 {
- "PIi2C8xud-wH0Tlx1qEGj": {
-  "id": "PIi2C8xud-wH0Tlx1qEGj",
+ "Q40ZQA3wlObQMbXSGU2ru": {
+  "id": "Q40ZQA3wlObQMbXSGU2ru",
   "kind": "design-file",
   "type": "pdf",
   "name": "banner-design.pdf",
@@ -9,11 +9,11 @@
   "size": 193,
   "warnings": [],
   "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
-  "createdAt": "2026-12-03T20:54:55.593Z",
-  "projectId": "Qaf6a3w6Bie7qf84Wh_rL"
+  "createdAt": "2026-12-03T20:57:05.298Z",
+  "projectId": "9XuDHB4l-rNWqM-_-8iew"
  },
- "XWXPDx2HnisZXfcr7rrWH": {
-  "id": "XWXPDx2HnisZXfcr7rrWH",
+ "lMniZSuWsKNriMX_4Loc7": {
+  "id": "lMniZSuWsKNriMX_4Loc7",
   "kind": "storefront-photo",
   "type": "jpeg",
   "name": "storefront.jpg",
@@ -24,8 +24,95 @@
   "height": 1000,
   "warnings": [],
   "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
-  "createdAt": "2026-12-03T20:55:00.819Z",
+  "createdAt": "2026-12-03T20:57:10.783Z",
   "sanitized": true,
-  "projectId": "PkLx4EoeWozKUoZHguUTH"
+  "projectId": "s2lBHVn0cXE5VVvtKhcbW"
+ },
+ "0FiUasp9IIof_wa8ogS-B": {
+  "id": "0FiUasp9IIof_wa8ogS-B",
+  "kind": "design-file",
+  "type": "pdf",
+  "name": "banner-design.pdf",
+  "mime": "application/pdf",
+  "ext": "pdf",
+  "size": 193,
+  "warnings": [],
+  "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
+  "createdAt": "2026-12-03T20:57:43.631Z",
+  "projectId": "rlJcxGKtvp9gO3RNHEc0j"
+ },
+ "zA87N7C0VUKKWDyD2C6_r": {
+  "id": "zA87N7C0VUKKWDyD2C6_r",
+  "kind": "storefront-photo",
+  "type": "jpeg",
+  "name": "storefront.jpg",
+  "mime": "image/jpeg",
+  "ext": "jpg",
+  "size": 38265,
+  "width": 1600,
+  "height": 1000,
+  "warnings": [],
+  "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
+  "createdAt": "2026-12-03T20:57:49.154Z",
+  "sanitized": true,
+  "projectId": "fY2OHRCXlQE0fBHL89_kD"
+ },
+ "yVIrqloGFgWtn4VF_O479": {
+  "id": "yVIrqloGFgWtn4VF_O479",
+  "kind": "design-file",
+  "type": "pdf",
+  "name": "banner-design.pdf",
+  "mime": "application/pdf",
+  "ext": "pdf",
+  "size": 193,
+  "warnings": [],
+  "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
+  "createdAt": "2026-12-03T20:58:27.383Z",
+  "projectId": "1wWQdt2oXz5riyZ-1tdd7"
+ },
+ "k50V_hJvwPxbVYVYyrRY9": {
+  "id": "k50V_hJvwPxbVYVYyrRY9",
+  "kind": "storefront-photo",
+  "type": "jpeg",
+  "name": "storefront.jpg",
+  "mime": "image/jpeg",
+  "ext": "jpg",
+  "size": 38265,
+  "width": 1600,
+  "height": 1000,
+  "warnings": [],
+  "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
+  "createdAt": "2026-12-03T20:58:32.836Z",
+  "sanitized": true,
+  "projectId": "WXimz1IAJe0cCZNAAG3Oq"
+ },
+ "Y1o0jva6kyzMqi3DLtUDL": {
+  "id": "Y1o0jva6kyzMqi3DLtUDL",
+  "kind": "design-file",
+  "type": "pdf",
+  "name": "banner-design.pdf",
+  "mime": "application/pdf",
+  "ext": "pdf",
+  "size": 193,
+  "warnings": [],
+  "sha256": "84faaa869a2043e9c2c34c48f30a4c02c9e849b701507c2cdb487a3df6e2408c",
+  "createdAt": "2026-12-03T20:59:05.928Z",
+  "projectId": "kw5I93bAx_EVUbwJfShXn"
+ },
+ "bKMSn7oHbN_N6VLUC_1in": {
+  "id": "bKMSn7oHbN_N6VLUC_1in",
+  "kind": "storefront-photo",
+  "type": "jpeg",
+  "name": "storefront.jpg",
+  "mime": "image/jpeg",
+  "ext": "jpg",
+  "size": 38265,
+  "width": 1600,
+  "height": 1000,
+  "warnings": [],
+  "sha256": "45dbfcfa93e27dae7fbfa6b75bf61a912433859051172a3f266ea28f10d847a4",
+  "createdAt": "2026-12-03T20:59:11.222Z",
+  "sanitized": true,
+  "projectId": "BEbTNEnQs76ufK4BBsrry"
  }
 }
