@@ -77,6 +77,13 @@
   "integrated": true
  },
  {
+  "name": "W5 — תיקוני עמודים פנימיים",
+  "model": "Opus 5.5",
+  "scope": "אובייקט מעוצב לכל עמוד (שלט אלומיניום, רשת פריסה ארצית, שרטוט אות במידות), פרויקטים בלי משפטי-פנים, עמוד צור קשר במערכת העיצוב, כותרות-על בעברית",
+  "output": "src/components/content/pages/** (חדש), PageHeader, about/projects/contact/guides/faq/visualizer · axe 0 ב-6 עמודים × 2 רוחבים · צילומים ב-390/768/1440",
+  "integrated": true
+ },
+ {
   "name": "Lead (CTO / Creative Director / PM)",
   "model": "Opus 5.5",
   "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
