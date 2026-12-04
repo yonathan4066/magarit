@@ -114,9 +114,9 @@ export function ConsentBanner() {
     // no opener (a decision made in the banner itself), or it is gone: the Studio composer, else the main landmark
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const composer = document.getElementById("studio-input");
-    if (composer) {
-      // a phone tap must not pop the on-screen keyboard
-      if (!touch) composer.focus({ preventScroll: true });
+    // desktop: straight back to typing. A phone tap must not pop the on-screen keyboard → the main landmark instead
+    if (composer && !touch) {
+      composer.focus({ preventScroll: true });
       return;
     }
     const main = document.getElementById("main") ?? document.querySelector("main");

@@ -661,7 +661,8 @@ export function SignVisualizer({
             <>{" "}<span className="num">{sign.temperatureK}K</span></>
           ) : null}
         </span>
-        {isLetterStyle(sign.style) && !sign.artwork ? (
+        {/* logo-only letters have no text → no letter height (closure N-E: "~0 ס״מ") */}
+        {isLetterStyle(sign.style) && !sign.artwork && Math.round(sign.font.letterHeightCm) >= 1 ? (
           <>
             <span aria-hidden>·</span>
             <span>

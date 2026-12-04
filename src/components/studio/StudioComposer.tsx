@@ -208,7 +208,11 @@ export const StudioComposer = forwardRef<ComposerHandle, Props>(function StudioC
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            const a = document.activeElement;
+            const fromButton = a instanceof HTMLButtonElement && e.currentTarget.contains(a);
             send();
+            // the send button disables itself while the answer is on its way — keyboard focus would fall to <body> (N4)
+            if (fromButton && !keyboardOpen) taRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
             "rounded-[24px] border bg-graphite transition-[border-color,box-shadow] duration-500 ease-out-expo",

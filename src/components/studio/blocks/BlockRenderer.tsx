@@ -124,6 +124,16 @@ export function BlockRenderer({ block, ctx }: { block: UIBlock; ctx: BlockCtx })
     );
   }
 
+  // closure N-C: a summary / quote form re-issued further down (e.g. after a late answer) is not a second live copy —
+  // the earlier one points to the current one. A submitted quote keeps its delivery card (ctx.answered).
+  if ((block.type === "summary" || block.type === "quote-form") && !ctx.answered && reissuedLater(block, ctx)) {
+    return (
+      <div data-block-type={block.type} data-block-id={block.id} data-superseded="true" className="rounded-md border border-dashed border-iron/60 px-4 py-3 text-[0.8125rem] text-steel">
+        {block.type === "summary" ? "הסיכום עודכן — הגרסה העדכנית מופיעה בהמשך השיחה." : "טופס הבקשה עודכן — הטופס העדכני מופיע בהמשך השיחה."}
+      </div>
+    );
+  }
+
   // read-only: answered (or superseded) — show the decision, allow changing it
   if (collapsed) {
     const known = ctx.answered ? undefined : answerFromProject(block, ctx.project);

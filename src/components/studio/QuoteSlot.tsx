@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { CheckCircle2, MessageCircle, Phone, TriangleAlert } from "lucide-react";
 import type { ChatMessage, ProjectSpec } from "@/lib/agent/types";
 import { QuoteForm } from "@/components/forms/QuoteForm";
@@ -59,6 +60,7 @@ export function DeliveryNotice({
   headline,
   detail,
   where = "quote-demo",
+  focusOnMount,
 }: {
   delivery: LeadDelivery;
   project?: ProjectSpec;
@@ -70,8 +72,16 @@ export function DeliveryNotice({
   headline?: string;
   detail?: string;
   where?: string;
+  /** replaces a form that just submitted: take focus if it was lost to <body> (the form's button unmounted — closure N-D) */
+  focusOnMount?: boolean;
 }) {
   const day = tone === "day";
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const a = document.activeElement;
+    if (focusOnMount && (!a || a === document.body)) rootRef.current?.focus({ preventScroll: true });
+  }, [focusOnMount]);
+  const focusProps = focusOnMount ? { ref: rootRef, tabIndex: -1 } : {};
   const abs = !projectUrl
     ? undefined
     : /^https?:\/\//.test(projectUrl)
@@ -84,7 +94,7 @@ export function DeliveryNotice({
 
   if (delivery === "sent")
     return (
-      <div role="status" className={cn("rounded-md border px-4 py-4 text-sm leading-relaxed", day ? "border-line bg-chalk text-ink" : "border-iron/60 bg-graphite text-mist", className)}>
+      <div {...focusProps} role="status" className={cn("rounded-md border px-4 py-4 text-sm leading-relaxed outline-none", day ? "border-line bg-chalk text-ink" : "border-iron/60 bg-graphite text-mist", className)}>
         <p className={cn("flex items-start gap-2 font-semibold", day ? "text-ink" : "text-chalk")}>
           <CheckCircle2 className={cn("mt-0.5 size-4 shrink-0", day ? "text-ok" : "text-amber")} aria-hidden />
           {deliveryMessage("sent")}
@@ -115,9 +125,10 @@ export function DeliveryNotice({
   );
   return (
     <div
+      {...focusProps}
       role="status"
       className={cn(
-        "rounded-md border border-s-2 px-4 py-4 text-sm leading-relaxed",
+        "rounded-md border border-s-2 px-4 py-4 text-sm leading-relaxed outline-none",
         day ? "border-warn/40 border-s-warn bg-chalk text-ink" : "border-amber/40 border-s-amber bg-graphite text-mist",
         className,
       )}

@@ -240,7 +240,7 @@ export function ProjectQuote({ project }: { project: ProjectSpec }) {
   useEffect(() => {
     track("quote_form_viewed", { where: "project-page" });
   }, []);
-  if (done) return <DeliveryNotice delivery={done} project={project} projectUrl={`/project/${project.id}`} tone="day" />;
+  if (done) return <DeliveryNotice delivery={done} project={project} projectUrl={`/project/${project.id}`} tone="day" focusOnMount />;
   return (
     <QuoteSlot
       project={project}

@@ -192,7 +192,8 @@ export function QuoteBlock({ block, ctx }: { block: BlockOf<"quote-form">; ctx: 
   }, [ctx.project.journey]);
   // survives reloads: the answered label records whether it was really emailed or demo-stored
   const done: LeadDelivery | null = delivery ?? (ctx.answered ? (ctx.answered.includes(DEMO_MARK) ? "mocked" : "sent") : null);
-  if (done) return <DeliveryNotice delivery={done} project={ctx.project} projectUrl={ctx.saved?.url} />;
+  // focus moves only for a submit made now (delivery state) — never when an old transcript is restored on reload
+  if (done) return <DeliveryNotice delivery={done} project={ctx.project} projectUrl={ctx.saved?.url} focusOnMount={!!delivery} />;
   return (
     <div className="rounded-md border border-iron/60 bg-graphite p-4 sm:p-5">
       <QuoteSlot

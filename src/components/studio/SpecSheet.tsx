@@ -46,6 +46,19 @@ type Row = {
   editable?: boolean;
 };
 
+/** SpecSheet row → the slot labels the engine uses in project.missing (src/lib/agent/slots.ts SLOT_DEFS) */
+const ENGINE_LABELS: Record<FieldKey, string[]> = {
+  style: ["סוג השלט"],
+  dims: ["מידות"],
+  quantity: ["כמות"],
+  material: ["חומר"],
+  lighting: ["תאורה"],
+  text: ["כיתוב / לוגו"],
+  colors: ["צבעים"],
+  installation: ["התקנה או משלוח", "פרטי התקנה (גובה, חשמל)"],
+  design: ["קובץ עיצוב", "העלאת קובץ העיצוב", "לוגו / ספר מותג / אתר", "ספר מותג / לוגו"],
+};
+
 /**
  * The live spec sheet — every value is a decision the user can reopen.
  * Only rows that matter for the journey; undecided ones collapse into "מה עוד חסר" chips;
@@ -147,10 +160,11 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
   const rows = all.filter((r) => !r.key || relevant.has(r.key));
 
   const shown = rows.filter((r) => r.value || r.ghost);
-  // optional rows (colours) count as missing only when the engine lists them too — one "what's missing" story
+  // one "what's missing" story (closure N-F): once the engine has computed project.missing, a row is listed only when
+  // the engine lists it too — the chat can never say "סיימנו" while this card still shows open items
   const engineMissing = p.missing;
   const missing = rows.filter(
-    (r) => !r.value && !r.ghost && r.editable && r.key && !(r.key === "colors" && engineMissing && !engineMissing.includes(r.label)),
+    (r) => !r.value && !r.ghost && r.editable && r.key && (!engineMissing || ENGINE_LABELS[r.key].some((l) => engineMissing.includes(l))),
   );
   const limit = collapsible && !full ? 4 : Infinity;
   const visible = shown.slice(0, limit);
