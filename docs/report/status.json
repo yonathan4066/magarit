@@ -1,7 +1,7 @@
 {
  "meta": {
   "date": "2026-12-04",
-  "generatedAt": "2026-12-04 00:41 UTC",
+  "generatedAt": "2026-12-04 00:44 UTC",
   "summary": "106 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 1 חסומות בנתוני עסק · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
   "localUrl": "http://localhost:3000",
   "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
@@ -205,7 +205,7 @@
    "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
    "title": "קלט: טקסט חופשי, הקלטה קולית, העלאת תמונות, לוגו, ספר מותג, קובצי עיצוב, כתובת אתר לאפיון מותג",
    "status": "PARTIAL",
-   "evidence": "טקסט, תמונות, לוגו, ספר מותג, קובצי עיצוב — נבדקו E2E; הכתבה קולית (Web Speech API) והקלטה, וסריקת אתר (brand-scan עם הגנת SSRF) ממומשות אך לא ניתנות לאימות E2E בסביבה (אין מיקרופון/רשת חיצונית)",
+   "evidence": "טקסט, תמונות, לוגו, ספר מותג, קובצי עיצוב — נבדקו E2E; סריקת אתר — נבדקה בדפדפן מול אתר ציבורי אמיתי (כתובת בצ׳אט → כרטיס מותג עם שם האתר וצבעים, עם הגנת SSRF); הכתבה קולית — התחלה/עצירה ומצב ״מקשיבים…״ נבדקו עם מיקרופון מדומה, 0 שגיאות; התמלול עצמו תלוי בשירות הדיבור של הדפדפן ואינו זמין בדפדפן headless",
    "source": "S1 §8, רקע 2"
   },
   {
