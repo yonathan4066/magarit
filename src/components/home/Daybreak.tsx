@@ -1,8 +1,8 @@
-import { clients } from "@/lib/site";
+import { ClientWall } from "@/components/clients/ClientWall";
 import s from "./Daybreak.module.css";
 
 /**
- * Night → day transition, the 30+ statement and the client roster (names as type, not logos — D-007).
+ * Night → day transition, the 30+ statement and the client wall (real logos that fill with colour — D-039).
  * The roster is the page's single client statement; the national projects are told in the next section.
  */
 export function Daybreak() {
@@ -34,13 +34,7 @@ export function Daybreak() {
             חברות וגופים ציבוריים שעובדים איתנו. עם ארבעה מהם ביצענו החלפת מיתוג ושילוט בפריסה ארצית.
           </p>
         </div>
-        <ul className={`${s.block} grid grid-cols-2 lg:grid-cols-4`}>
-          {clients.map((c) => (
-            <li key={c} className={`${s.cell} flex min-h-24 items-start py-5 ps-1 pe-3 max-sm:even:ps-4 sm:px-5 md:min-h-28`}>
-              <span className="text-[1.4rem] leading-tight font-[750] tracking-[-0.02em] sm:text-[1.75rem] lg:text-[1.85rem]">{c}</span>
-            </li>
-          ))}
-        </ul>
+        <ClientWall />
       </div>
     </section>
   );

@@ -5,6 +5,7 @@ import { breadcrumbJsonLd, graph, webPageJsonLd, websiteJsonLd } from "@/lib/seo
 import { pageMetadata } from "@/lib/seo/metadata";
 import { categoryHref, getCategory, getProduct, productHref, studioHref } from "@/lib/catalog";
 import { business, clients, nationalProjects } from "@/lib/site";
+import { ClientWall } from "@/components/clients/ClientWall";
 import { PageHeader } from "@/components/content/PageHeader";
 import { ProductCard } from "@/components/content/ProductCard";
 import { CtaPanel } from "@/components/content/CtaPanel";
@@ -168,11 +169,7 @@ export default function ProjectsPage() {
             לקוחות שעבדנו איתם
           </h2>
           <DimLine className="mb-8">{clients.length} לקוחות</DimLine>
-          <ul className="flex flex-wrap gap-x-10 gap-y-4 text-[clamp(1.6rem,1.1rem+2vw,2.8rem)] font-[800] leading-none tracking-[-0.02em]">
-            {clients.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+          <ClientWall />
         </div>
       </section>
 
