@@ -8,3 +8,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Next.js runtime (SSR, route handlers, image CDN). Declared explicitly: uploads made through the API were
+# otherwise published as static files with no functions. Not pinned — Netlify installs the current release.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
