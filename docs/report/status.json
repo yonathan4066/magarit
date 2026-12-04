@@ -1,8 +1,8 @@
 {
  "meta": {
   "date": "2026-12-04",
-  "generatedAt": "2026-12-04 00:44 UTC",
-  "summary": "106 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 1 חסומות בנתוני עסק · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
+  "generatedAt": "2026-12-04 00:49 UTC",
+  "summary": "107 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 2 חסומות (נתוני עסק / גישה לתיקיית ה-Mac) · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
   "localUrl": "http://localhost:3000",
   "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
   "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
@@ -10,7 +10,7 @@
    "PASS": 79,
    "PARTIAL": 7,
    "MOCK": 7,
-   "BLOCKED": 1,
+   "BLOCKED": 2,
    "DOC": 12,
    "FAIL": 0
   }
@@ -863,6 +863,14 @@
    "status": "PASS",
    "evidence": "FINAL_REPORT.md + docs/report/index.html",
    "source": "S7.11"
+  },
+  {
+   "id": "J9",
+   "group": "J. QA ותנאי ה-GOAL",
+   "title": "התוצר נבנה בתיקייה `/Users/doron/Developer/Vibe-Coding/magarit` (מחשב ה-Mac של המשתמש)",
+   "status": "BLOCKED",
+   "evidence": "סשן הענן אינו יכול לכתוב לתיקיית ה-Mac: Remote Control מדווח על Vibe-Coding במצב not_available (תיקייה שהמחשב אינו מציע לסשני ענן), ואין סשן Claude פעיל על המחשב. חלופה בטוחה: הקוד המלא בענף claude/kind-bardeen-z63eb8 ב-GitHub; פקודת git clone לנתיב המדויק מופיעה ב-FINAL_REPORT.md; הוכן כרטיס להפעלת סשן מקומי שמבצע את ההעתקה והאימות על ה-Mac.",
+   "source": "S7 (נוסח ה-GOAL)"
   }
  ],
  "integrations": [
@@ -943,6 +951,7 @@
   "NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.",
   "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר CLIENT_IP_HEADER/TRUSTED_PROXY_HOPS לפי הפלטפורמה (docs/PLATFORM.md › Deployment security), ADMIN_PASSWORD ו-RATE_LIMIT_SECRET.",
   "הצהרת נגישות: מינוי רכז/ת נגישות (שם ופרטי קשר) ובדיקת נגישות המבנה בכתובת החברה — פעולות עסקיות; ההצהרה אומרת זאת במפורש ואינה מציגה פרטים שלא נבדקו.",
+  "התיקייה /Users/doron/Developer/Vibe-Coding/magarit אינה נגישה מסשן הענן (Remote Control: not_available) — הקוד נמצא ב-GitHub בענף claude/kind-bardeen-z63eb8 ויש להעתיקו ל-Mac (git clone -b claude/kind-bardeen-z63eb8 … לנתיב הזה).",
   "מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.",
   "Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים."
  ]

@@ -4,7 +4,7 @@ Builds docs/report/status.json (consumed by scripts/build-report.mjs) from:
   - REQUIREMENTS.md (ids, groups, titles)
   - the lead's per-requirement verdicts below (status + evidence text)
   - live numbers read from the QA reports in docs/reports/** (so the report cannot drift from the evidence)
-Statuses: PASS · PARTIAL · MOCK (implemented, external service not connected) · BLOCKED (needs business input) · DOC (planning deliverable) · FAIL
+Statuses: PASS · PARTIAL · MOCK (implemented, external service not connected) · BLOCKED (needs business input or access the cloud session does not have) · DOC (planning deliverable) · FAIL
 Usage: python3 scripts/make-status.py
 """
 import json, re, os, datetime
@@ -165,6 +165,7 @@ V = {
  "J6": ("PASS", "שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — " + reviews_note()),
  "J7": ("PASS", "כל החיבורים מאחורי ממשקים עם מצב MOCK/LIVE לפי משתני סביבה; /admin/integrations מציג מצב; .env.example מתעד"),
  "J8": ("PASS", "FINAL_REPORT.md + docs/report/index.html"),
+ "J9": ("BLOCKED", "סשן הענן אינו יכול לכתוב לתיקיית ה-Mac: Remote Control מדווח על Vibe-Coding במצב not_available (תיקייה שהמחשב אינו מציע לסשני ענן), ואין סשן Claude פעיל על המחשב. חלופה בטוחה: הקוד המלא בענף claude/kind-bardeen-z63eb8 ב-GitHub; פקודת git clone לנתיב המדויק מופיעה ב-FINAL_REPORT.md; הוכן כרטיס להפעלת סשן מקומי שמבצע את ההעתקה והאימות על ה-Mac."),
 }
 
 # ── parse REQUIREMENTS.md ──────────────────────────────────────────────────────
@@ -207,6 +208,7 @@ gaps = [
     "NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.",
     "ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר CLIENT_IP_HEADER/TRUSTED_PROXY_HOPS לפי הפלטפורמה (docs/PLATFORM.md › Deployment security), ADMIN_PASSWORD ו-RATE_LIMIT_SECRET.",
     "הצהרת נגישות: מינוי רכז/ת נגישות (שם ופרטי קשר) ובדיקת נגישות המבנה בכתובת החברה — פעולות עסקיות; ההצהרה אומרת זאת במפורש ואינה מציגה פרטים שלא נבדקו.",
+    "התיקייה /Users/doron/Developer/Vibe-Coding/magarit אינה נגישה מסשן הענן (Remote Control: not_available) — הקוד נמצא ב-GitHub בענף claude/kind-bardeen-z63eb8 ויש להעתיקו ל-Mac (git clone -b claude/kind-bardeen-z63eb8 … לנתיב הזה).",
     "מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.",
     "Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים.",
 ]
@@ -217,7 +219,7 @@ status = {
         "date": now.strftime("%Y-%m-%d"),
         "generatedAt": now.strftime("%Y-%m-%d %H:%M UTC"),
         "summary": (f"{len(reqs)} דרישות: {counts['PASS']} עברו · {counts['PARTIAL']} חלקיות · {counts['MOCK']} מוכנות לחיבור (מדומות) · "
-                    f"{counts['BLOCKED']} חסומות בנתוני עסק · {counts['DOC']} מסמכי תכנון · {counts['FAIL']} נכשלו. "
+                    f"{counts['BLOCKED']} חסומות (נתוני עסק / גישה לתיקיית ה-Mac) · {counts['DOC']} מסמכי תכנון · {counts['FAIL']} נכשלו. "
                     "אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית."),
         "localUrl": "http://localhost:3000",
         "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",

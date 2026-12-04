@@ -67,8 +67,9 @@ const lhMobilePerf = (lh.results || []).filter((r) => r.formFactor === "mobile")
 const lhMin = lhMobilePerf.length ? Math.min(...lhMobilePerf) : null;
 
 const groupsOrder = [...new Set(reqs.map((r) => r.group))];
+const code = (h) => h.replace(/`([^`]+)`/g, '<bdi dir="ltr" class="mono">$1</bdi>');
 const reqTables = groupsOrder.map((g) => {
-  const rows = reqs.filter((r) => r.group === g).map((r) => `<tr data-status="${esc(r.status)}"><td class="mono">${esc(r.id)}</td><td>${esc(r.title)}</td><td>${chip(r.status)}</td><td class="evidence">${esc(r.evidence)}</td></tr>`).join("");
+  const rows = reqs.filter((r) => r.group === g).map((r) => `<tr data-status="${esc(r.status)}"><td class="mono">${esc(r.id)}</td><td>${code(esc(r.title))}</td><td>${chip(r.status)}</td><td class="evidence">${code(esc(r.evidence))}</td></tr>`).join("");
   return `<details open class="group"><summary><h3>${esc(g)}</h3><span class="muted">${reqs.filter((r) => r.group === g).length} דרישות</span></summary><table class="req"><thead><tr><th>מזהה</th><th>דרישה</th><th>סטטוס</th><th>ראיה / הערה</th></tr></thead><tbody>${rows}</tbody></table></details>`;
 }).join("");
 
@@ -101,7 +102,7 @@ nav.toc ul{display:flex;gap:22px;list-style:none;margin:0;padding:12px 0;overflo
 section{padding:56px 0;border-bottom:1px solid var(--line)}section h2{font-size:clamp(1.7rem,1.2rem+1.6vw,2.6rem);letter-spacing:-.02em;margin:0 0 .4em;line-height:1.1}
 .lead{font-size:1.1rem;color:#3a3a40;max-width:820px}
 table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--chalk);border:1px solid var(--line)}th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;background:#efece6;font-size:.82rem;letter-spacing:.02em}
-.mono,.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}.mono{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:nowrap}
+.mono,.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}.mono{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;white-space:nowrap}td bdi.mono{white-space:normal;overflow-wrap:anywhere}
 .chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.75rem;font-weight:700;letter-spacing:.04em;border:1px solid}
 .chip-PASS{color:var(--ok);border-color:#9fd3b6;background:#eaf6ef}.chip-PARTIAL{color:var(--warn);border-color:#e9c98f;background:#fbf2e1}.chip-MOCK{color:#3d4a8a;border-color:#b8c0e6;background:#eef0fb}.chip-BLOCKED{color:#6b6b72;border-color:#cfcfd4;background:#f1f1f3}.chip-DOC{color:#245c6b;border-color:#a9d2dc;background:#e9f5f8}.chip-FAIL{color:var(--bad);border-color:#f0b0a8;background:#fdecea}
 .score{display:inline-grid;place-items:center;min-width:38px;height:28px;border-radius:6px;font-weight:800;font-variant-numeric:tabular-nums}.score.good{background:#e3f4ea;color:var(--ok)}.score.mid{background:#fbf0dc;color:var(--warn)}.score.bad{background:#fde7e4;color:var(--bad)}
@@ -112,9 +113,10 @@ details.group{margin:18px 0;border:1px solid var(--line);background:var(--chalk)
 figure{margin:0;background:var(--chalk);border:1px solid var(--line)}figure img{display:block;width:100%;height:auto;border-bottom:1px solid var(--line)}figcaption{padding:8px 10px;font-size:.82rem;color:#3a3a40}
 .shotrow{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}.shotrow figure{flex:0 0 auto}.shotrow img{height:260px;width:auto}
 pre{background:var(--ink);color:var(--mist);padding:18px;overflow:auto;direction:ltr;text-align:left;font-size:.85rem;border-radius:4px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.cols>*{min-width:0}td.mono{white-space:normal}td,#gaps li{overflow-wrap:anywhere}details.group{overflow-x:auto}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .callout{border-inline-start:3px solid var(--amber);background:#fff8ec;padding:14px 18px;margin:16px 0}
 footer{padding:40px 0;color:var(--steel);font-size:.85rem}
+@media (max-width:640px){table.req thead{display:none}table.req,table.req tbody,table.req tr,table.req td{display:block;width:auto}table.req tr{padding:10px 14px;border-bottom:1px solid var(--line)}table.req td{border:0;padding:3px 0}table.req tr[hidden]{display:none}table:not(.req){display:block;overflow-x:auto}}
 @media print{nav.toc{display:none}.hero{padding:30px 0}}
 </style>
 </head>
@@ -196,7 +198,7 @@ footer{padding:40px 0;color:var(--steel);font-size:.85rem}
 </main>
 <footer><div class="wrap">נוצר אוטומטית מתוצאות בדיקה אמיתיות ע״י <span class="mono">scripts/build-report.mjs</span> · ${esc(new Date().toISOString())}</div></footer>
 <script>
-document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const f=b.dataset.filter;document.querySelectorAll('tr[data-status]').forEach(tr=>{tr.hidden=!(f==='הכול'||tr.dataset.status===f)})}));
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const f=b.dataset.filter;document.querySelectorAll('tr[data-status]').forEach(tr=>{tr.hidden=!(f==='הכול'||tr.dataset.status===f)});document.querySelectorAll('details.group').forEach(g=>{g.hidden=!g.querySelector('tr[data-status]:not([hidden])')})}));
 </script>
 </body></html>`;
 

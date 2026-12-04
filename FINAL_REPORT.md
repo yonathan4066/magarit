@@ -1,19 +1,19 @@
 # דוח סופי — מאגרית מימד · Magarit Studio
 
-_נוצר אוטומטית ע״י `scripts/make-final-report.py` · 2026-12-04 00:46 UTC · מקור הנתונים: קובצי הדוחות ב-`docs/reports/` (פלט אמיתי של הכלים)._
+_נוצר אוטומטית ע״י `scripts/make-final-report.py` · 2026-12-04 00:49 UTC · מקור הנתונים: קובצי הדוחות ב-`docs/reports/` (פלט אמיתי של הכלים)._
 
 > דוח HTML מעוצב: `docs/report/index.html` (לפתוח בדפדפן). צילומי מסך: `docs/screenshots/`.
 
 ## 1. תקציר
 
-106 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 1 חסומות בנתוני עסק · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.
+107 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 2 חסומות (נתוני עסק / גישה לתיקיית ה-Mac) · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.
 
 | סטטוס | מספר |
 |---|---|
 | PASS · עבר | 79 |
 | PARTIAL · חלקי | 7 |
 | MOCK · מדומה | 7 |
-| BLOCKED · חסום | 1 |
+| BLOCKED · חסום | 2 |
 | DOC · תיעוד | 12 |
 | FAIL · נכשל | 0 |
 
@@ -213,6 +213,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 | J6 | שני סבבי ביקורת ויזואלית עצמאיים + תיקונים | PASS | שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md |
 | J7 | חיבורים חיצוניים מוכנים לחיבור, מסומנים MOCK/LIVE, סביבת בדיקה מקומית | PASS | כל החיבורים מאחורי ממשקים עם מצב MOCK/LIVE לפי משתני סביבה; /admin/integrations מציג מצב; .env.example מתעד |
 | J8 | FINAL_REPORT.md + דוח HTML בעברית עם PASS/FAIL/BLOCKED, צילומי מסך, החלטות, פעילות סוכנים, הוראות הפעלה | PASS | FINAL_REPORT.md + docs/report/index.html |
+| J9 | התוצר נבנה בתיקייה `/Users/doron/Developer/Vibe-Coding/magarit` (מחשב ה-Mac של המשתמש) | BLOCKED | סשן הענן אינו יכול לכתוב לתיקיית ה-Mac: Remote Control מדווח על Vibe-Coding במצב not_available (תיקייה שהמחשב אינו מציע לסשני ענן), ואין סשן Claude פעיל על המחשב. חלופה בטוחה: הקוד המלא בענף claude/kind-bardeen-z63eb8 ב-GitHub; פקודת git clone לנתיב המדויק מופיעה ב-FINAL_REPORT.md; הוכן כרטיס להפעלת סשן מקומי שמבצע את ההעתקה והאימות על ה-Mac. |
 
 ## 4. חיבורים חיצוניים — MOCK מול LIVE
 
@@ -280,6 +281,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 - NEXT_PUBLIC_SITE_URL (דומיין ייצור) — canonical/sitemap/OG מצביעים ל-localhost עד שיוגדר.
 - ייצור: Rate limit ואחסון הם single-instance (זיכרון/JSON) — להחלפה ב-Redis/DB בפריסה מרובת מופעים; להגדיר CLIENT_IP_HEADER/TRUSTED_PROXY_HOPS לפי הפלטפורמה (docs/PLATFORM.md › Deployment security), ADMIN_PASSWORD ו-RATE_LIMIT_SECRET.
 - הצהרת נגישות: מינוי רכז/ת נגישות (שם ופרטי קשר) ובדיקת נגישות המבנה בכתובת החברה — פעולות עסקיות; ההצהרה אומרת זאת במפורש ואינה מציגה פרטים שלא נבדקו.
+- התיקייה /Users/doron/Developer/Vibe-Coding/magarit אינה נגישה מסשן הענן (Remote Control: not_available) — הקוד נמצא ב-GitHub בענף claude/kind-bardeen-z63eb8 ויש להעתיקו ל-Mac (git clone -b claude/kind-bardeen-z63eb8 … לנתיב הזה).
 - מאגר ה-GitHub (yonathan4066/magarit) ציבורי — כולל את מסמך האפיון; מומלץ להפוך לפרטי.
 - Preflight מלא לקובצי דפוס (CMYK/גלישות/וקטור) ותמלול בשרת — ממשקים עתידיים.
 
@@ -306,8 +308,9 @@ node scripts/lighthouse.mjs http://localhost:3100 /
 
 | # | תנאי | מצב | ראיה |
 |---|---|---|---|
+| — | **מיקום התוצר: `/Users/doron/Developer/Vibe-Coding/magarit`** | ⛔ BLOCKED | סשן הענן אינו יכול לגשת לתיקייה: Remote Control מדווח עליה `not_available`, ואין סשן Claude פעיל על ה-Mac (נבדק שוב ב-00:48 UTC). **התנאי הזה לא הושג.** חלופה בטוחה: הקוד המלא בענף `claude/kind-bardeen-z63eb8` ב-GitHub + כרטיס "Sync magarit into the Vibe-Coding folder" שממתין באפליקציה ומריץ על ה-Mac clone לנתיב המדויק, ואחריו lint/typecheck/test/build (ראו "העברה ל-Mac" למטה) |
 | 1 | כל החומרים נקראו, מפת דרישות מסודרת | ✅ | `REQUIREMENTS.md` — 106 דרישות מ-S1–S6 (`source-materials/`), כל אחת עם סטטוס ב-`docs/report/status.json` |
-| 2 | כל העמודים/רכיבים/פונקציות שניתן לממש מקומית — מומשו ונבדקו | ✅ עם פערים מתועדים | 79 PASS · 7 PARTIAL (כולם חסרי נתוני עסק או ממשק עתידי מוגדר) · 7 MOCK · 1 BLOCKED (מחירון) · 0 FAIL |
+| 2 | כל העמודים/רכיבים/פונקציות שניתן לממש מקומית — מומשו ונבדקו | ✅ עם פערים מתועדים | 107 דרישות: 79 PASS · 7 PARTIAL (כולם חסרי נתוני עסק או ממשק עתידי מוגדר) · 7 MOCK · 2 BLOCKED (מחירון; תיקיית ה-Mac — J9) · 0 FAIL |
 | 3 | עברית RTL, רספונסיבי 390/768/1440/1920 | ✅ | 120 צילומים ב-5 רוחבים (כולל 1024) — `docs/screenshots/final/`, 0 גלישה אופקית, 0 שגיאות קונסול |
 | 4 | צ׳אט, אפיון, העלאה, הדמיה, סיכום ובקשת הצעה — מקצה לקצה: שלט לחנות, שמשונית, חניון | ✅ | E2E `tests/e2e/journeys.spec.ts` ב-desktop + mobile; צילומים `docs/screenshots/journeys/` |
 | 5 | Build, בדיקות קבלה, lint, typecheck | ✅ | `docs/reports/checks.json`: ESLint 0 · tsc 0 · vitest 452/452 · `next build` ללא אזהרות · E2E 57/0/0 flaky בשתי ריצות רצופות |
@@ -320,10 +323,19 @@ node scripts/lighthouse.mjs http://localhost:3100 /
 | 12 | עבודת כל הסוכנים שולבה | ✅ | 23 רשומות ב-`docs/report/agents.json`, כולן `integrated: true` |
 
 ### מה לא הושג (בכנות)
+- **מיקום התוצר** — לא נבנה ישירות ב-`/Users/doron/Developer/Vibe-Coding/magarit`: התיקייה אינה נגישה מסשן הענן. הקוד ב-GitHub ומחכה להעתקה (פקודה למטה).
 - **תוכן עסקי שלא סופק** — לוגו, צילומי עבודות, ביוגרפיה, מחירון, עיר בכתובת, פריטי קטלוג 76–150, רכז/ת נגישות. לא הומצא דבר; כל פער מסומן באתר ובדוח.
 - **שירותים חיצוניים** — מייל, LLM, WhatsApp, CRM, סליקה, אנליטיקה: מוכנים לחיבור אבל לא חוברו (אין מפתחות, ואסור היה לבצע שליחה/חיוב אמיתיים).
 - **אימות הסגירה** בוצע ע״י סוקר בלתי תלוי; התיקונים לממצאים שהוא מצא (N-A–N-F) אומתו ע״י ה-Lead בדפדפן וב-E2E, לא ע״י סוקר נוסף.
 - **ביצועים** — נמדדו במעבדה (Lighthouse, build מקומי). נתוני שטח (CrUX/RUM) יתקבלו רק אחרי עלייה לאוויר.
+
+### העברה ל-Mac (תנאי המיקום)
+לחצו על הכרטיס "Sync magarit into the Vibe-Coding folder and verify it" באפליקציה, או הריצו ב-Mac:
+```bash
+git clone -b claude/kind-bardeen-z63eb8 https://github.com/yonathan4066/magarit.git /Users/doron/Developer/Vibe-Coding/magarit
+cd /Users/doron/Developer/Vibe-Coding/magarit && npm ci && npm run build && npm run dev
+```
+(אם התיקייה כבר קיימת כ-clone: `git fetch origin claude/kind-bardeen-z63eb8 && git checkout claude/kind-bardeen-z63eb8`.) Node 20.9 ומעלה.
 
 ### האם אפשר לעשות Deploy?
 **לא בוצעה פריסה ציבורית** (לפי ההנחיה). הקוד מוכן טכנית לפריסה, אבל לפני עלייה לאוויר צריך:
