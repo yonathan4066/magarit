@@ -315,8 +315,14 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
         ctx.facts.push(rec.acceptedFact);
       } else if (rec?.declinePatch) Object.assign(patch, onlyMissing(p, rec.declinePatch));
     } else if (action.type === "skip" || action.type === "decline") {
-      const slotKey = BLOCK_TO_SLOT[action.blockId];
-      if (slotKey) ctx.deferred.add(slotKey);
+      if (action.blockId === "logo") {
+        // declining the LOGO is not declining the TEXT (closure N-B): the text is still asked, the upload never again
+        ctx.deferred.add("logo");
+        if (p.design?.logoOnly) patch.design = { ...p.design, ...patch.design, logoOnly: false };
+      } else {
+        const slotKey = BLOCK_TO_SLOT[action.blockId];
+        if (slotKey) ctx.deferred.add(slotKey);
+      }
     } else {
       if (action.blockId === "handoff") explicitHandoff = true;
       if ((action.blockId === "style" || action.blockId === "journey" || action.blockId === "goal") && action.optionId === "unknown") showComparison = true;
@@ -597,7 +603,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     // ONE question per turn (review round 2, m3): a second block asked alongside it would be re-asked alone next turn
     const first = pending[0];
     const cityOk = !ctx.shown.has("ask-city") && !ctx.deferred.has("installCity") && !p.installation?.city;
-    const ask = askFor(first.key, p, product, segment, { askCity: cityOk });
+    const ask = askFor(first.key, p, product, segment, { askCity: cityOk, noLogoUpload: ctx.deferred.has("logo") });
     if (cmp && first.key === cmp.slot) ask.text = COMPARE_CLOSE[cmp.slot];
     asks.push(ask);
     askedKeys.push(first.key);
@@ -609,7 +615,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   // a recommendation turn may carry ONE companion block: the visualization shown this turn, or the next single question
   let companion: Ask | undefined;
   if (rec && !vizShown && !firstTurn && pending.length) {
-    const ask = askFor(pending[0].key, p, product, segment);
+    const ask = askFor(pending[0].key, p, product, segment, { noLogoUpload: ctx.deferred.has("logo") });
     if (ask.blocks.length === 1) {
       companion = ask;
       askedKeys.push(pending[0].key);
@@ -1036,6 +1042,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   // deferrals by text: "אין לי תמונה", "דלג", "נשלח אחר כך"
   if (/(אין\s*(?:לי|לנו)\s*(?:תמונה|צילום)|בלי\s*תמונה)/.test(text)) ctx.deferred.add("photo");
   if (/(אין\s*(?:לי|לנו)\s*(?:לוגו|ספר\s*מותג|אתר))/.test(text) && !design.websiteUrl) {
+    if (/לוגו/.test(text)) ctx.deferred.add("logo");
     ctx.deferred.add("designAssets");
     ctx.deferred.add("brandBook");
   }

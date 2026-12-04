@@ -314,3 +314,26 @@ describe("banner hanging location — facade phrasings (engine gap noted in roun
     expect(project.notes ?? "").toContain("תלייה על חזית");
   });
 });
+
+describe("closure N-B — declining the logo is not declining the sign text", () => {
+  const toLogo: SimStep[] = ["אני צריך שלט לחנות", { action: { blockId: "photo", type: "skip" } }, "ארגז אור"];
+  it("skipping the logo upload still asks for the text — without the upload again", async () => {
+    const { turns, project } = await simulate([...toLogo, { action: { blockId: "logo", type: "skip" } }]);
+    const asked = turns.at(-2)!.response;
+    expect(ids(asked)).toContain("logo"); // the turn before offered text + logo
+    const next = turns.at(-1)!.response;
+    expect(ids(next)).toContain("text");
+    expect(ids(next)).not.toContain("logo");
+    expect(project.text).toBeUndefined();
+  });
+  it("then typing the name fills the text and moves on", async () => {
+    const { turns, project } = await simulate([...toLogo, { action: { blockId: "logo", type: "skip" } }, "קפה לוטוס"]);
+    expect(project.text).toBe("קפה לוטוס");
+    expect(ids(turns.at(-1)!.response)).not.toContain("logo");
+  });
+  it("'אין לי לוגו' typed behaves the same", async () => {
+    const { turns } = await simulate([...toLogo, "אין לי לוגו"]);
+    expect(ids(turns.at(-1)!.response)).toContain("text");
+    expect(ids(turns.at(-1)!.response)).not.toContain("logo");
+  });
+});

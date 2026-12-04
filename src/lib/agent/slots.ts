@@ -48,6 +48,8 @@ export interface Ask {
 export interface AskOpts {
   /** offer the optional "עיר / יישוב ההתקנה" input inside the install-details ask (asked once per conversation) */
   askCity?: boolean;
+  /** the customer skipped the logo upload ("אין לי כרגע") — ask for the text alone, never the upload again */
+  noLogoUpload?: boolean;
 }
 
 const hasAtt = (p: ProjectSpec, ...kinds: string[]) => p.attachments.some((a) => kinds.includes(a.kind));
@@ -219,11 +221,17 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
         };
       // never ask for a logo that is already attached
       const hasLogo = hasAtt(p, "logo", "design-file");
-      if (p.design?.logoOnly && !hasLogo)
+      if (p.design?.logoOnly && !hasLogo && !opts.noLogoUpload)
         return {
           text: "רק הלוגו, בלי טקסט — העלו אותו כאן (עדיף קובץ וקטורי).",
           short: "רק הלוגו — העלו אותו כאן (עדיף קובץ וקטורי).",
           blocks: [{ type: "upload-request", id: "logo", title: "הלוגו לשלט", kinds: ["logo"], hint: "AI / PDF / SVG — או PNG באיכות גבוהה", optional: true }],
+        };
+      if (!hasLogo && opts.noLogoUpload)
+        return {
+          text: "בלי לוגו כרגע — אפשר לשלוח אותו גם בהמשך. מה ייכתב על השלט? בדרך כלל שם העסק.",
+          short: "מה ייכתב על השלט (בדרך כלל שם העסק)?",
+          blocks: [{ type: "text-content", id: "text", title: "שם העסק / הכיתוב", text: p.text, placeholder: "שם העסק" }],
         };
       return {
         text: hasLogo ? "מה ייכתב על השלט? בדרך כלל שם העסק — או רק הלוגו, בלי טקסט." : "מה ייכתב על השלט? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (עדיף קובץ וקטורי).",

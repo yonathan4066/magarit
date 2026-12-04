@@ -81,11 +81,12 @@ export function VisualizationBlock({ block, ctx }: { block: BlockOf<"visualizati
 
 export function ComparisonBlock({ block }: { block: BlockOf<"comparison"> }) {
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
-      <table className="w-full min-w-[420px] border-collapse text-[0.8125rem]">
+    // fits the chat column at any width (no hidden horizontal scroll — closure N-A): fixed layout, cells wrap
+    <div>
+      <table className="w-full table-fixed border-collapse text-[0.8125rem] [overflow-wrap:anywhere]">
         <thead>
           <tr>
-            <th scope="col" className="w-28 pb-2 text-start font-normal text-steel">
+            <th scope="col" className="w-[26%] pb-2 text-start font-normal text-steel sm:w-28">
               <span className="sr-only">מאפיין</span>
             </th>
             {block.columns.map((c) => (
