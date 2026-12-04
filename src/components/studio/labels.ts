@@ -1,4 +1,4 @@
-import type { Arrow, AttachmentKind, Journey, LightingMode, OrderRoute, ProjectSpec, SignStyle, Stage } from "@/lib/agent/types";
+import type { Arrow, AttachmentKind, DecalSide, DecalType, Journey, LightingMode, OrderRoute, ProjectSpec, SignStyle, Stage } from "@/lib/agent/types";
 
 export const STAGES: { id: Stage; label: string; short: string }[] = [
   { id: "discover", label: "הבנת הצורך", short: "צורך" },
@@ -17,6 +17,7 @@ export const JOURNEY_LABEL: Record<Journey, string> = {
   "store-sign": "שלט לחנות",
   banner: "שמשונית",
   parking: "שילוט לחניון",
+  "window-decal": "מדבקות לחלון ראווה",
   general: "פרויקט שילוט",
 };
 
@@ -30,7 +31,35 @@ export const STYLE_LABEL: Record<SignStyle, string> = {
   "glass-spacers": "זכוכית עם ספייסרים",
   "neon-flex": "ניאון LED",
   "parking-sign": "שלט חניון / הכוונה",
+  "window-decal": "מדבקה לחלון ראווה",
 };
+
+/** window films (the same names as the engine's decal cards) */
+export const DECAL_TYPE_LABEL: Record<DecalType, string> = {
+  "cut-vinyl": "חיתוך ויניל",
+  "full-print": "הדפסה מלאה",
+  frosted: "ויניל חלבי (אמרקי)",
+  perforated: "ויניל מחורר (One Way Vision)",
+};
+export const DECAL_SIDE_LABEL: Record<DecalSide, string> = {
+  inside: "מבפנים (מצד פנים של הזכוכית)",
+  outside: "מבחוץ (מצד הרחוב)",
+};
+export const VINYL_COLOR_NAME: Record<string, string> = {
+  "#ffffff": "לבן",
+  "#111111": "שחור",
+  "#c9a227": "זהב",
+  "#b8bcc2": "כסף",
+  "#d62828": "אדום",
+  "#1d4ed8": "כחול",
+};
+
+/** "סוג המדבקה" value: the film, plus "חלבי חלק" when it carries no lettering */
+export function decalLabel(p: Pick<ProjectSpec, "decal">): string | undefined {
+  const d = p.decal;
+  if (!d?.type) return undefined;
+  return d.type === "frosted" && d.plain ? `${DECAL_TYPE_LABEL.frosted} · חלק, בלי כיתוב` : DECAL_TYPE_LABEL[d.type];
+}
 
 export const LIGHTING_LABEL: Record<LightingMode, string> = {
   none: "ללא תאורה",
@@ -107,6 +136,13 @@ export function isoLtr(s: string): string {
 export function installLabel(p: ProjectSpec): string | undefined {
   const i = p.installation;
   if (!i || i.needed === undefined) return undefined;
+  if (p.journey === "window-decal") {
+    if (!i.needed) return "בלי הדבקה (משלוח / איסוף)";
+    const parts = ["הדבקה ע״י צוות מאגרית"];
+    if (i.heightM !== undefined) parts.push(i.heightM > 2.5 ? "קומה ראשונה ומעלה" : "קומת קרקע");
+    if (i.city) parts.push(i.city);
+    return parts.join(" · ");
+  }
   if (!i.needed) return "ללא התקנה (משלוח / איסוף)";
   const parts = ["התקנה ע״י צוות מאגרית"];
   if (i.surface) parts.push(`על ${i.surface}`);
@@ -142,6 +178,18 @@ export function projectSummaryText(p: ProjectSpec): string {
   rows.push(`פרויקט ${projectRef(p.id)} — ${p.productName || (p.style ? STYLE_LABEL[p.style] : JOURNEY_LABEL[p.journey])}`);
   if (p.text) rows.push(`טקסט: ${p.text}${p.arrow && p.arrow !== "none" ? ` (חץ ${ARROW_LABEL[p.arrow]})` : ""}`);
   const d = dims(p);
+  if (p.journey === "window-decal") {
+    const t = decalLabel(p);
+    if (t) rows.push(`סוג המדבקה: ${t}`);
+    if (d) rows.push(`מידות הזגוגית: ${d}`);
+    if (p.quantity) rows.push(`מספר זגוגיות: ${p.quantity}`);
+    if (p.decal?.side) rows.push(`צד ההדבקה: ${DECAL_SIDE_LABEL[p.decal.side]}`);
+    const c = p.colors?.foreground ? VINYL_COLOR_NAME[p.colors.foreground.toLowerCase()] : undefined;
+    if (c && p.decal?.type === "cut-vinyl") rows.push(`צבע הוויניל: ${c}`);
+    const inst = installLabel(p);
+    if (inst) rows.push(`הדבקה: ${inst}`);
+    return rows.join("\n");
+  }
   if (d) rows.push(`מידות: ${d}`);
   if (p.quantity) rows.push(`כמות: ${p.quantity}`);
   if (p.material) rows.push(`חומר: ${p.material}`);
@@ -157,8 +205,15 @@ export function safeColor(c: string | undefined | null): string {
 }
 
 /** Spec rows that mean something for this journey (a parking sign has no lighting, colours or design source). */
-export type SpecField = "style" | "dims" | "quantity" | "material" | "lighting" | "text" | "colors" | "installation" | "design";
-export function relevantFields(p: Pick<ProjectSpec, "journey" | "style" | "lighting" | "colors" | "design">): Set<SpecField> {
+export type SpecField = "style" | "dims" | "quantity" | "material" | "lighting" | "text" | "colors" | "installation" | "design" | "decalSide";
+export function relevantFields(p: Pick<ProjectSpec, "journey" | "style" | "lighting" | "colors" | "design" | "decal">): Set<SpecField> {
+  if (p.journey === "window-decal" || p.style === "window-decal") {
+    // a window film: no lighting; the material is the film type itself; colours only for cut vinyl
+    const out = new Set<SpecField>(["style", "dims", "quantity", "text", "decalSide", "installation"]);
+    if (p.decal?.type === "cut-vinyl" || !p.decal?.type) out.add("colors");
+    if (p.decal?.type === "full-print" || p.decal?.type === "perforated" || p.design?.hasPrintReadyFile || p.design?.needsDesign) out.add("design");
+    return out;
+  }
   const all: SpecField[] = ["style", "dims", "quantity", "material", "lighting", "text", "colors", "installation", "design"];
   const out = new Set(all);
   const parking = p.journey === "parking" || p.style === "parking-sign";

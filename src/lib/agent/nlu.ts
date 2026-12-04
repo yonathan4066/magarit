@@ -3,7 +3,7 @@
  * Pure functions, no I/O. The LLM adapter (when enabled) can add to this, but never replaces business rules.
  */
 import { isoLtr } from "./bidi";
-import type { Arrow, Journey, LightingMode, SignStyle } from "./types";
+import type { Arrow, DecalSide, DecalType, Journey, LightingMode, SignStyle } from "./types";
 
 /* ───────── helpers ───────── */
 
@@ -124,6 +124,14 @@ export interface Extraction {
   darkWall?: boolean;
   /** "רק הלוגו" / "בלי טקסט" — the sign face is the logo only */
   logoOnly?: boolean;
+  /** window / glass decal intent (מדבקות לחלון ראווה) — a decal word on glass, or a word that only names a window film */
+  decal?: boolean;
+  decalType?: DecalType;
+  decalSide?: DecalSide;
+  /** frosted film with no clear-cut lettering ("חלבי חלק", "בלי כיתוב") */
+  decalPlain?: boolean;
+  /** vinyl colour named in a decal context ("אותיות לבנות", "בזהב") → hex */
+  vinylColor?: string;
   segmentHints: { procurement?: boolean; designer?: boolean };
 }
 
@@ -134,6 +142,91 @@ const BANNER_STRONG = ["שמשונית", "שמשוניות", "באנר", "באנ
 const BANNER_WEAK = ["טבעות", "מאש", "בלוקאאוט", "גדר", "פיגום"];
 const PARKING_STRONG = ["חניון", "חניונים", "חניה", "חנייה", "חניות", "מקומות חניה"];
 const PARKING_WEAK = ["יציאה", "כניסה", "חץ", "חצים", "הכוונה", "רכב", "רכבים", "ייגרר", "נגררים", "תמרור", "מחזיר אור"];
+/* window / glass decals (מדבקות לחלון ראווה) */
+const HE_B = "(?<![\\u0590-\\u05FFA-Za-z])(?:[והבלמשכ]{0,3})";
+const HE_E = "(?![\\u0590-\\u05FFA-Za-z])";
+/** a decal / film word: מדבקה, מדבקות, מדבקת, סטיקר, ויניל */
+const DECAL_WORD_RE = new RegExp(`${HE_B}(?:מדבק(?:ה|ות|ת|ים)|סטיקר(?:ים)?|ויניל)${HE_E}`);
+/** glass that is a window / door / partition — "זכוכית" alone is checked separately ("שלט זכוכית" is a glass sign) */
+const WINDOW_RE = new RegExp(`${HE_B}(?:חלון|חלונות|ויטרינה|ויטרינות|ויטרינת|זגוגית|זגוגיות|שמשה|שמשות|דלת|דלתות|מחיצה|מחיצות|מחיצת|חזית\\s*זכוכית)${HE_E}`);
+const GLASS_RE = new RegExp(`${HE_B}זכוכית${HE_E}`);
+/** words that make a decal something else: a car, a wall, a floor, a product label, wallpaper */
+const DECAL_ELSEWHERE_RE = new RegExp(`${HE_B}(?:רכב|רכבים|מכונית|אוטו|קיר|קירות|רצפה|טפט|טפטים|תווית|תוויות|מוצר|מוצרים|בקבוק|אריזה|אריזות|מגנט|מגנטים)${HE_E}`);
+const SIGN_WORD_RE = new RegExp(`${HE_B}(?:שלט|שלטים|שילוט|שמשונית|שמשוניות|באנר|באנרים|בנר)${HE_E}`);
+const DECAL_BUSINESS_RE = new RegExp(`${HE_B}(?:חנות|חזית|עסק|משרד|משרדים|קליניקה|מרפאה|מסעדה|סלון|בוטיק|מספרה)${HE_E}`);
+/** film types — each also names a decal on its own */
+const PERFORATED_RE = /(one[\s-]*way(?:\s*vision)?|וו?אן[\s-]*וו?יי|וואנוויי|פרפורייטד|perforated|מחורר(?:ת|ים|ות)?(?![\u0590-\u05FF]))/i;
+const ONE_WAY_RE = /(one[\s-]*way|וו?אן[\s-]*וו?יי|וואנוויי|פרפורייטד|perforated)/i;
+/** "מחורר" that is not a film: a mesh banner, perforated metal, a fence */
+const PERF_OTHER_RE = new RegExp(`${HE_B}(?:שמשונית|שמשוניות|באנר|באנרים|בנר|פלקס|גדר|פיגום|מאש|פח|מתכת|רשת\\s*(?:צל|מאש))${HE_E}`);
+const FROSTED_STRONG_RE = /(אמר(?:י)?קא?י(?:ת)?(?![\u0590-\u05FF])|דמוי\s*חול|התזת\s*חול|סנדבלס?ט|sand\s*blast|frost(?:ed)?)/i;
+const FROSTED_RE = /(חלבי(?:ת|ים|ות)?(?![\u0590-\u05FF])|מט\s*לזכוכית|אמר(?:י)?קא?י(?:ת)?(?![\u0590-\u05FF])|דמוי\s*חול|התזת\s*חול|סנדבלס?ט|sand\s*blast|frost(?:ed)?)/i;
+const FULL_PRINT_RE =
+  /(הדפסה\s*מלאה|הדפסה\s*צבעונית|מודפס(?:ת|ות|ים)?(?![\u0590-\u05FF])|הדפסה\s*על\s*כל|כיסוי\s*מלא|על\s*כל\s*ה?(?:שטח|חלון|זכוכית|ויטרינה|הזגוגית)|תמונה\s*(?:על|ל)\s*ה?(?:חלון|ויטרינה|זכוכית)|full\s*print|גרפיקה\s*(?:מלאה|צבעונית))/i;
+const CUT_VINYL_RE =
+  /(חיתוך|חתוכ(?:ות|ים|ה)?(?![\u0590-\u05FF])|ויניל\s*חתוך|אותיות\s*(?:מ?ויניל|מדבקה)|מדבקת\s*אותיות|(?:בלי|ללא)\s*רקע|רק\s*(?:ה)?אותיות|אותיות\s*בלבד|cut\s*vinyl)/i;
+const BRANDING_RE = /(מיתוג\s*(?:של\s*)?ה?(?:חלון|חלונות|ויטרינ|זכוכית|זגוגי)|(?:גרפיקה|פרסום|הדפסה|כיתוב|לוגו)\s*(?:על|ל|בשביל)\s*ה?(?:חלון|חלונות|ויטרינ|זגוגי))/;
+const DECAL_STICK = "(?:להדביק|הדבקה|הדבקת|מודבק(?:ת|ות|ים)?|נדביק|ידביקו|תדביקו|תדביק|מדביקים|יודבק(?:ו)?)";
+const SIDE_IN_RE = /(?:מבפנים|מהפנים|מצד\s*ה?פנים|מהצד\s*הפנימי|בצד\s*הפנימי|(?:הדבקה|מדבקה)\s*פנימית|מתוך\s*ה?(?:חנות|משרד|עסק|חלון))/;
+const SIDE_OUT_RE = /(?:מבחוץ|מהחוץ|מצד\s*ה?חוץ|מהצד\s*החיצוני|בצד\s*החיצוני|(?:הדבקה|מדבקה)\s*חיצונית)/;
+/** "שיראו מבחוץ", "מבפנים רואים החוצה" — visibility, not the side the film goes on */
+const SEE_RE = /(?:^|\s)(?:ש?יראו|ש?ייראו|ש?יראה|ש?ייראה|רואים|לראות|נראה|נראית|יראו|רואה)\s*$/;
+const SEE_AFTER_RE = /^\s*(?:רואים|יראו|ייראו|רואה|לראות|נראה|לא\s*רואים|פנימה|החוצה)(?![\u0590-\u05FF])/;
+const PLAIN_RE = /(?:^|\s)(?:חלק(?!\s*מ)|חלקה|פס\s*(?:חלבי|הסתרה)\s*(?:בלבד|חלק)|(?:בלי|ללא)\s*(?:כיתוב|טקסט|אותיות|לוגו|כלום)|רק\s*(?:פס|הסתרה|פרטיות))(?![\u0590-\u05FF])/;
+const VINYL_COLORS: [RegExp, string][] = [
+  [/(?:לבן|לבנה|לבנות|לבנים)(?![\u0590-\u05FF])/, "#FFFFFF"],
+  [/(?:שחור|שחורה|שחורות|שחורים)(?![\u0590-\u05FF])/, "#111111"],
+  [/(?:זהב|זהובות|זהובה|זהוב|גולד)(?![\u0590-\u05FF])/, "#C9A227"],
+  [/(?:כסף|כסוף|כסופה|כסופות|סילבר)(?![\u0590-\u05FF])/, "#B8BCC2"],
+  [/(?:אדום|אדומה|אדומות|אדומים)(?![\u0590-\u05FF])/, "#D62828"],
+  [/(?:כחול|כחולה|כחולות|כחולים)(?![\u0590-\u05FF])/, "#1D4ED8"],
+  [/(?:ירוק|ירוקה|ירוקות|ירוקים)(?![\u0590-\u05FF])/, "#15803D"],
+  [/(?:צהוב|צהובה|צהובות|צהובים)(?![\u0590-\u05FF])/, "#FACC15"],
+  [/(?:כתום|כתומה|כתומות|כתומים)(?![\u0590-\u05FF])/, "#EA580C"],
+  [/(?:אפור|אפורה|אפורות|אפורים)(?![\u0590-\u05FF])/, "#6B7280"],
+];
+
+/** first affirmed (not negated: "לא/בלי/ללא …") match of a pattern */
+function affirmed(t: string, re: RegExp): boolean {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+  for (const m of t.matchAll(g)) {
+    const before = t.slice(Math.max(0, (m.index ?? 0) - 7), m.index);
+    if (!/(?:לא|בלי|ללא|במקום)\s*$/.test(before)) return true;
+  }
+  return false;
+}
+
+/** inside / outside application side — skipping "שיראו מבחוץ" style visibility phrases */
+function sideIn(t: string, re: RegExp): boolean {
+  const g = new RegExp(re.source, "g");
+  for (const m of t.matchAll(g)) {
+    const i = m.index ?? 0;
+    if (SEE_RE.test(t.slice(Math.max(0, i - 14), i)) || SEE_AFTER_RE.test(t.slice(i + m[0].length))) continue;
+    return true;
+  }
+  return false;
+}
+
+/** Decal journey score: ≥7 means the message is about a window / glass decal, 2 = a bare "מדבקות". */
+function decalScore(t: string): number {
+  const decalWord = DECAL_WORD_RE.test(t);
+  const sign = SIGN_WORD_RE.test(t);
+  const elsewhere = DECAL_ELSEWHERE_RE.test(t);
+  const window = WINDOW_RE.test(t) || /חלון\s*ה?ראווה/.test(t);
+  const glass = GLASS_RE.test(t) && !sign && !/ספייסר|ספיסר|פרספקס|אקריל/.test(t);
+  if (ONE_WAY_RE.test(t) && !elsewhere) return 8;
+  if (PERFORATED_RE.test(t) && !PERF_OTHER_RE.test(t)) return decalWord || window || glass ? 8 : 3;
+  // "פרספקס חלבי" / "ארגז אור חלבי" is a lit sign face, not a film
+  const litSign = /ארגז|לייטבוקס|פרספקס|אקריל|מואר|תאורה|ניאון|ספייסר|ספיסר|אותיות\s*(?:תלת|בנויות|מוארות)/.test(t);
+  if (FROSTED_STRONG_RE.test(t) && !sign && !litSign) return 8;
+  if (FROSTED_RE.test(t) && !sign && !litSign) return decalWord || window || glass || /משרד|פרטיות|הסתרה|קליניקה/.test(t) ? 8 : 3;
+  if (BRANDING_RE.test(t) && !elsewhere) return 8;
+  if (decalWord && !elsewhere && (window || glass)) return 8;
+  if (decalWord && !elsewhere && !sign && DECAL_BUSINESS_RE.test(t)) return 7;
+  if (decalWord && !elsewhere && !sign) return 2;
+  return 0;
+}
+
 const PRIVATE_PARKING = ["דיירים", "רכב זר", "ייגרר", "יגרר", "חניה פרטית", "חנייה פרטית", "בניין מגורים", "ועד בית", "ועד הבית", "פרטי"];
 
 export const BUSINESS_TYPES: { words: string[]; label: string; productId?: number }[] = [
@@ -281,7 +374,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   const t = normalizeNumbers(text);
   const lower = t.toLowerCase();
   const asked = new Set(ctx.lastAsked ?? []);
-  const ex: Extraction = { intents: {}, dims: [], journeyScores: { "store-sign": 0, banner: 0, parking: 0 }, segmentHints: {} };
+  const ex: Extraction = { intents: {}, dims: [], journeyScores: { "store-sign": 0, banner: 0, parking: 0, "window-decal": 0 }, segmentHints: {} };
 
   /* intents */
   ex.intents.correction = /(בעצם|טעיתי|התכוונתי|תשנ[והי]\s*ל|שנ[וי]\s*ל|במקום\s|לא,|לא\s+(?=\d)|סליחה,?\s*(?:זה|רציתי))/.test(t);
@@ -312,9 +405,40 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   for (const w of PARKING_WEAK) if (has(t, w)) sc.parking += 1;
   for (const w of STORE_WORDS) if (has(t, w)) sc["store-sign"] += w === "קפה" ? 1 : 3;
   if (/אותיות|ארגז\s*(?:אור|מואר)|לייטבוקס|שלט\s*מואר/.test(t)) sc["store-sign"] += 2;
+  sc["window-decal"] = decalScore(t);
   const best = (Object.entries(sc) as [Exclude<Journey, "general">, number][]).sort((a, b) => b[1] - a[1])[0];
   if (best && best[1] >= 2) ex.journey = best[0];
   if (PRIVATE_PARKING.some((w) => has(t, w)) && (sc.parking > 0 || ctx.journey === "parking")) ex.privateParking = true;
+
+  /* window decals: type, side, plain frosted field, vinyl colour */
+  ex.decal = sc["window-decal"] >= 7;
+  const decalCtx = ex.decal || ctx.journey === "window-decal" || ex.journey === "window-decal";
+  if (decalCtx) {
+    if (affirmed(ct, PERFORATED_RE) && (ONE_WAY_RE.test(ct) || !PERF_OTHER_RE.test(ct))) ex.decalType = "perforated";
+    else if (affirmed(ct, FROSTED_RE)) ex.decalType = "frosted";
+    else if (affirmed(ct, FULL_PRINT_RE)) ex.decalType = "full-print";
+    else if (affirmed(ct, CUT_VINYL_RE)) ex.decalType = "cut-vinyl";
+    else if (asked.has("decalType")) {
+      // bare answers to "which film?"
+      if (/^(?:ה)?(?:חיתוך|ויניל|אותיות)(?![\u0590-\u05FF])/.test(ct)) ex.decalType = "cut-vinyl";
+      else if (/^(?:ה)?(?:הדפסה|מודפס|מלאה|צבעוני)/.test(ct)) ex.decalType = "full-print";
+    }
+    if (sideIn(ct, SIDE_IN_RE) && !sideIn(ct, SIDE_OUT_RE)) ex.decalSide = "inside";
+    else if (sideIn(ct, SIDE_OUT_RE) && !sideIn(ct, SIDE_IN_RE)) ex.decalSide = "outside";
+    else if (asked.has("decalSide")) {
+      if (/^(?:מ|ב|מה)?(?:פנים|פנימי|פנימית)(?![\u0590-\u05FF])|^מצד\s*פנים/.test(ct)) ex.decalSide = "inside";
+      else if (/^(?:מ|ב|מה)?(?:חוץ|חיצוני|חיצונית)(?![\u0590-\u05FF])|^מצד\s*חוץ/.test(ct)) ex.decalSide = "outside";
+    }
+    if (new RegExp(`${DECAL_STICK}\\s*(?:\\S+\\s*){0,2}?(?:פנימית|פנימה)`).test(ct) && !ex.decalSide) ex.decalSide = "inside";
+    if (PLAIN_RE.test(ct) && (ex.decalType === "frosted" || asked.has("text"))) ex.decalPlain = true;
+    for (const [re, hex] of VINYL_COLORS) {
+      if (re.test(ct)) {
+        ex.vinylColor = hex;
+        break;
+      }
+    }
+    if (ex.decal) ex.style = "window-decal";
+  }
 
   /* dimensions */
   ex.dims = parseDimensions(text);
@@ -343,7 +467,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   if (/קומה\s*(?:שנייה|שניה|2|שלישית|3|גבוהה)|על\s*הגג|גג\s*המבנה|מנוף|פיגום/.test(t)) ex.installHeightM = Math.max(ex.installHeightM ?? 0, 4);
 
   /* quantity */
-  ex.quantity = parseQuantity(t, asked);
+  ex.quantity = parseQuantity(t, asked, decalCtx);
 
   /* arrow */
   const arrowCtx = /חץ|חצים/.test(ct) || asked.has("text") || asked.has("arrow") || ctx.journey === "parking" || ex.journey === "parking";
@@ -379,7 +503,9 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   }
 
   /* style & lighting */
-  if (/(הילה|halo|תאורה\s*אחורית|תאורת\s*רקע)/i.test(ct)) {
+  if (ex.style === "window-decal") {
+    // a window decal: nothing below names its style (a film is not lit, "זכוכית" is not a glass sign)
+  } else if (/(הילה|halo|תאורה\s*אחורית|תאורת\s*רקע)/i.test(ct)) {
     ex.style = "halo-letters";
     ex.lighting = "halo";
   } else if (/(ארגז\s*(?:אור|מואר)|לייטבוקס|lightbox|קופסת\s*אור)/i.test(ct)) {
@@ -415,9 +541,9 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   else if (/(על\s*ה?חזית|לחזית|בחזית|חזית\s*ה?(?:מבנה|בניין|הבניין|המבנה))/.test(t) && (ctx.journey === "banner" || ex.journey === "banner")) ex.usageNote = "תלייה על חזית";
 
   /* installation */
-  if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף)/.test(ct))
+  if (/(בלי\s*התקנה|ללא\s*התקנה|לא\s*צריך\s*התקנה|לא\s*צריכ[הים]\s*התקנה|נתקין\s*(?:לבד|בעצמנו)|אתקין\s*(?:לבד|בעצמי)|התקנה\s*עצמית|רק\s*משלוח|רק\s*ייצור|איסוף\s*עצמי|אאסוף|נדביק\s*(?:לבד|בעצמנו|אנחנו)|אדביק\s*(?:לבד|בעצמי)|הדבקה\s*עצמית|(?:בלי|ללא)\s*הדבקה|לא\s*צריכ?[הים]?\s*הדבקה)/.test(ct))
     ex.installNeeded = false;
-  else if (/(עם\s*התקנה|כולל\s*התקנה|צריך\s*התקנה|צריכ[הים]\s*התקנה|תתקינו|שתתקינו|מתקין|להתקין|התקנה\s*שלכם|התקנה\s*מקצועית)/.test(ct)) ex.installNeeded = true;
+  else if (/(עם\s*התקנה|כולל\s*התקנה|צריך\s*התקנה|צריכ[הים]\s*התקנה|תתקינו|שתתקינו|מתקין|להתקין|התקנה\s*שלכם|התקנה\s*מקצועית|עם\s*הדבקה|כולל\s*הדבקה|צריכ?[הים]?\s*הדבקה|תדביקו|שתדביקו|הדבקה\s*(?:שלכם|מקצועית)|מדביק(?![\u0590-\u05FF]))/.test(ct)) ex.installNeeded = true;
   if (/(יש\s*(?:נקודת\s*)?חשמל|נקודת\s*חשמל\s*קיימת|יש\s*שקע)/.test(t)) ex.electricityPoint = true;
   else if (/(אין\s*(?:נקודת\s*)?חשמל|אין\s*שקע)/.test(t)) ex.electricityPoint = false;
   const surf = /(?:על\s*)?(?:קיר\s*)?(גבס|בלוק|בטון|אבן|זכוכית|עמוד|גדר)/.exec(t);
@@ -458,6 +584,7 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
     !(i.question || i.compare || i.correction || i.unknownNeed || i.visualization || i.quote || i.handoff || i.outOfScope || i.greeting || i.yes || i.no || i.finish || i.restart) &&
     // an answer that names a style, a light colour or the installation is not the sign's wording ("לבן חם")
     !ex.style && !ex.colorTemperatureK && ex.installNeeded === undefined &&
+    !ex.decalType && !ex.decalSide && !ex.decalPlain && !(ex.vinylColor && ctx.journey === "window-decal") &&
     !/(אני|צריך|צריכה|רוצה|אפשר|יש\s*לי|תודה|\?)/.test(text);
   ex.logoOnly = LOGO_ONLY_RE.test(t);
   ex.text = parseSignText(text, bareAllowed ? asked : new Set());
@@ -466,7 +593,8 @@ export function extract(rawText: string, ctx: { lastAsked?: string[]; journey?: 
   const otherFacts =
     ex.dims.length || ex.widthCm || ex.quantity || ex.text || ex.material || ex.style || ex.lighting || ex.colorTemperatureK ||
     ex.installNeeded !== undefined || ex.installHeightM !== undefined || ex.electricityPoint !== undefined || ex.surface ||
-    ex.hasPrintReadyFile !== undefined || ex.businessType || Object.values(ex.intents).some(Boolean);
+    ex.hasPrintReadyFile !== undefined || ex.businessType || ex.decalType || ex.decalSide || ex.decalPlain ||
+    Object.values(ex.intents).some(Boolean);
   ex.city = parseCity(text, otherFacts ? new Set() : asked);
 
   /* finishing */
@@ -516,8 +644,10 @@ export function parseCity(rawText: string, asked: Set<string> = new Set()): stri
   return undefined;
 }
 
-function parseQuantity(t: string, asked: Set<string>): number | undefined {
-  const NOUN = "(?:שלטים|שלט|יחידות|יחידה|יח'|יח|שמשוניות|באנרים|עותקים|פריטים|חתיכות|דגלים|כאלה|כאלו|מהם|מהן)";
+function parseQuantity(t: string, asked: Set<string>, decal = false): number | undefined {
+  const NOUN = decal
+    ? "(?:שלטים|יחידות|יחידה|יח'|יח|עותקים|חתיכות|כאלה|כאלו|מהם|מהן|זגוגיות|זגוגית|חלונות|חלונות\\s*ראווה|ויטרינות|ויטרינה|מדבקות|מדבקה|שמשות|דלתות|חלקים|פאנלים|פנלים)"
+    : "(?:שלטים|שלט|יחידות|יחידה|יח'|יח|שמשוניות|באנרים|עותקים|פריטים|חתיכות|דגלים|כאלה|כאלו|מהם|מהן)";
   const m1 = new RegExp(`(\\d{1,5})\\s*${NOUN}(?![\\u0590-\\u05FF])`).exec(t);
   if (m1) return parseInt(m1[1], 10);
   const m2 = /כמות\s*(?:של\s*)?:?\s*(\d{1,5})/.exec(t) || /(?:^|\s)[x×](\d{1,4})(?:\s|$)/.exec(t);
@@ -525,8 +655,10 @@ function parseQuantity(t: string, asked: Set<string>): number | undefined {
   const m3 = new RegExp(`${NUM_WORD_RE.source}\\s*${NOUN}`).exec(t);
   if (m3) return NUMBER_WORDS[m3[1]];
   if (/(?:^|\s)(?:שלט|שמשונית|באנר)\s*(?:אחד|אחת)(?![֐-׿])/.test(t)) return 1;
+  if (decal && /(?:^|\s)ה?(?:חלון|ויטרינה|זגוגית|מדבקה|דלת)\s*(?:אחד|אחת)(?![֐-׿])/.test(t)) return 1;
+  if (decal && /זוג\s*(?:חלונות|ויטרינות|זגוגיות|דלתות)/.test(t)) return 2;
   if (/זוג\s*(?:שלטים|שמשוניות)/.test(t)) return 2;
-  if (asked.has("quantity")) {
+  if (asked.has("quantity") || asked.has("panes")) {
     const bare = /^\s*(\d{1,5})\s*$/.exec(t);
     if (bare) return parseInt(bare[1], 10);
     const word = new RegExp(`^\\s*${NUM_WORD_RE.source}\\s*$`).exec(t);
@@ -536,7 +668,7 @@ function parseQuantity(t: string, asked: Set<string>): number | undefined {
 }
 
 const TEXT_STOP =
-  /\s*(?:,|\.(?!\w)|!|\?|;)|\s+(?:עם\s+חץ|וחץ|חץ|ו?בגודל|ו?במידה|במידות|ו?מפח|ו?מאלוקובונד|ו?מפרספקס|ו?מזכוכית|ו?על\s+רקע|בצבע|באותיות|ו?בכמות|\d+\s*(?:על|x|X|×)|ש?יהיה\s+מואר|מואר|ו?בלי\s+חץ|ו?ללא\s+חץ)/;
+  /\s*(?:,|\.(?!\w)|!|\?|;)|\s+(?:עם\s+חץ|וחץ|חץ|ו?בגודל|ו?במידה|במידות|ו?מפח|ו?מאלוקובונד|ו?מפרספקס|ו?מזכוכית|ו?על\s+רקע|בצבע|באותיות|ו?בכמות|\d+\s*(?:על|x|X|×)|ש?יהיה\s+מואר|מואר|ו?בלי\s+חץ|ו?ללא\s+חץ|ו?על\s+ה?(?:חלון|חלונות|זכוכית|ויטרינה|דלת|זגוגית)|ו?(?:מבפנים|מבחוץ)|ו?בויניל|ו?בחיתוך|ו?ב?מדבק(?:ה|ות))/;
 
 export function parseSignText(rawText: string, asked: Set<string> = new Set()): string | undefined {
   const text = normalize(rawText);

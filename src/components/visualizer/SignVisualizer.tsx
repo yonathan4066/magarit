@@ -26,9 +26,10 @@ import {
   Loader2,
   FileUp,
 } from "lucide-react";
-import type { LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
+import type { DecalSide, DecalType, LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
 import { cn } from "@/lib/utils";
 import {
+  DECAL_FILM_LABEL,
   LIGHTING_LABELS,
   STYLE_DEFAULTS,
   STYLE_LABELS,
@@ -42,6 +43,7 @@ import {
   type DesignVariant,
   type SignPlacement,
 } from "@/lib/visualizer";
+import { decalEnvelope } from "@/lib/visualizer/decal";
 import { downloadDataUrl, exportSvgToPng } from "@/lib/visualizer/export";
 import { SceneSvg } from "./SceneSvg";
 
@@ -92,7 +94,22 @@ const LETTER_SWATCHES = [
   { name: "אדום", fg: "#c8102e", bg: "#ffffff" },
   { name: "כחול", fg: "#0b4ea2", bg: "#ffffff" },
 ];
-const STYLES = Object.keys(STYLE_DEFAULTS) as SignStyle[];
+// a window film is its own journey: the sign-type picker never offers it, the decal picker offers the films
+const STYLES = (Object.keys(STYLE_DEFAULTS) as SignStyle[]).filter((s) => s !== "window-decal");
+/** cut-vinyl colours (the same six the chat offers) */
+const VINYL_SWATCHES = [
+  { name: "לבן", fg: "#ffffff" },
+  { name: "שחור", fg: "#111111" },
+  { name: "זהב", fg: "#c9a227" },
+  { name: "כסף", fg: "#b8bcc2" },
+  { name: "אדום", fg: "#d62828" },
+  { name: "כחול", fg: "#1d4ed8" },
+];
+const DECAL_TYPES = Object.keys(DECAL_FILM_LABEL) as DecalType[];
+const DECAL_SIDES: [DecalSide, string][] = [
+  ["inside", "מבפנים"],
+  ["outside", "מבחוץ"],
+];
 const TEMPS = [3000, 4000, 6500] as const;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -200,9 +217,10 @@ export function SignVisualizer({
     [],
   );
 
+  const decal = sign.decal;
   const toggleNight = (v: boolean) => {
     setNight(v);
-    setAnnounce(v ? "מצב לילה — השלט מוצג מואר" : "מצב יום");
+    setAnnounce(v ? (decal ? "מצב לילה — החנות מוארת מבפנים" : "מצב לילה — השלט מוצג מואר") : "מצב יום");
   };
 
   /* ── export ── */
@@ -243,7 +261,7 @@ export function SignVisualizer({
     return {
       cx: scene.signX / c.width,
       cy: scene.signY / c.height,
-      w: (sign.widthCm * scene.pxPerCm * (c.width / 1600)) / c.width,
+      w: (decalEnvelope(sign).widthCm * scene.pxPerCm * (c.width / 1600)) / c.width,
     };
   };
   const toSvg = (
@@ -370,19 +388,26 @@ export function SignVisualizer({
 
   const lightingOptions = allowedLighting(sign.style);
   const swatches = isLetterStyle(sign.style) ? LETTER_SWATCHES : BOX_SWATCHES;
-  const nightNote =
-    night && sign.lighting === "none"
-      ? "השלט ללא תאורה — בלילה הוא נראה רק באור הסביבה"
-      : null;
+  const nightNote = !night
+    ? null
+    : decal
+      ? "בלילה ההדמיה מניחה שהחנות מוארת מבפנים — כך המדבקה נראית מהרחוב"
+      : sign.lighting === "none"
+        ? "השלט ללא תאורה — בלילה הוא נראה רק באור הסביבה"
+        : null;
+  const patchDecal = (d: Partial<NonNullable<ProjectSpec["decal"]>>) =>
+    patch({ style: "window-decal", decal: { ...(merged.decal ?? {}), ...d } });
   const stageMaxH = compact ? "46vh" : full ? "72vh" : "60vh";
   // width-first in the accessible name too: the numbers sit in an LTR isolate (M5)
-  const sceneTitle = `הדמיה: ${STYLE_LABELS[sign.style]}${sign.text ? ` "${sign.text}"` : sign.logoUrl ? " — הלוגו שלכם" : ""} \u2066${sign.widthCm} × ${sign.heightCm}\u2069 ס״מ, ${night ? "לילה" : "יום"}`;
+  const sceneTitle = decal
+    ? `הדמיה: ${DECAL_FILM_LABEL[decal.type]} על חלון ראווה${sign.text ? ` "${sign.text}"` : ""} — ${decal.panes > 1 ? `${decal.panes} זגוגיות של ` : ""}\u2066${sign.widthCm} × ${sign.heightCm}\u2069 ס״מ, ${night ? "לילה" : "יום"}`
+    : `הדמיה: ${STYLE_LABELS[sign.style]}${sign.text ? ` "${sign.text}"` : sign.logoUrl ? " — הלוגו שלכם" : ""} \u2066${sign.widthCm} × ${sign.heightCm}\u2069 ס״מ, ${night ? "לילה" : "יום"}`;
 
   return (
     <section
       data-theme="night"
       data-visualizer={variant}
-      aria-label="הדמיית שלט"
+      aria-label={decal ? "הדמיית מדבקה לחלון ראווה" : "הדמיית שלט"}
       className={cn(
         "vz @container relative overflow-hidden rounded-[var(--radius-lg)] bg-graphite text-mist",
         "ring-1 ring-white/10",
@@ -501,7 +526,7 @@ export function SignVisualizer({
               cx: clamp((e.clientX - r.left) / r.width, 0, 1),
               cy: clamp((e.clientY - r.top) / r.height, 0, 1),
             });
-            setAnnounce("השלט הוזז למקום שנבחר");
+            setAnnounce(decal ? "המדבקה הוזזה למקום שנבחר" : "השלט הוזז למקום שנבחר");
           }}
         >
           {(["day", "night"] as const).map((mode) => {
@@ -531,8 +556,8 @@ export function SignVisualizer({
                       ? {
                           tabIndex: 0,
                           role: "group",
-                          "aria-roledescription": "שלט ניתן להזזה",
-                          "aria-label": "מיקום השלט על התמונה",
+                          "aria-roledescription": decal ? "מדבקה ניתנת להזזה" : "שלט ניתן להזזה",
+                          "aria-label": decal ? "מיקום המדבקה על התמונה" : "מיקום השלט על התמונה",
                           "aria-describedby": `${uid}-sign-hint`,
                           onPointerDown: onSignPointerDown,
                           onPointerMove: onSignPointerMove,
@@ -640,29 +665,46 @@ export function SignVisualizer({
       {/* ── spec line ── */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 px-3 py-2 text-[0.75rem] text-steel">
         <span className="font-medium text-mist">
-          {STYLE_LABELS[sign.style]}
+          {decal ? DECAL_FILM_LABEL[decal.type] : STYLE_LABELS[sign.style]}
+          {decal?.assumedType ? <span className="font-normal text-steel"> (לדוגמה)</span> : null}
         </span>
         <span className="text-mist">
-          <span className="num">
+          {decal && decal.panes > 1 ? `${decal.panes} זגוגיות, ` : null}
+          <span className="num" dir="ltr">
             {sign.widthCm} × {sign.heightCm}
           </span>
           &nbsp;ס״מ
+          {decal && decal.panes > 1 ? " כל אחת" : null}
           {sign.assumedDims ? <span className="text-steel"> (משוער)</span> : null}
         </span>
-        <span aria-hidden>·</span>
-        <span>
-          {sign.artwork ? "לפי הקובץ שלכם" : sign.materialLabel}
-          {sign.assumedMaterial && !sign.artwork ? " (לדוגמה)" : null}
-        </span>
-        <span aria-hidden>·</span>
-        <span>
-          {LIGHTING_LABELS[sign.lighting]}
-          {sign.lighting !== "none" ? (
-            <>{" "}<span className="num">{sign.temperatureK}K</span></>
-          ) : null}
-        </span>
+        {decal ? (
+          <>
+            <span aria-hidden>·</span>
+            <span>
+              {decal.side === "inside" ? "הדבקה מבפנים" : "הדבקה מבחוץ"}
+              {decal.assumedSide ? " (לדוגמה)" : null}
+            </span>
+          </>
+        ) : (
+          <>
+            <span aria-hidden>·</span>
+            <span>
+              {sign.artwork ? "לפי הקובץ שלכם" : sign.materialLabel}
+              {sign.assumedMaterial && !sign.artwork ? " (לדוגמה)" : null}
+            </span>
+            <span aria-hidden>·</span>
+            <span>
+              {LIGHTING_LABELS[sign.lighting]}
+              {sign.lighting !== "none" ? (
+                <>{" "}<span className="num">{sign.temperatureK}K</span></>
+              ) : null}
+            </span>
+          </>
+        )}
         {/* logo-only letters have no text → no letter height (closure N-E: "~0 ס״מ") */}
-        {isLetterStyle(sign.style) && !sign.artwork && Math.round(sign.font.letterHeightCm) >= 1 ? (
+        {(isLetterStyle(sign.style) || decal?.type === "cut-vinyl" || decal?.type === "frosted") &&
+        !sign.artwork &&
+        Math.round(sign.font.letterHeightCm) >= 1 ? (
           <>
             <span aria-hidden>·</span>
             <span>
@@ -794,18 +836,44 @@ export function SignVisualizer({
             </div>
           ) : (
             <label className="grid gap-1 text-[0.75rem] text-steel">
-              טקסט על השלט
+              {decal ? "כיתוב על המדבקה" : "טקסט על השלט"}
               <input
                 type="text"
                 dir="rtl"
                 maxLength={40}
                 value={merged.text ?? ""}
                 placeholder={sign.text || "שם העסק"}
-                onChange={(e) => patch({ text: e.target.value }, true)}
+                onChange={(e) =>
+                  patch(decal ? { text: e.target.value, decal: { ...(merged.decal ?? {}), plain: false } } : { text: e.target.value }, true)
+                }
                 className="h-9 rounded-[var(--radius-sm)] bg-ink px-2.5 text-[0.9375rem] text-chalk ring-1 ring-white/15 placeholder:text-steel focus:ring-amber/70 focus:outline-none"
               />
             </label>
           )}
+          {decal ? (
+            <label className="grid gap-1 text-[0.75rem] text-steel">
+              סוג המדבקה
+              <select
+                value={decal.type}
+                onChange={(e) => {
+                  const type = e.target.value as DecalType;
+                  patch({
+                    style: "window-decal",
+                    decal: { ...(merged.decal ?? {}), type },
+                    material: DECAL_FILM_LABEL[type],
+                    lighting: "none",
+                  });
+                }}
+                className="h-9 rounded-[var(--radius-sm)] bg-ink px-2 text-[0.875rem] text-chalk ring-1 ring-white/15 focus:ring-amber/70 focus:outline-none"
+              >
+                {DECAL_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {DECAL_FILM_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
           <label className="grid gap-1 text-[0.75rem] text-steel">
             סוג שלט
             <select
@@ -823,8 +891,47 @@ export function SignVisualizer({
               ))}
             </select>
           </label>
+          )}
 
-          {byFile ? null : (
+          {decal ? (
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-[0.75rem] text-steel">צד ההדבקה</legend>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {DECAL_SIDES.map(([side, label]) => (
+                  <Chip key={side} pressed={!decal.assumedSide && decal.side === side} onClick={() => patchDecal({ side })}>
+                    {label}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+
+          {decal && decal.type === "cut-vinyl" && !byFile ? (
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-[0.75rem] text-steel">צבע הוויניל</legend>
+              <div className="flex flex-wrap gap-1.5">
+                {VINYL_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.name}
+                    type="button"
+                    aria-pressed={sign.fg === sw.fg}
+                    aria-label={sw.name}
+                    title={sw.name}
+                    onClick={() => patch({ colors: { foreground: sw.fg, background: sw.fg } })}
+                    className={cn(
+                      "relative grid size-8 place-items-center rounded-full ring-1 transition",
+                      sign.fg === sw.fg ? "ring-2 ring-amber" : "ring-white/20 hover:ring-white/50",
+                    )}
+                    style={{ background: "#3a3a40" }}
+                  >
+                    <span className="block size-3.5 rounded-full ring-1 ring-black/20" style={{ background: sw.fg }} />
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+
+          {byFile || decal ? null : (
           <fieldset className="grid gap-1">
             <legend className="mb-1 text-[0.75rem] text-steel">
               {isLetterStyle(sign.style) ? "צבע אותיות" : "צבעים"}
@@ -868,11 +975,11 @@ export function SignVisualizer({
           )}
 
           <fieldset className="grid gap-1">
-            <legend className="mb-1 text-[0.75rem] text-steel">גודל</legend>
+            <legend className="mb-1 text-[0.75rem] text-steel">{decal ? "מידות הזגוגית" : "גודל"}</legend>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="הקטנת השלט ב-10%"
+                aria-label={decal ? "הקטנת המדבקה ב-10%" : "הקטנת השלט ב-10%"}
                 onClick={() =>
                   patch(scaleDims(sign.widthCm, sign.heightCm, 0.9))
                 }
@@ -891,7 +998,7 @@ export function SignVisualizer({
               </span>
               <button
                 type="button"
-                aria-label="הגדלת השלט ב-10%"
+                aria-label={decal ? "הגדלת המדבקה ב-10%" : "הגדלת השלט ב-10%"}
                 onClick={() =>
                   patch(scaleDims(sign.widthCm, sign.heightCm, 1.1))
                 }
@@ -902,6 +1009,7 @@ export function SignVisualizer({
             </div>
           </fieldset>
 
+          {decal ? null : (
           <fieldset className="grid gap-1 sm:col-span-2">
             <legend className="mb-1 text-[0.75rem] text-steel">תאורה</legend>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -948,10 +1056,11 @@ export function SignVisualizer({
               ) : null}
             </div>
           </fieldset>
+          )}
 
           {isPhoto ? (
             <label className="grid gap-1 text-[0.75rem] text-steel sm:col-span-2">
-              גודל השלט על התמונה (גררו את השלט כדי להזיז)
+              {decal ? "גודל המדבקה על התמונה (גררו את המדבקה כדי להתאים לזכוכית)" : "גודל השלט על התמונה (גררו את השלט כדי להזיז)"}
               <input
                 type="range"
                 min={5}
@@ -1013,7 +1122,9 @@ export function SignVisualizer({
       </p>
       {isPhoto ? (
         <p id={`${uid}-sign-hint`} className="sr-only">
-          חצים להזזה, Shift+חץ לצעד גדול, פלוס ומינוס לשינוי גודל. אפשר גם להקיש על התמונה כדי להציב שם את השלט.
+          {decal
+            ? "חצים להזזה, Shift+חץ לצעד גדול, פלוס ומינוס לשינוי גודל. אפשר גם להקיש על התמונה כדי להציב שם את המדבקה."
+            : "חצים להזזה, Shift+חץ לצעד גדול, פלוס ומינוס לשינוי גודל. אפשר גם להקיש על התמונה כדי להציב שם את השלט."}
         </p>
       ) : null}
     </section>

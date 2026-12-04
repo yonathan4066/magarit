@@ -1,5 +1,7 @@
 import type { Ref, SVGProps } from "react";
+import { decalEnvelope, paneRects } from "@/lib/visualizer/decal";
 import type { SceneSpec } from "@/lib/visualizer/types";
+import { DecalGlazing } from "./DecalGlass";
 import { Backdrop, Figure } from "./scenes";
 import { SIGN_FONT, SignBody } from "./SignBody";
 
@@ -48,8 +50,11 @@ export function SceneSvg({
 }: SceneSvgProps) {
   const c = scene.camera;
   const s = signScale(scene);
-  const sw = scene.sign.widthCm * s;
-  const sh = scene.sign.heightCm * s;
+  const decal = scene.sign.decal;
+  // a window decal group spans all its drawn panes (and the mullions between them)
+  const env = decalEnvelope(scene.sign);
+  const sw = env.widthCm * s;
+  const sh = env.heightCm * s;
   const id = idPrefix.replace(/[^a-zA-Z0-9_-]/g, "");
   const thumb = quality === "thumb";
   const photo = scene.photo;
@@ -118,12 +123,28 @@ export function SceneSvg({
           {...signProps}
           transform={`translate(${scene.signX} ${scene.signY}) scale(${s})`}
         >
-          <SignBody
-            sign={scene.sign}
-            night={night}
-            id={`${id}-sg`}
-            quality={quality}
-          />
+          {decal ? (
+            <DecalGlazing
+              sign={scene.sign}
+              night={night}
+              id={`${id}-sg`}
+              quality={quality}
+              photo={
+                photo
+                  ? { url: photo.url, width: photo.width, height: photo.height, signX: scene.signX, signY: scene.signY, scale: s }
+                  : undefined
+              }
+              // perforation dots ≈ 1/260 of the view: always visible as a fine screen, never a grey smudge
+              dotPitch={(c.width * Math.max(1, labelScale)) / 260 / s}
+            />
+          ) : (
+            <SignBody
+              sign={scene.sign}
+              night={night}
+              id={`${id}-sg`}
+              quality={quality}
+            />
+          )}
         </g>
       ) : null}
 
@@ -172,7 +193,9 @@ export function SceneSvg({
         pointerEvents="none"
       />
 
-      {showDims && !hideSign && !thumb ? (
+      {showDims && !hideSign && !thumb && decal ? (
+        <DecalDims scene={scene} s={s} camW={c.width * labelScale} night={night || !!photo} />
+      ) : showDims && !hideSign && !thumb ? (
         <DimensionLines
           x={scene.signX}
           y={scene.signY}
@@ -308,6 +331,89 @@ export function DimensionLines({
         fs={fs}
         night={night}
       />
+    </g>
+  );
+}
+
+/**
+ * Window decals: the width over every drawn pane (each pane is the ordered size), the height beside the last pane,
+ * and the number of panes above the group when there is more than one.
+ */
+function DecalDims({ scene, s, camW, night }: { scene: SceneSpec; s: number; camW: number; night: boolean }) {
+  const sign = scene.sign;
+  const d = sign.decal!;
+  const panes = paneRects(sign);
+  const fs = camW * 0.0165;
+  const label = `${Math.round(sign.widthCm)} ס״מ`;
+  const labelW = fs * (0.62 * label.length + 0.9);
+  // every pane gets its width when the labels fit; otherwise only the last pane does
+  const each = panes.length > 1 && sign.widthCm * s >= labelW * 1.25;
+  const last = panes[panes.length - 1];
+  const world = (r: { x: number; y: number; w: number; h: number }) => ({
+    x: scene.signX + (r.x + r.w / 2) * s,
+    y: scene.signY + (r.y + r.h / 2) * s,
+    w: r.w * s,
+    h: r.h * s,
+  });
+  const lw = world(last);
+  const top = scene.signY - (sign.heightCm * s) / 2;
+  const count = d.panes > 1 ? `${d.panes} זגוגיות, כל אחת ${Math.round(sign.widthCm)} × ${Math.round(sign.heightCm)} ס״מ` : "";
+  const countW = fs * 0.86 * (0.62 * count.length + 0.9);
+  return (
+    <g pointerEvents="none" data-decal-dims="">
+      <DimensionLines x={lw.x} y={lw.y} w={lw.w} h={lw.h} widthCm={sign.widthCm} heightCm={sign.heightCm} camW={camW} night={night} />
+      {each
+        ? panes.slice(0, -1).map((p, i) => {
+            const r = world(p);
+            return <WidthDim key={i} x={r.x} w={r.w} top={top} fs={fs} camW={camW} night={night} text={label} />;
+          })
+        : null}
+      {count ? (
+        <g>
+          <rect
+            x={scene.signX - countW / 2}
+            y={top - fs * 1.5 - fs * 2.6}
+            width={countW}
+            height={fs * 1.5}
+            rx={fs * 0.75}
+            fill={night ? "#1b1b1e" : "#1b1b1e"}
+            opacity={0.88}
+          />
+          <text
+            x={scene.signX}
+            y={top - fs * 2.6 - fs * 0.42}
+            fontSize={fs * 0.86}
+            fontFamily={SIGN_FONT}
+            fontWeight={600}
+            textAnchor="middle"
+            direction="rtl"
+            fill="#fbfaf8"
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {count}
+          </text>
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** a width dimension above one pane (same drawing as DimensionLines' top line) */
+function WidthDim({ x, w, top, fs, camW, night, text }: { x: number; w: number; top: number; fs: number; camW: number; night: boolean; text: string }) {
+  const gap = fs * 1.5;
+  const dy = top - gap;
+  const t = fs * 0.4;
+  const sw = camW * 0.0011;
+  const left = x - w / 2;
+  const right = x + w / 2;
+  return (
+    <g>
+      <g stroke={night ? "#d9d7d2" : "#1b1b1e"} strokeWidth={sw} fill="none" opacity={0.9}>
+        <path d={`M${left} ${top - fs * 0.3}V${dy - t}M${right} ${top - fs * 0.3}V${dy - t}`} opacity={0.55} />
+        <path d={`M${left} ${dy}H${right}`} />
+        <path d={`M${left - t} ${dy + t}L${left + t} ${dy - t}M${right - t} ${dy + t}L${right + t} ${dy - t}`} strokeWidth={sw * 1.8} />
+      </g>
+      <DimLabel x={x} y={dy} text={text} fs={fs} night={night} />
     </g>
   );
 }

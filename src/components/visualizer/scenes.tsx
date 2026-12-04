@@ -1,3 +1,5 @@
+import { FRAME_CM, decalEnvelope, decalSillCm } from "@/lib/visualizer/decal";
+import { SHOPWINDOW_DOOR } from "@/lib/visualizer/scene";
 import type {
   SceneCamera,
   SceneFigure,
@@ -42,6 +44,8 @@ export function Backdrop(props: BackdropProps) {
       return <ParkingOutdoor {...props} />;
     case "lobby":
       return <Lobby {...props} />;
+    case "shopwindow":
+      return <Shopwindow {...props} />;
   }
 }
 
@@ -380,6 +384,115 @@ function Storefront({ scene, night, id, thumb }: BackdropProps) {
         height={10}
         fill={night ? "#0f0f11" : "#a9a398"}
       />
+    </g>
+  );
+}
+
+/* ───────────────────────────── display window (window decals) ───────────────────────────── */
+
+/**
+ * A shopfront around a display window: stone-clad façade, a lintel over the glazing, a stall riser under it, the
+ * entrance door to its left and the pavement. The glazing itself (frame, glass, interior, film) is DecalGlazing,
+ * drawn by the sign layer at (signX, signY).
+ */
+function Shopwindow({ scene, night, id, thumb }: BackdropProps) {
+  const e = ext(scene.camera);
+  const env = decalEnvelope(scene.sign);
+  const H = env.heightCm;
+  const sill = decalSillCm(H);
+  const gl = scene.signX - env.widthCm / 2 - FRAME_CM;
+  const gr = scene.signX + env.widthCm / 2 + FRAME_CM;
+  const gt = scene.signY - H / 2 - FRAME_CM;
+  const gb = -sill + FRAME_CM; // bottom rail's lower edge
+  const door = SHOPWINDOW_DOOR;
+  const dr = gl - door.gap;
+  const dl = dr - door.w;
+  const wall = night ? "#1c1b1e" : "#e4ded3";
+  const frame = night ? "#141416" : "#2f3034";
+  const cladTop = Math.min(gt - 40, -door.h - 40);
+  return (
+    <g>
+      <defs>
+        <pattern id={`${id}-stone`} width={90} height={45} patternUnits="userSpaceOnUse">
+          <path
+            d="M0 44.6H90M45 0V22.5M0 22.5H90M0 22.5V45"
+            stroke="#000"
+            strokeOpacity={night ? 0.28 : 0.07}
+            strokeWidth={0.8}
+            fill="none"
+          />
+        </pattern>
+        <linearGradient id={`${id}-walk`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={night ? "#151517" : "#d3cfc7"} />
+          <stop offset="1" stopColor={night ? "#0c0c0d" : "#bdb8ae"} />
+        </linearGradient>
+        <linearGradient id={`${id}-dglass`} x1="0" y1="0" x2="0.3" y2="1">
+          {night ? (
+            <>
+              <stop offset="0" stopColor="#6b5034" />
+              <stop offset="1" stopColor="#3a2a1b" />
+            </>
+          ) : (
+            <>
+              <stop offset="0" stopColor="#7f8b93" />
+              <stop offset="1" stopColor="#4b5359" />
+            </>
+          )}
+        </linearGradient>
+        <radialGradient id={`${id}-spill`} cx="0.5" cy="0" r="0.6">
+          <stop offset="0" stopColor="#ffcf8a" stopOpacity={0.3} />
+          <stop offset="1" stopColor="#ffcf8a" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id={`${id}-refl`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.5" stopColor="#fff" stopOpacity={night ? 0.04 : 0.22} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      {/* façade: render above, stone cladding on the shop level */}
+      <rect x={e.x0} y={e.y0} width={e.x1 - e.x0} height={-e.y0} fill={wall} />
+      {!thumb ? <rect x={e.x0} y={cladTop} width={e.x1 - e.x0} height={-cladTop} fill={`url(#${id}-stone)`} /> : null}
+      <rect x={e.x0} y={cladTop - 14} width={e.x1 - e.x0} height={14} fill={night ? "#121214" : "#d3ccc0"} />
+      <rect x={e.x0} y={cladTop} width={e.x1 - e.x0} height={4} fill="#000" opacity={night ? 0.4 : 0.1} />
+      {/* lintel over the display window */}
+      <rect x={gl - 16} y={gt - 16} width={gr - gl + 32} height={16} fill={night ? "#18171a" : "#cfc8bb"} />
+      <rect x={gl - 16} y={gt - 2} width={gr - gl + 32} height={2} fill="#000" opacity={night ? 0.5 : 0.14} />
+      {/* stall riser under the glazing */}
+      {sill > FRAME_CM ? (
+        <g>
+          <rect x={gl - 6} y={gb} width={gr - gl + 12} height={-gb} fill={night ? "#121113" : "#8f897f"} />
+          <rect x={gl - 10} y={gb - 4} width={gr - gl + 20} height={5} fill={night ? "#1d1c1f" : "#d8d2c7"} />
+          <rect x={gl - 6} y={gb + 1} width={gr - gl + 12} height={3} fill="#000" opacity={night ? 0.4 : 0.15} />
+        </g>
+      ) : null}
+      {/* entrance door 100 × 225 cm */}
+      <rect x={dl - 6} y={-door.h - 6} width={door.w + 12} height={door.h + 6} fill={frame} />
+      <rect x={dl} y={-door.h} width={door.w} height={door.h} fill={`url(#${id}-dglass)`} />
+      <rect x={dl} y={-door.h} width={door.w} height={door.h} fill={`url(#${id}-refl)`} />
+      <rect x={dl} y={-door.h * 0.18} width={door.w} height={door.h * 0.18} fill={frame} opacity={0.9} />
+      <rect x={dr - 16} y={-door.h * 0.58} width={3} height={door.h * 0.26} rx={1.5} fill={night ? "#5a5b60" : "#d9d7d2"} />
+      {night ? <rect x={dl - 30} y={-4} width={door.w + 60} height={4} fill="#ffcf8a" opacity={0.08} /> : null}
+      {/* pavement & curb */}
+      <rect x={e.x0} y={0} width={e.x1 - e.x0} height={e.y1} fill={`url(#${id}-walk)`} />
+      {!thumb
+        ? Array.from({ length: Math.ceil((e.x1 - e.x0) / 40) + 1 }, (_, i) => {
+            const x = Math.floor(e.x0 / 40) * 40 + i * 40;
+            return (
+              <path
+                key={i}
+                d={`M${x} 0l${(x - scene.signX) * 0.12} ${e.y1}`}
+                stroke="#000"
+                strokeOpacity={night ? 0.3 : 0.06}
+                strokeWidth={0.8}
+              />
+            );
+          })
+        : null}
+      {night ? (
+        <ellipse cx={scene.signX} cy={0} rx={(gr - gl) * 0.62} ry={70} fill={`url(#${id}-spill)`} />
+      ) : null}
+      <rect x={e.x0} y={0} width={e.x1 - e.x0} height={3} fill="#000" opacity={night ? 0.5 : 0.12} />
+      <rect x={e.x0} y={52} width={e.x1 - e.x0} height={10} fill={night ? "#0f0f11" : "#a9a398"} />
     </g>
   );
 }

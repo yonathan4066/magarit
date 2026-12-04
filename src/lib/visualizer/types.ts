@@ -1,5 +1,7 @@
 import type {
   Arrow,
+  DecalSide,
+  DecalType,
   Journey,
   LightingMode,
   SignStyle,
@@ -13,6 +15,7 @@ export type SceneKind =
   | "parking-indoor"
   | "parking-outdoor"
   | "lobby"
+  | "shopwindow"
   | "photo";
 
 export type MaterialLook =
@@ -77,6 +80,26 @@ export interface SignRender {
   /** banner-only finishing */
   grommets: boolean;
   reflective: boolean;
+  /**
+   * Window decal (style "window-decal"): widthCm × heightCm is ONE pane; the group is `panes` panes side by side,
+   * `mullionCm` apart (see decalEnvelope). Only present for window decals.
+   */
+  decal?: SignDecal;
+}
+
+export interface SignDecal {
+  type: DecalType;
+  side: DecalSide;
+  /** panes the customer ordered (project quantity) */
+  panes: number;
+  /** panes drawn side by side (capped so each stays legible) */
+  drawnPanes: number;
+  /** frosted film with no clear lettering */
+  plain: boolean;
+  /** the film type / side were not chosen yet (drawn as an example) */
+  assumedType: boolean;
+  assumedSide: boolean;
+  mullionCm: number;
 }
 
 export interface SceneCamera {
@@ -144,5 +167,7 @@ export interface DesignVariant {
     material: string;
     lighting: LightingMode;
     variant: number;
+    /** window decals: the film the alternative uses */
+    decal?: { type: DecalType; side?: DecalSide; plain?: boolean };
   };
 }

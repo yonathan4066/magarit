@@ -5,7 +5,7 @@
 import type { Product } from "@/lib/catalog";
 import { colorTemperatures, materialByKey, printFileRequirements } from "./knowledge";
 import { fmtDims } from "./nlu";
-import type { ProjectSpec, SignStyle, UIBlock } from "./types";
+import type { DecalType, ProjectSpec, SignStyle, UIBlock } from "./types";
 
 export type SlotKey =
   | "photo"
@@ -27,7 +27,9 @@ export type SlotKey =
   | "colors"
   | "environment"
   | "branches"
-  | "brandBook";
+  | "brandBook"
+  | "decalType"
+  | "decalSide";
 
 export interface SlotDef {
   key: SlotKey;
@@ -97,6 +99,8 @@ export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
   environment: { key: "environment", label: "פנים או חוץ", filled: (p) => !!p.environment },
   branches: { key: "branches", label: "מספר סניפים", filled: (p) => p.branches !== undefined },
   brandBook: { key: "brandBook", label: "ספר מותג / לוגו", filled: (p) => hasAtt(p, "brand-book", "logo") || p.design?.hasBrandBook !== undefined },
+  decalType: { key: "decalType", label: "סוג המדבקה", filled: (p) => !!p.decal?.type },
+  decalSide: { key: "decalSide", label: "צד ההדבקה (פנים / חוץ)", filled: (p) => !!p.decal?.side },
   // optional, never blocks the summary — offered once inside the install-details ask or next to the summary
   installCity: { key: "installCity", label: "עיר ההתקנה", filled: (p) => !!p.installation?.city || p.installation?.needed !== true },
 };
@@ -104,6 +108,42 @@ export const SLOT_DEFS: Record<SlotKey, Omit<SlotDef, "required">> = {
 function slot(key: SlotKey, required = true): SlotDef {
   return { ...SLOT_DEFS[key], required };
 }
+
+/* ───────── window decals (מדבקות לחלון ראווה) ───────── */
+
+export const DECAL_TYPE_LABEL: Record<DecalType, string> = {
+  "cut-vinyl": "חיתוך ויניל",
+  "full-print": "הדפסה מלאה",
+  frosted: "ויניל חלבי (אמרקי)",
+  perforated: "ויניל מחורר (One Way Vision)",
+};
+/** the material line a decal type writes to the spec (also the quote's "חומר") */
+export const DECAL_MATERIAL: Record<DecalType, string> = {
+  "cut-vinyl": "ויניל חיתוך",
+  "full-print": "ויניל מודפס",
+  frosted: "ויניל חלבי (אמרקי)",
+  perforated: "ויניל מחורר (One Way Vision)",
+};
+/** decal slots read differently: the size is per pane, the quantity is panes, the installation is the application */
+const DECAL_LABEL: Partial<Record<SlotKey, string>> = {
+  dims: "מידות הזגוגית",
+  quantity: "מספר זגוגיות",
+  text: "כיתוב / לוגו",
+  colors: "צבע הוויניל",
+  install: "הדבקה או משלוח",
+  installDetails: "קומה / גובה ההדבקה",
+  designFile: "קובץ גרפיקה",
+  photo: "תמונת החלון",
+};
+function decalSlot(key: SlotKey, required = true): SlotDef {
+  const def = slot(key, required);
+  const label = DECAL_LABEL[key];
+  if (key === "text") return { ...def, label: label!, filled: (p) => SLOT_DEFS.text.filled(p) || !!p.decal?.plain };
+  if (key === "installDetails") return { ...def, label: label!, filled: (p) => p.installation?.needed === false || p.installation?.heightM !== undefined };
+  return label ? { ...def, label } : def;
+}
+/** printed films (full print, perforated) are produced from a graphic file; cut and frosted films from text / logo */
+export const decalPrinted = (p: Pick<ProjectSpec, "decal">) => p.decal?.type === "full-print" || p.decal?.type === "perforated";
 
 /** Ordered slot list for the current project. */
 export function slotsFor(p: ProjectSpec, product: Product | undefined, segment?: string): SlotDef[] {
@@ -117,6 +157,20 @@ export function slotsFor(p: ProjectSpec, product: Product | undefined, segment?:
     const list = [slot("dims"), slot("quantity"), slot("finishing"), slot("usage"), slot("designFile")];
     if (p.design?.hasPrintReadyFile) list.push(slot("designUpload", false));
     if (p.design?.needsDesign && !designer) list.push(slot("designAssets", false), slot("text"), slot("colors", false));
+    return list;
+  }
+  if (p.journey === "window-decal") {
+    const list = [decalSlot("decalType"), decalSlot("photo", false), decalSlot("dims"), decalSlot("quantity")];
+    if (decalPrinted(p)) {
+      list.push(decalSlot("designFile"));
+      if (p.design?.hasPrintReadyFile) list.push(slot("designUpload", false));
+      if (p.design?.needsDesign && !designer) list.push(slot("designAssets", false), decalSlot("text"));
+    } else {
+      list.push(decalSlot("text"));
+      if (p.decal?.type !== "frosted") list.push(decalSlot("colors", false));
+    }
+    list.push(decalSlot("decalSide"), decalSlot("install"));
+    if (p.installation?.needed) list.push(decalSlot("installDetails"));
     return list;
   }
   if (p.journey === "store-sign") {
@@ -154,6 +208,7 @@ export function styleForProduct(id?: number): SignStyle | undefined {
   if (id === 26) return "neon-flex";
   if (id >= 64 && id <= 71) return "banner";
   if (id === 108 || id === 194) return "parking-sign";
+  if (id === 197) return "window-decal";
   if ([32, 33, 34, 35, 38, 40, 42, 43].includes(id)) return "panel";
   return undefined;
 }
@@ -168,7 +223,15 @@ const PARKING_ARROWS = [
 ];
 
 export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefined, segment?: string, opts: AskOpts = {}): Ask {
+  if (p.journey === "window-decal") {
+    const d = decalAsk(key, p, opts);
+    if (d) return d;
+  }
   switch (key) {
+    case "decalType":
+      return decalTypeAsk();
+    case "decalSide":
+      return decalSideAsk(p);
     case "photo":
       // the upload block has its own "אין לי כרגע" skip button — no duplicate quick reply
       return p.journey === "store-sign"
@@ -571,6 +634,242 @@ export function askFor(key: SlotKey, p: ProjectSpec, product: Product | undefine
   }
 }
 
+/* ───────── window decal asks ───────── */
+
+export const DECAL_VINYL_COLORS = [
+  { name: "לבן", value: "#FFFFFF" },
+  { name: "שחור", value: "#111111" },
+  { name: "זהב", value: "#C9A227" },
+  { name: "כסף", value: "#B8BCC2" },
+  { name: "אדום", value: "#D62828" },
+  { name: "כחול", value: "#1D4ED8" },
+];
+
+/** the four films, short and honest — no prices, no durability promises */
+export const DECAL_TYPE_OPTIONS: { id: DecalType; label: string; description: string }[] = [
+  { id: "cut-vinyl", label: DECAL_TYPE_LABEL["cut-vinyl"], description: "אותיות וצורות חתוכות בלי רקע — הזכוכית סביבן נשארת שקופה" },
+  { id: "full-print", label: DECAL_TYPE_LABEL["full-print"], description: "גרפיקה צבעונית שמכסה את הזגוגית — מבצע, תמונה או מיתוג מלא" },
+  { id: "frosted", label: DECAL_TYPE_LABEL.frosted, description: "מראה של זכוכית חול: פרטיות ואור טבעי, ואפשר כיתוב שקוף בתוכו" },
+  { id: "perforated", label: DECAL_TYPE_LABEL.perforated, description: "גרפיקה מלאה מבחוץ — ומבפנים עדיין רואים החוצה דרך החורים" },
+];
+
+export function decalTypeAsk(): Ask {
+  return {
+    text: "איזו מדבקה מתאימה לחלון? כל סוג נראה אחרת מבחוץ ומבפנים — ואפשר להחליף בכל שלב.",
+    short: "איזה סוג מדבקה מתאים לחלון?",
+    blocks: [
+      {
+        type: "choices",
+        id: "decalType",
+        title: "סוג המדבקה",
+        layout: "cards",
+        options: [
+          ...DECAL_TYPE_OPTIONS.map((o) => ({
+            id: o.id,
+            label: o.label,
+            description: o.description,
+            visual: "window-decal" as const,
+            patch: { style: "window-decal" as const, decal: { type: o.id }, material: DECAL_MATERIAL[o.id], lighting: "none" as const },
+          })),
+          { id: "unknown", label: "לא בטוחים — תמליצו", visual: "unknown" as const },
+        ],
+      },
+    ],
+    suggestions: [DECAL_COMPARE_CHIP],
+  };
+}
+
+function decalSideAsk(p: ProjectSpec): Ask {
+  const t = p.decal?.type;
+  const outsideBest = t === "perforated";
+  const insideBest = t === "frosted" || t === "cut-vinyl";
+  return {
+    text:
+      t === "perforated"
+        ? "מאיזה צד של הזכוכית מדביקים? ויניל מחורר מודבק בדרך כלל מבחוץ, כדי שהגרפיקה תיראה ברחוב והראות מבפנים תישמר."
+        : "מאיזה צד של הזכוכית מדביקים? מבפנים המדבקה מוגנת מגשם וניקוי; מבחוץ הצבעים נראים בלי השתקפות הזכוכית.",
+    short: "מאיזה צד של הזכוכית מדביקים — מבפנים או מבחוץ?",
+    blocks: [
+      {
+        type: "choices",
+        id: "decalSide",
+        title: "צד ההדבקה",
+        layout: "cards",
+        options: [
+          {
+            id: "inside",
+            label: "מבפנים",
+            description: decalPrinted(p) ? "מודבקת מצד פנים ומודפסת בהיפוך ראי, כך שנקראת נכון מהרחוב" : "מצד פנים — הכיתוב נחתך בהיפוך ראי ונקרא נכון מהרחוב",
+            visual: "material" as const,
+            recommended: insideBest,
+            patch: { decal: { side: "inside" as const } },
+          },
+          {
+            id: "outside",
+            label: "מבחוץ",
+            description: "מצד הרחוב — בלי השתקפות הזכוכית מעל הגרפיקה",
+            visual: "material" as const,
+            recommended: outsideBest,
+            patch: { decal: { side: "outside" as const } },
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** journey-specific copy for the shared slots (dims per pane, panes, text on glass, vinyl colour, application) */
+function decalAsk(key: SlotKey, p: ProjectSpec, opts: AskOpts): Ask | undefined {
+  const t = p.decal?.type;
+  switch (key) {
+    case "photo":
+      return {
+        text: "יש תמונה של החלון או הוויטרינה מבחוץ? נציג עליה את המדבקה. אין תמונה כרגע? אפשר לדלג.",
+        short: "אם יש תמונה של החלון מבחוץ, העלו אותה — נציג עליה את המדבקה (אפשר לדלג).",
+        blocks: [{ type: "upload-request", id: "photo", title: "תמונת החלון / הוויטרינה", kinds: ["storefront-photo"], hint: "צילום ישר מהרחוב, באור יום, כשכל הזגוגית בפריים.", optional: true }],
+      };
+    case "dims": {
+      const r = dimRange(p);
+      return {
+        text: "מה המידות של כל זגוגית (או של המדבקה עצמה, אם היא לא מכסה את כל הזכוכית)? רוחב × גובה — מדידה גסה מספיקה בשלב הזה.",
+        short: "מה המידות של הזגוגית — רוחב × גובה?",
+        blocks: [
+          {
+            type: "dimensions",
+            id: "dims",
+            title: "מידות הזגוגית (רוחב × גובה)",
+            widthCm: p.widthCm,
+            heightCm: p.heightCm,
+            minCm: r.min,
+            maxCm: r.max,
+            presets: [preset(100, 200), preset(150, 220), preset(300, 200)],
+            hint: "מודדים את הזכוכית הגלויה, בלי המסגרת. אפשר גם לכתוב, למשל: 150 על 220",
+          },
+        ],
+      };
+    }
+    case "quantity":
+      return {
+        text: "על כמה זגוגיות או חלונות — באותה מידה?",
+        short: "על כמה זגוגיות?",
+        blocks: [{ type: "quantity", id: "quantity", title: "מספר זגוגיות", value: p.quantity, presets: [1, 2, 3, 4, 6], unit: { one: "זגוגית אחת", many: "זגוגיות" } }],
+      };
+    case "text": {
+      if (t === "frosted")
+        return {
+          text: "רוצים כיתוב או לוגו שקופים בתוך החלבי (נחתכים ממנו), או חלבי חלק לפרטיות?",
+          short: "כיתוב שקוף בתוך החלבי, או חלבי חלק?",
+          blocks: [
+            { type: "text-content", id: "text", title: "הכיתוב שיישאר שקוף", text: p.text, placeholder: "למשל: שם העסק" },
+            {
+              type: "choices",
+              id: "decal-plain",
+              title: "או בלי כיתוב",
+              layout: "chips",
+              options: [{ id: "plain", label: "חלבי חלק, בלי כיתוב", description: "פס או שטח חלבי אחיד לפרטיות", patch: { decal: { plain: true } } }],
+            },
+          ],
+        };
+      if (decalPrinted(p))
+        return {
+          text: "נעצב עבורכם את הגרפיקה. מה המסר המרכזי — שם העסק, מבצע, תחום וטלפון?",
+          short: "מה המסר המרכזי על המדבקה?",
+          blocks: [{ type: "text-content", id: "text", title: "המסר על המדבקה", text: p.text, placeholder: "למשל: שם העסק · תחום · טלפון" }],
+        };
+      const hasLogo = hasAtt(p, "logo", "design-file");
+      if (p.design?.logoOnly && !hasLogo && !opts.noLogoUpload)
+        return {
+          text: "רק הלוגו — העלו אותו כאן (עדיף קובץ וקטורי, ממנו חותכים).",
+          short: "רק הלוגו — העלו אותו כאן (עדיף קובץ וקטורי).",
+          blocks: [{ type: "upload-request", id: "logo", title: "הלוגו לחיתוך", kinds: ["logo"], hint: "AI / PDF / SVG — וקטור נחתך הכי נקי", optional: true }],
+        };
+      return {
+        text: hasLogo || opts.noLogoUpload
+          ? "מה ייחתך על הזכוכית? בדרך כלל שם העסק, ולעיתים גם תחום, שעות או טלפון."
+          : "מה ייחתך על הזכוכית? בדרך כלל שם העסק — ואם יש לוגו, העלו אותו (וקטורי נחתך הכי נקי).",
+        short: "מה ייכתב על הזכוכית (בדרך כלל שם העסק)?",
+        blocks: [
+          { type: "text-content", id: "text", title: "הכיתוב על הזכוכית", text: p.text, placeholder: "שם העסק" },
+          ...(hasLogo ? [logoOnlyBlock()] : opts.noLogoUpload ? [] : [{ type: "upload-request" as const, id: "logo", title: "לוגו (לא חובה)", kinds: ["logo" as const], hint: "AI / PDF / SVG — וקטור נחתך הכי נקי", optional: true }]),
+        ],
+      };
+    }
+    case "colors":
+      return {
+        text: "באיזה צבע הוויניל? על זכוכית שקופה לבן וזהב בולטים במיוחד.",
+        short: "באיזה צבע הוויניל?",
+        blocks: [
+          {
+            type: "choices",
+            id: "vinyl-color",
+            title: "צבע הוויניל",
+            layout: "chips",
+            options: DECAL_VINYL_COLORS.map((c, i) => ({ id: `c${i}`, label: c.name, swatch: c.value, recommended: i === 0, patch: { colors: { foreground: c.value, background: c.value } } })),
+          },
+        ],
+        suggestions: ["לפי הלוגו"],
+      };
+    case "designFile":
+      return {
+        text: "יש לכם קובץ גרפיקה מוכן להדפסה במידה של הזגוגית, או שנעצב עבורכם?",
+        short: "יש קובץ גרפיקה מוכן, או שנעצב עבורכם?",
+        blocks: [
+          {
+            type: "choices",
+            id: "designFile",
+            title: "גרפיקה",
+            layout: "cards",
+            options: [
+              { id: "has-file", label: "יש קובץ מוכן", description: "PDF / AI / TIFF במידה המלאה", visual: "upload", patch: { design: { hasPrintReadyFile: true } } },
+              { id: "needs-design", label: "צריך עיצוב", description: "נעצב לפי הלוגו, התמונות או האתר שלכם", visual: "unknown", patch: { design: { hasPrintReadyFile: false, needsDesign: true } } },
+            ],
+          },
+        ],
+      };
+    case "install":
+      return {
+        text: "תרצו שצוות מאגרית ידביק את המדבקות במקום, או שתדביקו בעצמכם (משלוח / איסוף)?",
+        short: "תרצו הדבקה ע״י מאגרית, או שתדביקו בעצמכם?",
+        blocks: [
+          {
+            type: "choices",
+            id: "install",
+            title: "הדבקה או משלוח",
+            layout: "cards",
+            options: [
+              { id: "install", label: "הדבקה ע״י מאגרית", description: "צוות מקצועי מדביק במקום, כולל יישור והסרת בועות", visual: "install", patch: { installation: { needed: true, surface: "זכוכית" } } },
+              { id: "self", label: "משלוח / איסוף — נדביק בעצמנו", description: t === "cut-vinyl" || t === "frosted" ? "המדבקה מגיעה עם נייר העברה להדבקה" : "המדבקה מגיעה מוכנה להדבקה", visual: "install", patch: { installation: { needed: false } } },
+            ],
+          },
+        ],
+      };
+    case "installDetails": {
+      const needHeight = p.installation?.heightM === undefined;
+      const withCity = !!opts.askCity && !p.installation?.city;
+      const blocks: UIBlock[] = [];
+      if (needHeight)
+        blocks.push({
+          type: "choices",
+          id: "install-height",
+          title: "איפה החלונות?",
+          layout: "chips",
+          options: [
+            { id: "ground", label: "קומת קרקע", visual: "install", patch: { installation: { heightM: 2.5 } } },
+            { id: "upper", label: "קומה ראשונה ומעלה", visual: "install", patch: { installation: { heightM: 4 } } },
+          ],
+        });
+      if (withCity) blocks.push(cityBlock());
+      const q = needHeight ? "החלונות בקומת הקרקע, או בקומה גבוהה יותר?" : "";
+      return { text: [q, withCity ? CITY_LINE : ""].filter(Boolean).join(" "), short: q || "באיזו עיר או יישוב תהיה ההדבקה?", blocks };
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** The decal type step's quick reply — a question, answered with the comparison table */
+export const DECAL_COMPARE_CHIP = "מה ההבדל בין חלבי למחורר?";
+
 function photoBlock(p: ProjectSpec): UIBlock {
   return {
     type: "upload-request",
@@ -612,6 +911,7 @@ export function dimRange(p: ProjectSpec): { min: number; max: number } {
   if (p.journey === "parking") return { min: 10, max: 300 };
   if (p.journey === "banner") return { min: 30, max: 5000 };
   if (p.journey === "store-sign") return { min: 20, max: 3000 };
+  if (p.journey === "window-decal") return { min: 10, max: 2000 };
   return { min: 5, max: 5000 };
 }
 
@@ -639,4 +939,8 @@ export const BLOCK_TO_SLOT: Record<string, SlotKey> = {
   environment: "environment",
   branches: "branches",
   brandBook: "brandBook",
+  decalType: "decalType",
+  decalSide: "decalSide",
+  "decal-plain": "text",
+  "vinyl-color": "colors",
 };

@@ -1,11 +1,13 @@
 import type {
   Arrow,
   Attachment,
+  DecalType,
   LightingMode,
   ProjectSpec,
   SignStyle,
 } from "@/lib/agent/types";
 import { emittedColor, kelvinTint, normalizeColor, shade } from "./color";
+import { FRAME_CM, MAX_DRAWN_PANES, MULLION_CM, decalEnvelope, decalLayout, decalSillCm } from "./decal";
 import { fitText } from "./text";
 import type {
   ColorTemperature,
@@ -141,6 +143,26 @@ export const STYLE_DEFAULTS: Record<SignStyle, StyleDefaults> = {
     standoff: 0,
     label: "שלט חניון / הכוונה",
   },
+  "window-decal": {
+    w: 180,
+    h: 220,
+    fg: "#ffffff",
+    bg: "transparent",
+    accent: "#e8a33d",
+    material: "vinyl",
+    lighting: "none",
+    depth: 0,
+    standoff: 0,
+    label: "מדבקה לחלון ראווה",
+  },
+};
+
+/** the film a window decal is made of (matches the engine's material line) */
+export const DECAL_FILM_LABEL: Record<DecalType, string> = {
+  "cut-vinyl": "ויניל חיתוך",
+  "full-print": "ויניל מודפס",
+  frosted: "ויניל חלבי (אמרקי)",
+  perforated: "ויניל מחורר (One Way Vision)",
 };
 
 export const STYLE_LABELS: Record<SignStyle, string> = Object.fromEntries(
@@ -167,6 +189,9 @@ export function allowedLighting(style: SignStyle): LightingMode[] {
       return ["internal", "none"];
     case "parking-sign":
       return ["none", "internal", "front"];
+    case "window-decal":
+      // a film on glass has no light of its own — at night it is seen against the lit interior
+      return ["none"];
   }
 }
 
@@ -259,6 +284,7 @@ export function inferStyle(
   p: Pick<ProjectSpec, "style" | "journey" | "lighting" | "productName">,
 ): SignStyle {
   if (p.style) return p.style;
+  if (p.journey === "window-decal") return "window-decal";
   const n = p.productName ?? "";
   if (/שמשוני|באנר|banner/.test(n)) return "banner";
   if (/ניאון|neon/.test(n)) return "neon-flex";
@@ -564,12 +590,67 @@ export function signFromProject(p: ProjectSpec): SignRender {
         ? p.finishing?.reflective !== false
         : !!p.finishing?.reflective,
   };
+  if (style === "window-decal") return decalSign(p, sign);
   const L = layoutSign(sign);
   sign.font = {
     sizeCm: L.textSize,
     weight: 800,
     subSizeCm: L.sub?.size ?? 0,
     letterHeightCm: +(L.textSize * 0.6).toFixed(1),
+  };
+  return sign;
+}
+
+/** Brand-neutral graphic colours for a generated print (no customer file yet): deep teal + amber. */
+export const DECAL_PRINT_BG = "#173a44";
+export const DECAL_PRINT_ACCENT = "#e8a33d";
+
+/**
+ * A window decal: one pane = widthCm × heightCm, `quantity` identical panes. Cut vinyl takes the foreground colour
+ * (default white); a print takes the customer's colours when given, else a neutral example palette.
+ */
+function decalSign(p: ProjectSpec, base: SignRender): SignRender {
+  const type: DecalType = p.decal?.type ?? "cut-vinyl";
+  const panes = Math.max(1, Math.min(999, Math.round(p.quantity ?? 1)));
+  const side = p.decal?.side ?? (type === "perforated" ? "outside" : "inside");
+  const printed = type === "full-print" || type === "perforated";
+  const fg = normalizeColor(p.colors?.foreground) ?? "#ffffff";
+  const bgIn = normalizeColor(p.colors?.background);
+  const sign: SignRender = {
+    ...base,
+    fg: type === "frosted" ? "#f4f6f7" : fg,
+    bg: printed ? (bgIn && bgIn !== fg ? bgIn : DECAL_PRINT_BG) : "transparent",
+    accent: normalizeColor(p.colors?.accent) ?? DECAL_PRINT_ACCENT,
+    returnColor: fg,
+    material: "vinyl",
+    materialLabel: DECAL_FILM_LABEL[type],
+    assumedMaterial: !p.decal?.type,
+    lighting: "none",
+    glow: "#ffd39a",
+    depthCm: 0,
+    standoffCm: 0,
+    grommets: false,
+    reflective: false,
+    arrow: "none",
+    decal: {
+      type,
+      side,
+      panes,
+      drawnPanes: Math.min(panes, MAX_DRAWN_PANES),
+      plain: type === "frosted" && !!p.decal?.plain && !(p.text ?? "").trim(),
+      assumedType: !p.decal?.type,
+      assumedSide: !p.decal?.side,
+      mullionCm: MULLION_CM,
+    },
+  };
+  // a plain frosted film carries no lettering; printed films show the customer's file when there is one
+  if (sign.decal!.plain) sign.text = "";
+  const L = decalLayout(type, sign.widthCm, sign.heightCm, sign.artwork ? "" : sign.text, sign.logoUrl ? { aspect: sign.logoAspect, only: !sign.text.trim() } : undefined);
+  sign.font = {
+    sizeCm: L.text?.size ?? 0,
+    weight: 800,
+    subSizeCm: 0,
+    letterHeightCm: printed ? 0 : L.letterHeightCm,
   };
   return sign;
 }
@@ -586,6 +667,7 @@ export const DEFAULT_ASPECT = 16 / 10;
 
 export function sceneKindFor(p: ProjectSpec, sign: SignRender): SceneKind {
   if (photoAttachment(p)) return "photo";
+  if (sign.style === "window-decal") return "shopwindow";
   if (sign.style === "banner")
     return sign.heightCm > 210 || sign.widthCm > 900 ? "facade" : "fence";
   if (sign.style === "parking-sign" || p.journey === "parking")
@@ -623,6 +705,8 @@ export function mountPoint(
       return { x: 0, y: -(210 + h / 2) }; // 2.1 m pedestrian clearance under a pole sign
     case "lobby":
       return { x: 0, y: -(Math.max(125, 165 - h / 2) + h / 2) }; // always clears a 105 cm reception desk
+    case "shopwindow":
+      return { x: 0, y: -(decalSillCm(h) + h / 2) }; // display window: glass from a low stall riser
     default:
       return { x: 0, y: 0 };
   }
@@ -635,6 +719,7 @@ const MIN_VIEW_W: Record<Exclude<SceneKind, "photo">, number> = {
   "parking-indoor": 820,
   "parking-outdoor": 760,
   lobby: 700,
+  shopwindow: 720,
 };
 
 /** Frame the camera so the whole sign + a human-scale reference + the ground are visible. */
@@ -670,9 +755,17 @@ export interface SceneOptions {
 }
 
 export function defaultPlacement(
-  sign: Pick<SignRender, "widthCm" | "heightCm">,
+  sign: Pick<SignRender, "widthCm" | "heightCm" | "decal">,
   photo: { width: number; height: number },
 ): SignPlacement {
+  if (sign.decal) {
+    // window glass sits low and wide in a street photo: the group spans ~60% of the width, ≤ 62% of the height
+    const env = decalEnvelope(sign);
+    let w = 0.6;
+    const hFrac = (w * photo.width) / (env.widthCm / env.heightCm) / photo.height;
+    if (hFrac > 0.62) w = (0.62 * photo.height * (env.widthCm / env.heightCm)) / photo.width;
+    return { cx: 0.5, cy: 0.58, w: round(w * 1000) / 1000 };
+  }
   let w = 0.5;
   const signAspect = sign.widthCm / sign.heightCm;
   // keep the sign at most ~35% of the photo height
@@ -699,7 +792,8 @@ export function projectToScene(
     notes.push("העיצוב מוצג מתוך הקובץ שצירפתם — התאמה לייצור תיבדק בסקיצה לאישור");
   else if (sign.artwork)
     notes.push("הקובץ שלכם ייכנס לסקיצה לאישור — כאן מסומן רק מקום העיצוב");
-  if (p.lighting && p.lighting !== sign.lighting)
+  if (sign.decal) notes.push(...decalNotes(p, sign));
+  if (p.lighting && p.lighting !== sign.lighting && !sign.decal)
     notes.push(
       `${LIGHTING_LABELS[p.lighting]} אינה אפשרית ל${STYLE_DEFAULTS[sign.style].label} — מוצג: ${LIGHTING_LABELS[sign.lighting]}`,
     );
@@ -710,9 +804,11 @@ export function projectToScene(
     const height = opts.photoSize?.height ?? att.height ?? 1000;
     const placement =
       opts.placement ?? defaultPlacement(sign, { width, height });
-    const pxPerCmPhoto = (placement.w * width) / sign.widthCm;
+    const pxPerCmPhoto = (placement.w * width) / decalEnvelope(sign).widthCm;
     notes.push(
-      "קנה המידה על התמונה נקבע ידנית — גררו ושנו גודל כדי להתאים לחזית",
+      sign.decal
+        ? "קנה המידה על התמונה נקבע ידנית — גררו ושנו גודל כדי להתאים לזכוכית"
+        : "קנה המידה על התמונה נקבע ידנית — גררו ושנו גודל כדי להתאים לחזית",
     );
     return {
       kind,
@@ -732,6 +828,7 @@ export function projectToScene(
   }
 
   const aspect = opts.aspect ?? DEFAULT_ASPECT;
+  if (kind === "shopwindow") return shopwindowScene(p, sign, notes, aspect);
   const m = mountPoint(kind, sign);
   const camera = frameCamera(
     kind,
@@ -763,6 +860,68 @@ export function projectToScene(
       (kind === "lobby" || kind === "parking-indoor" ? "indoor" : "outdoor"),
     notes,
   };
+}
+
+/**
+ * The illustrated display window: the glazing group (panes + mullions) over a low stall riser, an entrance door on the
+ * left, a 175 cm person on the right — far enough out that the height dimension never touches them.
+ */
+function shopwindowScene(p: ProjectSpec, sign: SignRender, notes: string[], aspect: number): SceneSpec {
+  const env = decalEnvelope(sign);
+  const m = mountPoint("shopwindow", sign);
+  const gl = -env.widthCm / 2 - FRAME_CM;
+  const gr = env.widthCm / 2 + FRAME_CM;
+  const doorL = gl - SHOPWINDOW_DOOR.gap - SHOPWINDOW_DOOR.w;
+  const personX = gr + 165;
+  let left = doorL - 70;
+  let right = personX + 70;
+  const groundPad = 62;
+  const top = m.y - env.heightCm / 2 - FRAME_CM - 95; // room for the width dimension above the frame
+  let W = Math.max(MIN_VIEW_W.shopwindow, right - left);
+  let H = W / aspect;
+  if (groundPad - top > H) {
+    H = groundPad - top;
+    W = H * aspect;
+  }
+  const cx = (left + right) / 2;
+  left = cx - W / 2;
+  right = cx + W / 2;
+  const camera: SceneCamera = { x: round(left), y: round(groundPad - H), width: round(W), height: round(H) };
+  return {
+    kind: "shopwindow",
+    journey: p.journey,
+    sign,
+    signX: m.x,
+    signY: m.y,
+    camera,
+    aspect,
+    pxPerCm: round(OUTPUT_WIDTH / camera.width),
+    reference: { kind: "person", label: "דמות 175 ס״מ", heightCm: 175 },
+    figures: [{ kind: "person", x: Math.round(personX), flip: true }],
+    environment: "outdoor",
+    notes,
+  };
+}
+
+/** the entrance door beside the display window (world cm, left of the glazing) */
+export const SHOPWINDOW_DOOR = { w: 100, h: 225, gap: 34 } as const;
+
+function decalNotes(p: ProjectSpec, sign: SignRender): string[] {
+  const d = sign.decal!;
+  const out: string[] = [];
+  if (d.assumedType) out.push(`סוג מדבקה לדוגמה: ${DECAL_FILM_LABEL[d.type]} — בחרו סוג בשיחה`);
+  if (d.panes > d.drawnPanes) out.push(`מוצגות ${d.drawnPanes} זגוגיות מתוך ${d.panes} — כולן באותה מידה`);
+  if (d.side === "inside" && !d.assumedSide)
+    out.push(
+      d.type === "full-print" || d.type === "perforated"
+        ? "מודבקת מצד פנים — מודפסת בהיפוך ראי, כך שנקראת נכון מהרחוב"
+        : "מודבקת מצד פנים — נחתכת בהיפוך ראי, כך שנקראת נכון מהרחוב",
+    );
+  if ((d.type === "full-print" || d.type === "perforated") && !sign.artwork)
+    out.push("הגרפיקה כאן להמחשה בלבד — העיצוב יותאם לפי הלוגו והתוכן שלכם");
+  if (d.type === "perforated") out.push("מבפנים רואים החוצה דרך החורים; בלילה, כשמבפנים מואר, רואים גם מבחוץ פנימה");
+  void p;
+  return out;
 }
 
 const FIGURE_W = { person: 55, car: 450 } as const;

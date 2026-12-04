@@ -124,7 +124,7 @@ export const TIER_LABEL: Record<LeadTier, string> = { hot: "חם", warm: "פוש
 
 /* ─────────────── Sales summary ─────────────── */
 
-const JOURNEY: Record<string, string> = { "store-sign": "שלט לחנות / לעסק", banner: "שמשונית (באנר)", parking: "שילוט חניון / הכוונה", general: "כללי" };
+const JOURNEY: Record<string, string> = { "store-sign": "שלט לחנות / לעסק", banner: "שמשונית (באנר)", parking: "שילוט חניון / הכוונה", "window-decal": "מדבקות לחלון ראווה / ויטרינה", general: "כללי" };
 const STYLE: Record<string, string> = {
   "channel-letters": "אותיות תלת־ממד מוארות חזית",
   "halo-letters": "אותיות תלת־ממד עם תאורה אחורית (Halo)",
@@ -135,7 +135,15 @@ const STYLE: Record<string, string> = {
   "glass-spacers": "שלט זכוכית/פרספקס עם ספייסרים",
   "neon-flex": "ניאון LED גמיש",
   "parking-sign": "שלט חניון / הכוונה",
+  "window-decal": "מדבקה לחלון ראווה",
 };
+const DECAL_TYPE: Record<string, string> = {
+  "cut-vinyl": "חיתוך ויניל",
+  "full-print": "הדפסה מלאה",
+  frosted: "ויניל חלבי (אמרקי)",
+  perforated: "ויניל מחורר (One Way Vision)",
+};
+const DECAL_SIDE: Record<string, string> = { inside: "מבפנים (מצד פנים של הזכוכית)", outside: "מבחוץ (מצד הרחוב)" };
 const LIGHTING: Record<string, string> = { none: "ללא תאורה", front: "תאורה חזיתית", halo: "תאורה אחורית (Halo)", internal: "תאורה פנימית" };
 const ROUTE: Record<string, string> = { online: "אונליין + משלוח", hybrid: "היברידי (קבצים + התקנה)", measure: "מדידה והתקנה ע״י מאגרית" };
 const KIND_LABEL: Record<string, string> = { "storefront-photo": "תמונת חזית", "site-photo": "תמונת אתר", logo: "לוגו", "brand-book": "ספר מותג", "design-file": "קובץ עיצוב", "voice-note": "הקלטה קולית", other: "קובץ" };
@@ -154,14 +162,26 @@ export function projectSummaryLines(p: ProjectSpec): SummaryLine[] {
   };
   push("סוג פרויקט", JOURNEY[p.journey] ?? p.journey);
   push("מוצר", p.productName);
-  push("סגנון", p.style ? STYLE[p.style] : undefined);
-  push("טקסט על השלט", p.text ? `«${p.text}»${p.subtext ? ` / «${p.subtext}»` : ""}` : undefined);
-  push("מידות", p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} ס״מ` : undefined);
-  push("כמות", p.quantity);
-  push("חומר", p.material);
-  push("תאורה", p.lighting ? LIGHTING[p.lighting] + (p.colorTemperatureK ? ` · ${p.colorTemperatureK}K` : "") : undefined);
-  push("צבעים", p.colors ? `רקע ${p.colors.background} · טקסט ${p.colors.foreground}${p.colors.accent ? ` · הדגשה ${p.colors.accent}` : ""}` : undefined);
-  push("סביבה", p.environment === "outdoor" ? "חוץ" : p.environment === "indoor" ? "פנים" : undefined);
+  const decal = p.journey === "window-decal" || p.style === "window-decal";
+  if (decal) {
+    // a window film: the film, the pane size × number of panes and the side — no lighting, no environment
+    const t = p.decal?.type;
+    push("סוג המדבקה", t ? DECAL_TYPE[t] + (t === "frosted" && p.decal?.plain ? " · חלק, בלי כיתוב" : "") : undefined);
+    push("כיתוב על המדבקה", p.text ? `«${p.text}»` : undefined);
+    push("מידות הזגוגית", p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} ס״מ` : undefined);
+    push("מספר זגוגיות", p.quantity);
+    push("צד ההדבקה", p.decal?.side ? DECAL_SIDE[p.decal.side] : undefined);
+    push("צבע הוויניל", t === "cut-vinyl" && p.colors?.foreground ? p.colors.foreground : undefined);
+  } else {
+    push("סגנון", p.style ? STYLE[p.style] : undefined);
+    push("טקסט על השלט", p.text ? `«${p.text}»${p.subtext ? ` / «${p.subtext}»` : ""}` : undefined);
+    push("מידות", p.widthCm && p.heightCm ? `${p.widthCm} × ${p.heightCm} ס״מ` : undefined);
+    push("כמות", p.quantity);
+    push("חומר", p.material);
+    push("תאורה", p.lighting ? LIGHTING[p.lighting] + (p.colorTemperatureK ? ` · ${p.colorTemperatureK}K` : "") : undefined);
+    push("צבעים", p.colors ? `רקע ${p.colors.background} · טקסט ${p.colors.foreground}${p.colors.accent ? ` · הדגשה ${p.colors.accent}` : ""}` : undefined);
+    push("סביבה", p.environment === "outdoor" ? "חוץ" : p.environment === "indoor" ? "פנים" : undefined);
+  }
   if (p.arrow && p.arrow !== "none") push("חץ", p.arrow);
   const fin = p.finishing;
   if (fin) {
@@ -170,7 +190,11 @@ export function projectSummaryLines(p: ProjectSpec): SummaryLine[] {
   }
   const inst = p.installation;
   if (inst) {
-    if (inst.needed === false) push("התקנה", "התקנה עצמית / משלוח");
+    if (decal) {
+      if (inst.needed === false) push("הדבקה", "הדבקה עצמית / משלוח");
+      else if (inst.needed)
+        push("הדבקה", ["הדבקה ע״י מאגרית", inst.heightM !== undefined && (inst.heightM > 2.5 ? "קומה ראשונה ומעלה" : "קומת קרקע"), inst.city && `עיר: ${inst.city}`].filter(Boolean).join(" · "));
+    } else if (inst.needed === false) push("התקנה", "התקנה עצמית / משלוח");
     else if (inst.needed) {
       const parts = ["נדרשת התקנה", inst.surface && `משטח: ${inst.surface}`, inst.heightM && `גובה: ${inst.heightM} מ׳`, inst.city && `עיר: ${inst.city}`, inst.electricityPoint !== undefined && (inst.electricityPoint ? "יש נקודת חשמל" : "אין נקודת חשמל")].filter(Boolean);
       push("התקנה", parts.join(" · "));

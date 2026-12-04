@@ -1,5 +1,5 @@
 import { Hammer, Handshake, Layers, Palette, Upload } from "lucide-react";
-import type { ChoiceOption, SignStyle } from "@/lib/agent/types";
+import type { ChoiceOption, DecalType, SignStyle } from "@/lib/agent/types";
 import { SignArt } from "@/components/visualizer/SignArt";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ export function ArtSlot({
   className,
   text,
   size = "tile",
+  decal,
 }: {
   visual: NonNullable<ChoiceOption["visual"]>;
   lit?: boolean;
@@ -17,6 +18,8 @@ export function ArtSlot({
   text?: string;
   /** "icon": the 44px square of a compact row — too small for typography */
   size?: "tile" | "icon";
+  /** window-decal cards: the film to show (drawn by day — that is how the films differ most) */
+  decal?: DecalType;
 }) {
   const icon = "size-6 text-aluminium";
   // "לא בטוחים — תמליצו": SignArt's quiet typographic tile (never a "?" icon)
@@ -34,8 +37,9 @@ export function ArtSlot({
   return (
     <SignArt
       style={visual as Parameters<typeof SignArt>[0]["style"]}
-      lit={lit}
+      lit={visual === "window-decal" ? false : lit}
       text={text}
+      decal={decal}
       className={cn("block aspect-[16/10] w-full rounded-sm", className)}
     />
   );

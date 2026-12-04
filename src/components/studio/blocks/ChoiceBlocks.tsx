@@ -92,6 +92,7 @@ export function ChoicesBlock({ block, ctx }: { block: BlockOf<"choices">; ctx: B
                   {o.visual && (
                     <ArtSlot
                       visual={o.visual}
+                      decal={o.patch?.decal?.type}
                       text={ctx.project.text || (o.visual === "parking-sign" ? undefined : "שם העסק")}
                       className="rounded-none transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
                     />

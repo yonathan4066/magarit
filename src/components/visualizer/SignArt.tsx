@@ -1,4 +1,5 @@
-import type { Arrow, LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
+import type { Arrow, DecalType, LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
+import { FRAME_CM } from "@/lib/visualizer/decal";
 import { signFromProject } from "@/lib/visualizer/scene";
 import { fitText } from "@/lib/visualizer/text";
 import type { SignRender } from "@/lib/visualizer/types";
@@ -91,6 +92,8 @@ export interface SignArtProps {
   seed?: number;
   /** face colour of letters / panel (default per style) */
   face?: string;
+  /** window decals: which film the shot shows (default cut vinyl) */
+  decal?: DecalType;
 }
 
 const VB_W = 320;
@@ -141,6 +144,7 @@ const SHOTS: Record<SignStyle, Shot> = {
   "glass-spacers": { w: 90, h: 50, text: NEUTRAL, litMode: "halo", wall: "plaster", fill: 0.66 },
   "neon-flex": { w: 120, h: 45, text: NEUTRAL, litMode: "internal", wall: "stone", fill: 0.72 },
   "parking-sign": { w: 100, h: 100, text: "יציאה", arrow: "left", litMode: "internal", wall: "garage", fill: 0.42 },
+  "window-decal": { w: 170, h: 200, text: NEUTRAL, litMode: "none", wall: "stone", fill: 0.7 },
 };
 
 function hash(s: string): string {
@@ -174,6 +178,7 @@ interface Ctx {
   mode?: ArtMode;
   seed: number;
   face?: string;
+  decal?: DecalType;
 }
 
 interface SignOpts {
@@ -213,6 +218,7 @@ function mkSign(c: Ctx, o: SignOpts): SignRender {
       o.fg || o.bg || shot.fg || shot.bg
         ? { foreground: o.fg ?? shot.fg ?? "#ffffff", background: o.bg ?? shot.bg ?? INK, accent: o.accent ?? shot.accent }
         : undefined,
+    decal: style === "window-decal" ? { type: c.decal ?? "cut-vinyl", side: c.decal === "perforated" ? "outside" : "inside" } : undefined,
   });
 }
 
@@ -501,7 +507,32 @@ function Glazing({ c, x, y, w, h, panes = 4, door = true }: { c: Ctx; x: number;
 
 /* ───────────────────────────── variants ───────────────────────────── */
 
+/** a display-window pane in its frame, over a stall riser — the film the card is about on the glass */
+function DecalShot(c: Ctx) {
+  const shot = SHOTS["window-decal"];
+  const sign = mkSign(c, { w: shot.w, h: shot.h, fg: c.face });
+  const n = c.night;
+  const gy = VB_H - 12;
+  const s = (VB_H * 0.8) / (sign.heightCm + FRAME_CM * 2);
+  const cy = 12 + ((sign.heightCm + FRAME_CM * 2) * s) / 2;
+  const fb = cy + ((sign.heightCm + FRAME_CM * 2) * s) / 2;
+  const half = ((sign.widthCm + FRAME_CM * 2) * s) / 2;
+  return (
+    <>
+      <Wall kind={c.wall} night={n} id={c.id} />
+      <rect x={VB_W / 2 - half - 8} y={4} width={half * 2 + 16} height={5} fill={n ? "#18171a" : "#cfc8bb"} />
+      <rect x={VB_W / 2 - half - 3} y={fb} width={half * 2 + 6} height={gy - fb} fill={n ? "#121113" : "#8f897f"} />
+      <rect x={VB_W / 2 - half - 5} y={fb - 1} width={half * 2 + 10} height={2.2} fill={n ? "#1d1c1f" : "#d8d2c7"} />
+      <rect x={BLEED.x} y={gy} width={BLEED.width} height={BY1 - gy} fill={n ? "#0f0f11" : "#cfcac1"} />
+      <g transform={`translate(${VB_W / 2} ${cy}) scale(${s})`}>
+        <SignBody sign={sign} night={n} id={c.id} quality="thumb" />
+      </g>
+    </>
+  );
+}
+
 function WallShot(c: Ctx) {
+  if (c.style === "window-decal") return DecalShot(c);
   const shot = SHOTS[c.style];
   const sign = mkSign(c, { w: shot.w, h: shot.h, subtext: c.subtext ?? (c.text === shot.text ? shot.subtext : undefined), arrow: c.arrow ?? shot.arrow, fg: c.face });
   const s = Math.min((VB_W * shot.fill) / sign.widthCm, (VB_H * 0.58) / sign.heightCm);
@@ -1827,10 +1858,10 @@ function Unknown({ id, night, text }: { id: string; night: boolean; text: string
   );
 }
 
-export function SignArt({ style, lit = false, className, title, text, subtext, variant = "wall", wall, arrow, mode, seed = 0, face }: SignArtProps) {
+export function SignArt({ style, lit = false, className, title, text, subtext, variant = "wall", wall, arrow, mode, seed = 0, face, decal }: SignArtProps) {
   const known = Object.prototype.hasOwnProperty.call(SHOTS, style);
   const shot = known ? SHOTS[style] : SHOTS.panel;
-  const id = `sa${hash(`${style}|${lit}|${text ?? ""}|${subtext ?? ""}|${title ?? ""}|${variant}|${wall ?? ""}|${arrow ?? ""}|${mode ?? ""}|${seed}|${face ?? ""}`)}`;
+  const id = `sa${hash(`${style}|${lit}|${text ?? ""}|${subtext ?? ""}|${title ?? ""}|${variant}|${wall ?? ""}|${arrow ?? ""}|${mode ?? ""}|${seed}|${face ?? ""}|${decal ?? ""}`)}`;
   const c: Ctx = {
     id,
     night: lit,
@@ -1842,6 +1873,7 @@ export function SignArt({ style, lit = false, className, title, text, subtext, v
     mode,
     seed: Math.abs(Math.round(seed)),
     face,
+    decal,
   };
   const draw = variant === "wall" ? WallShot : VARIANTS[variant] ?? WallShot;
   return (

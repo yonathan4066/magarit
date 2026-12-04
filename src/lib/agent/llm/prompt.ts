@@ -42,6 +42,7 @@ function projectSummary(p: ProjectSpec): string {
     material: p.material,
     lighting: p.lighting,
     colorTemperatureK: p.colorTemperatureK,
+    decal: p.decal,
     environment: p.environment,
     finishing: p.finishing,
     installation: p.installation,

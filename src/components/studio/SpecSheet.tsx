@@ -3,13 +3,16 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, FileText, Mic, PencilLine, Plus } from "lucide-react";
-import type { Arrow, LightingMode, ProjectSpec, SignStyle, UserAction } from "@/lib/agent/types";
+import type { Arrow, DecalSide, DecalType, LightingMode, ProjectSpec, SignStyle, UserAction } from "@/lib/agent/types";
 import { signFromProject } from "@/lib/visualizer/scene";
 import { cn } from "@/lib/utils";
 import {
   ARROW_GLYPH,
   ARROW_LABEL,
   BY_FILE,
+  DECAL_SIDE_LABEL,
+  DECAL_TYPE_LABEL,
+  decalLabel,
   designLabel,
   dims,
   isoLtr,
@@ -20,6 +23,7 @@ import {
   relevantFields,
   safeColor,
   STYLE_LABEL,
+  VINYL_COLOR_NAME,
   type SpecField,
 } from "./labels";
 import { GhostButton, PrimaryButton } from "./blocks/ui";
@@ -48,16 +52,19 @@ type Row = {
 
 /** SpecSheet row → the slot labels the engine uses in project.missing (src/lib/agent/slots.ts SLOT_DEFS) */
 const ENGINE_LABELS: Record<FieldKey, string[]> = {
-  style: ["סוג השלט"],
-  dims: ["מידות"],
-  quantity: ["כמות"],
+  style: ["סוג השלט", "סוג המדבקה"],
+  dims: ["מידות", "מידות הזגוגית"],
+  quantity: ["כמות", "מספר זגוגיות"],
   material: ["חומר"],
   lighting: ["תאורה"],
   text: ["כיתוב / לוגו"],
-  colors: ["צבעים"],
-  installation: ["התקנה או משלוח", "פרטי התקנה (גובה, חשמל)"],
-  design: ["קובץ עיצוב", "העלאת קובץ העיצוב", "לוגו / ספר מותג / אתר", "ספר מותג / לוגו"],
+  colors: ["צבעים", "צבע הוויניל"],
+  installation: ["התקנה או משלוח", "פרטי התקנה (גובה, חשמל)", "הדבקה או משלוח", "קומה / גובה ההדבקה"],
+  design: ["קובץ עיצוב", "העלאת קובץ העיצוב", "לוגו / ספר מותג / אתר", "ספר מותג / לוגו", "קובץ גרפיקה"],
+  decalSide: ["צד ההדבקה (פנים / חוץ)"],
 };
+
+const isDecal = (p: Pick<ProjectSpec, "journey" | "style">) => p.journey === "window-decal" || p.style === "window-decal";
 
 /**
  * The live spec sheet — every value is a decision the user can reopen.
@@ -72,26 +79,36 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
   const byFile = !!p.design?.hasPrintReadyFile;
   // what the visualization shows right now (style / size / material / lighting it had to assume)
   const vis = p.journey !== "general" || p.style || p.productId ? signFromProject(p) : undefined;
+  const decal = isDecal(p);
+  const vinyl = p.colors?.foreground ? VINYL_COLOR_NAME[p.colors.foreground.toLowerCase()] : undefined;
 
   const all: Row[] = [
-    {
-      key: "style",
-      label: "סוג השלט",
-      value: p.style ? STYLE_LABEL[p.style] : undefined,
-      ghost: !p.style && vis && !p.productName ? { value: STYLE_LABEL[vis.style], tag: "משוער" } : undefined,
-      editable: true,
-    },
+    decal
+      ? {
+          key: "style",
+          label: "סוג המדבקה",
+          value: decalLabel(p),
+          ghost: !p.decal?.type && vis?.decal ? { value: DECAL_TYPE_LABEL[vis.decal.type], tag: "משוער" } : undefined,
+          editable: true,
+        }
+      : {
+          key: "style",
+          label: "סוג השלט",
+          value: p.style ? STYLE_LABEL[p.style] : undefined,
+          ghost: !p.style && vis && !p.productName ? { value: STYLE_LABEL[vis.style], tag: "משוער" } : undefined,
+          editable: true,
+        },
     { key: null, label: "מוצר", value: p.productName },
     {
       key: "dims",
-      label: "מידות",
+      label: decal ? "מידות הזגוגית" : "מידות",
       value: dims(p) ? <span>{dims(p)}</span> : undefined,
       ghost: !dims(p) && vis ? { value: <span>{dims(vis)}</span>, tag: "משוער" } : undefined,
       editable: true,
     },
     {
       key: "quantity",
-      label: "כמות",
+      label: decal ? "מספר זגוגיות" : "כמות",
       value: p.quantity ? <span className="num">{p.quantity}</span> : undefined,
       ghost: !p.quantity && p.journey === "store-sign" ? { value: <span className="num">1</span>, tag: "ברירת מחדל" } : undefined,
       editable: true,
@@ -117,9 +134,11 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
     },
     {
       key: "text",
-      label: "טקסט",
+      label: decal ? "כיתוב / לוגו" : "טקסט",
       value: byFile ? (
         BY_FILE
+      ) : decal && p.decal?.plain && !p.text ? (
+        "חלבי חלק, בלי כיתוב"
       ) : p.design?.logoOnly && !p.text ? (
         "רק הלוגו, ללא טקסט"
       ) : p.text ? (
@@ -136,9 +155,14 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
     },
     {
       key: "colors",
-      label: "צבעים",
+      label: decal ? "צבע הוויניל" : "צבעים",
       value: byFile ? (
         BY_FILE
+      ) : decal && p.colors?.foreground ? (
+        <span className="inline-flex items-center gap-1.5">
+          <Dot c={p.colors.foreground} />
+          {vinyl ?? null}
+        </span>
       ) : p.colors ? (
         <span className="inline-flex items-center gap-1.5">
           <Dot c={p.colors.background} />
@@ -154,8 +178,14 @@ export function SpecSheet({ project: p, onEdit, busy, tone = "night", collapsibl
       value: p.environment ? (p.environment === "outdoor" ? "חוץ" : "פנים") : undefined,
     },
     { key: null, label: "גימור", value: finishingLabel(p) },
-    { key: "installation", label: "התקנה", value: installLabel(p), editable: true },
-    { key: "design", label: "מקור עיצוב", value: designLabel(p), editable: true },
+    {
+      key: "decalSide",
+      label: "צד ההדבקה",
+      value: p.decal?.side ? DECAL_SIDE_LABEL[p.decal.side] : undefined,
+      editable: true,
+    },
+    { key: "installation", label: decal ? "הדבקה" : "התקנה", value: installLabel(p), editable: true },
+    { key: "design", label: decal ? "מקור הגרפיקה" : "מקור עיצוב", value: designLabel(p), editable: true },
   ];
   const rows = all.filter((r) => !r.key || relevant.has(r.key));
 
@@ -426,13 +456,31 @@ function Editor({
     </div>
   );
 
+  const decal = isDecal(p);
   switch (field) {
     case "style":
+      if (decal)
+        return (
+          <Choice<DecalType>
+            options={Object.entries(DECAL_TYPE_LABEL) as [DecalType, string][]}
+            value={p.decal?.type}
+            onPick={(v, l) => onSubmit({ style: "window-decal", decal: { ...(p.decal ?? {}), type: v } }, `סוג המדבקה: ${l}`)}
+          />
+        );
       return (
         <Choice<SignStyle>
-          options={Object.entries(STYLE_LABEL) as [SignStyle, string][]}
+          // a window film is its own journey, not a sign style to switch to from here
+          options={(Object.entries(STYLE_LABEL) as [SignStyle, string][]).filter(([v]) => v !== "window-decal")}
           value={p.style}
           onPick={(v, l) => onSubmit({ style: v }, `שיניתי את סוג השלט ל${l}`)}
+        />
+      );
+    case "decalSide":
+      return (
+        <Choice<DecalSide>
+          options={Object.entries(DECAL_SIDE_LABEL) as [DecalSide, string][]}
+          value={p.decal?.side}
+          onPick={(v, l) => onSubmit({ decal: { ...(p.decal ?? {}), side: v } }, `צד ההדבקה: ${l}`)}
         />
       );
     case "lighting":
@@ -446,10 +494,17 @@ function Editor({
     case "installation":
       return (
         <Choice<"yes" | "no">
-          options={[
-            ["yes", "התקנה ע״י מאגרית"],
-            ["no", "בלי התקנה (משלוח / איסוף)"],
-          ]}
+          options={
+            decal
+              ? [
+                  ["yes", "הדבקה ע״י מאגרית"],
+                  ["no", "בלי הדבקה (משלוח / איסוף)"],
+                ]
+              : [
+                  ["yes", "התקנה ע״י מאגרית"],
+                  ["no", "בלי התקנה (משלוח / איסוף)"],
+                ]
+          }
           value={
             p.installation?.needed === undefined
               ? undefined
@@ -585,43 +640,45 @@ function Editor({
             aria-label="טקסט השלט"
           />
           {/* A8: a toggle-button group (aria-pressed), like the other pickers — no radio semantics without arrow keys */}
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="group"
-            aria-label="חץ"
-          >
-            {(
-              [
-                "right",
-                "up-right",
-                "up",
-                "none",
-                "up-left",
-                "left",
-                "down",
-              ] as Arrow[]
-            ).map((a) => (
-              <button
-                key={a}
-                type="button"
-                aria-pressed={arrow === a}
-                aria-label={ARROW_LABEL[a]}
-                onClick={() => setArrow(a)}
-                className={cn(
-                  "grid size-10 place-items-center rounded-sm border text-lg",
-                  arrow === a
-                    ? "border-amber/70 text-amber"
-                    : "border-iron text-mist",
-                )}
-              >
-                {ARROW_GLYPH[a]}
-              </button>
-            ))}
-          </div>
+          {!decal && (
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="חץ"
+            >
+              {(
+                [
+                  "right",
+                  "up-right",
+                  "up",
+                  "none",
+                  "up-left",
+                  "left",
+                  "down",
+                ] as Arrow[]
+              ).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={arrow === a}
+                  aria-label={ARROW_LABEL[a]}
+                  onClick={() => setArrow(a)}
+                  className={cn(
+                    "grid size-10 place-items-center rounded-sm border text-lg",
+                    arrow === a
+                      ? "border-amber/70 text-amber"
+                      : "border-iron text-mist",
+                  )}
+                >
+                  {ARROW_GLYPH[a]}
+                </button>
+              ))}
+            </div>
+          )}
           {actions(
             () =>
               onSubmit(
-                { text: text.trim(), arrow },
+                decal ? { text: text.trim(), decal: { ...(p.decal ?? {}), plain: false } } : { text: text.trim(), arrow },
                 `טקסט: ״${text.trim()}״${arrow !== "none" ? ` + חץ ${ARROW_LABEL[arrow]}` : ""}`,
               ),
             text.trim().length > 0,
@@ -629,6 +686,28 @@ function Editor({
         </div>
       );
     case "colors":
+      if (decal)
+        return (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="צבע הוויניל">
+            {Object.entries(VINYL_COLOR_NAME).map(([hex, name]) => (
+              <button
+                key={hex}
+                type="button"
+                aria-pressed={p.colors?.foreground?.toLowerCase() === hex}
+                onClick={() => onSubmit({ colors: { foreground: hex, background: hex } }, `צבע הוויניל: ${name}`)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition-colors duration-300",
+                  p.colors?.foreground?.toLowerCase() === hex
+                    ? "border-amber/70 text-chalk"
+                    : "border-iron text-mist hover:border-aluminium/60 hover:text-chalk",
+                )}
+              >
+                <Dot c={hex} />
+                {name}
+              </button>
+            ))}
+          </div>
+        );
       return (
         <div>
           <div className="flex flex-wrap gap-5">

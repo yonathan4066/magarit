@@ -7,9 +7,9 @@ import { getProduct } from "@/lib/catalog";
 import { colorTemperatures, materials, type MaterialInfo } from "./knowledge";
 import { heWord, normalize } from "./nlu";
 import { STYLE_PRODUCT } from "./retrieval";
-import type { ProjectSpec, SignStyle, UIBlock } from "./types";
+import type { DecalType, ProjectSpec, SignStyle, UIBlock } from "./types";
 
-export type CompareSlot = "style" | "material" | "lighting";
+export type CompareSlot = "style" | "material" | "lighting" | "decalType";
 export interface Comparison {
   /** the slot whose choices stay live under the answer */
   slot: CompareSlot;
@@ -36,6 +36,84 @@ const STYLE_INFO: Partial<Record<SignStyle, StyleInfo>> = {
   "glass-spacers": { label: "זכוכית עם ספייסרים", words: ["זכוכית", "ספייסרים", "ספייסר", "ספיסרים"], look: "זכוכית מודפסת, מורחקת מהקיר בספייסרים", night: "לא מואר", edge: "מראה יוקרתי לכניסות ומשרדים" },
   "neon-flex": { label: "ניאון LED", words: ["ניאון"], look: "קווי אור רציפים בסגנון ניאון", night: "קווי האור זוהרים", edge: "מראה ניאון בלי זכוכית וגז" },
 };
+interface DecalInfo {
+  label: string;
+  words: string[];
+  /** from the street, by day */
+  look: string;
+  /** from inside */
+  inside: string;
+  /** at night, with the lights on inside */
+  night: string;
+  fits: string;
+}
+
+/** Window films — how each one behaves on glass (optics only: no prices, no durability or lead-time claims). */
+export const DECAL_INFO: Record<DecalType, DecalInfo> = {
+  "cut-vinyl": {
+    label: "חיתוך ויניל",
+    words: ["חיתוך", "ויניל חיתוך", "אותיות ויניל", "חתוך", "חתוכות"],
+    look: "אותיות וצורות בלי רקע — הזכוכית סביבן שקופה",
+    inside: "רואים החוצה בחופשיות, רק האותיות מסתירות",
+    night: "האותיות נראות כצללית על רקע החלון המואר",
+    fits: "שם העסק, לוגו, שעות פתיחה וטלפון",
+  },
+  "full-print": {
+    label: "הדפסה מלאה",
+    words: ["הדפסה מלאה", "מודפסת", "הדפסה", "מודפס"],
+    look: "גרפיקה צבעונית שמכסה את הזגוגית",
+    inside: "ויניל מודפס רגיל אטום — לא רואים דרכו החוצה",
+    night: "האור מבפנים לא עובר דרך החלק המודפס",
+    fits: "מבצעים, תמונות, מיתוג מלא או הסתרת שיפוץ",
+  },
+  frosted: {
+    label: "ויניל חלבי (אמרקי)",
+    words: ["חלבי", "חלבית", "אמרקי", "אמריקאי", "דמוי חול", "התזת חול"],
+    look: "שכבה חלבית כמו זכוכית בהתזת חול",
+    inside: "אור טבעי נכנס, ורואים רק צורות מטושטשות",
+    night: "החלבי זוהר ברכות, ומבחוץ רואים צלליות בלבד",
+    fits: "פרטיות במשרדים, קליניקות וחדרי טיפול",
+  },
+  perforated: {
+    label: "ויניל מחורר (One Way Vision)",
+    words: ["מחורר", "מחוררת", "one way", "וואן וויי", "וואן ויי"],
+    look: "גרפיקה מלאה, עם רשת חורים עדינה",
+    inside: "רואים החוצה דרך החורים — התמונה מעט כהה יותר",
+    night: "כשמבפנים מואר והרחוב חשוך, רואים מבחוץ פנימה דרך החורים",
+    fits: "חלון ראווה או משרד שרוצים גם פרסום וגם ראות החוצה",
+  },
+};
+export const DECAL_ORDER: DecalType[] = ["cut-vinyl", "full-print", "frosted", "perforated"];
+
+function decalsIn(t: string): DecalType[] {
+  return DECAL_ORDER.map((d) => ({ d, at: mentioned(t, DECAL_INFO[d].words) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.d);
+}
+
+function decalAnswer(list: DecalType[]): string {
+  const parts = list.map((d) => DECAL_INFO[d]).map((i) => `${i.label} — ${i.look}; מבפנים: ${i.inside}`);
+  return list.length === 1 ? `בקצרה: ${parts[0]}.` : `ההבדל בקצרה: ${parts.join(" · ")}.`;
+}
+
+/** Window films side by side: from the street, from inside, at night, what it suits. */
+export function decalComparison(list: DecalType[] = DECAL_ORDER): UIBlock {
+  const infos = list.map((d) => DECAL_INFO[d]);
+  return {
+    type: "comparison",
+    id: list.length === DECAL_ORDER.length ? "decal-compare" : "decal-compare-pick",
+    title: list.length === DECAL_ORDER.length ? "ארבעה סוגי מדבקות לזכוכית" : infos.map((i) => i.label).join(" מול "),
+    columns: infos.map((i) => i.label),
+    rows: [
+      { label: "מבחוץ", values: infos.map((i) => i.look) },
+      { label: "מבפנים", values: infos.map((i) => i.inside) },
+      { label: "בלילה", values: infos.map((i) => i.night) },
+      { label: "מתאים ל", values: infos.map((i) => i.fits) },
+    ],
+  };
+}
+
 /** the three common storefront options (the "לא בטוחים — תמליצו" table) */
 export const STOREFRONT_TRIO: SignStyle[] = ["lightbox", "channel-letters", "panel"];
 
@@ -79,6 +157,14 @@ function materialsIn(t: string): MaterialInfo[] {
  */
 export function comparisonFor(rawText: string, p: ProjectSpec, asked: string[], compareIntent: boolean): Comparison | undefined {
   const t = normalize(rawText).toLowerCase();
+  if (p.journey === "window-decal") {
+    // window films: "מה ההבדל בין חלבי למחורר?", or "מה עדיף?" right under the film cards
+    const decals = decalsIn(t);
+    if (decals.length >= 2) return { slot: "decalType", answer: decalAnswer(decals.slice(0, 4)), block: decalComparison(decals.slice(0, 4)) };
+    if (decals.length === 1 && (compareIntent || asked.includes("decalType"))) return { slot: "decalType", answer: decalAnswer(decals), block: decalComparison() };
+    if (compareIntent && (asked.includes("decalType") || /מדבק|ויניל|סוג/.test(t))) return { slot: "decalType", answer: DECAL_OVERVIEW, block: decalComparison() };
+    if (!decals.length && !compareIntent) return undefined;
+  }
   const storefront = p.journey === "store-sign" || p.journey === "general";
   const styles = storefront ? stylesIn(t) : [];
   // "ארגז אור או אלוקובונד?" is a style question; "אלוקובונד או פח?" a material one
@@ -137,7 +223,12 @@ export const COMPARE_CLOSE: Record<CompareSlot, string> = {
   style: "השוואה מלאה בטבלה — בחרו כיוון למטה, ואפשר להחליף בכל שלב.",
   material: "השוואה מלאה בטבלה — בחרו חומר למטה.",
   lighting: "בחרו גוון למטה — ואפשר לשנות גם אחרי ההדמיה.",
+  decalType: "השוואה מלאה בטבלה — בחרו סוג מדבקה למטה, ואפשר להחליף גם אחרי ההדמיה.",
 };
+
+/** one sentence over all four films (the "לא בטוחים — תמליצו" answer) */
+export const DECAL_OVERVIEW =
+  "בקצרה: חיתוך ויניל לשם ולוגו על זכוכית שקופה, הדפסה מלאה לגרפיקה אטומה, חלבי לפרטיות עם אור, ומחורר לגרפיקה מלאה שעדיין רואים דרכה החוצה.";
 
 /* ───────── comparison blocks ───────── */
 

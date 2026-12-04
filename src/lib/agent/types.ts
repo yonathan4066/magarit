@@ -5,7 +5,7 @@
  * ════════════════════════════════════════════════════════════════════
  */
 
-export type Journey = "store-sign" | "banner" | "parking" | "general";
+export type Journey = "store-sign" | "banner" | "parking" | "window-decal" | "general";
 export type OrderRoute = "online" | "hybrid" | "measure";
 export type Stage =
   | "discover" // הבנת הצורך
@@ -43,7 +43,17 @@ export type SignStyle =
   | "banner" // שמשונית
   | "glass-spacers" // שלט זכוכית/פרספקס עם ספייסרים
   | "neon-flex" // ניאון LED גמיש
-  | "parking-sign"; // שלט חניון / הכוונה
+  | "parking-sign" // שלט חניון / הכוונה
+  | "window-decal"; // מדבקות לחלון ראווה / ויטרינה
+
+/** Window / storefront glass decal kinds (מדבקות לחלון ראווה) */
+export type DecalType =
+  | "cut-vinyl" // חיתוך ויניל — אותיות וצורות בלי רקע
+  | "full-print" // הדפסה מלאה — גרפיקה צבעונית על כל השטח
+  | "frosted" // ויניל חלבי (אמרקי / דמוי חול)
+  | "perforated"; // ויניל מחורר (One Way Vision)
+/** which face of the glass the decal is applied to */
+export type DecalSide = "inside" | "outside";
 
 export type LightingMode = "none" | "front" | "halo" | "internal";
 export type Arrow = "none" | "left" | "right" | "up" | "down" | "up-left" | "up-right";
@@ -70,6 +80,11 @@ export interface ProjectSpec {
   lighting?: LightingMode;
   colorTemperatureK?: 3000 | 4000 | 6500;
   colors?: { foreground: string; background: string; accent?: string };
+  /**
+   * Window decal details (journey "window-decal"). widthCm × heightCm = the decal area on ONE pane, quantity = number of
+   * panes / windows with the same decal. plain = frosted film with no clear-cut lettering (a privacy field only).
+   */
+  decal?: { type?: DecalType; side?: DecalSide; plain?: boolean };
   environment?: "indoor" | "outdoor";
   finishing?: { grommets?: boolean; hem?: boolean; reflective?: boolean; mountingHoles?: boolean; doubleSided?: boolean };
   installation?: {
@@ -151,7 +166,15 @@ export type UIBlock =
       presets?: { label: string; widthCm: number; heightCm: number }[];
       hint?: string;
     }
-  | { type: "quantity"; id: string; title: string; value?: number; presets?: number[] }
+  | {
+      type: "quantity";
+      id: string;
+      title: string;
+      value?: number;
+      presets?: number[];
+      /** what is counted, e.g. { one: "זגוגית אחת", many: "זגוגיות" } — default יחידה אחת / יחידות */
+      unit?: { one: string; many: string };
+    }
   | { type: "text-content"; id: string; title: string; text?: string; allowArrow?: boolean; arrow?: Arrow; placeholder?: string }
   | { type: "color-picker"; id: string; title: string; palette: { name: string; value: string }[]; foreground?: string; background?: string }
   | { type: "upload-request"; id: string; title: string; kinds: AttachmentKind[]; hint?: string; optional?: boolean }

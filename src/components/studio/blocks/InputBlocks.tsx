@@ -175,7 +175,7 @@ export function QuantityBlock({ block, ctx }: { block: BlockOf<"quantity">; ctx:
             <Minus className="size-4" aria-hidden />
           </button>
         </div>
-        <span className="text-sm text-steel">יחידות</span>
+        <span className="text-sm text-steel">{block.unit?.many ?? "יחידות"}</span>
       </div>
       {block.presets?.length ? (
         <div className="flex flex-wrap gap-2">
@@ -198,7 +198,7 @@ export function QuantityBlock({ block, ctx }: { block: BlockOf<"quantity">; ctx:
         <PrimaryButton
           data-testid="qty-submit"
           disabled={ctx.busy}
-          onClick={() => !ctx.busy && ctx.act({ blockId: block.id, type: "submit", patch: { quantity: n }, label: n === 1 ? "יחידה אחת" : `${n} יחידות` })}
+          onClick={() => !ctx.busy && ctx.act({ blockId: block.id, type: "submit", patch: { quantity: n }, label: n === 1 ? (block.unit?.one ?? "יחידה אחת") : `${n} ${block.unit?.many ?? "יחידות"}` })}
         >
           אישור כמות
         </PrimaryButton>

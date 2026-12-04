@@ -7,7 +7,7 @@ import { AdminShell, Badge, DataTable, fmtDate, td } from "../_components/ui";
 export const metadata: Metadata = { title: "פרויקטים" };
 export const dynamic = "force-dynamic";
 
-const JOURNEY: Record<string, string> = { "store-sign": "שלט לחנות", banner: "שמשונית", parking: "חניון", general: "כללי" };
+const JOURNEY: Record<string, string> = { "store-sign": "שלט לחנות", banner: "שמשונית", parking: "חניון", "window-decal": "מדבקות לחלון", general: "כללי" };
 
 export default async function AdminProjects() {
   await requireAdmin();

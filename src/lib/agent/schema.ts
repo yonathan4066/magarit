@@ -75,7 +75,7 @@ export function coerceColors<T>(raw: T): T {
   return { ...rest, colors: { foreground, background, ...(accent ? { accent } : {}) } } as T;
 }
 
-export const journeySchema = z.enum(["store-sign", "banner", "parking", "general"]);
+export const journeySchema = z.enum(["store-sign", "banner", "parking", "window-decal", "general"]);
 export const stageSchema = z.enum(["discover", "spec", "design", "visualize", "summary", "quote-requested"]);
 export const orderRouteSchema = z.enum(["online", "hybrid", "measure"]);
 export const signStyleSchema = z.enum([
@@ -88,7 +88,10 @@ export const signStyleSchema = z.enum([
   "glass-spacers",
   "neon-flex",
   "parking-sign",
+  "window-decal",
 ]);
+export const decalTypeSchema = z.enum(["cut-vinyl", "full-print", "frosted", "perforated"]);
+export const decalSideSchema = z.enum(["inside", "outside"]);
 export const lightingSchema = z.enum(["none", "front", "halo", "internal"]);
 export const arrowSchema = z.enum(["none", "left", "right", "up", "down", "up-left", "up-right"]);
 export const attachmentKindSchema = z.enum(["storefront-photo", "site-photo", "logo", "brand-book", "design-file", "voice-note", "other"]);
@@ -123,6 +126,8 @@ export const specPatchSchema = z.object({
   lighting: lightingSchema.optional(),
   colorTemperatureK: z.union([z.literal(3000), z.literal(4000), z.literal(6500)]).optional(),
   colors: z.object({ foreground: hex, background: hex, accent: hex.optional() }).optional(),
+  /** window decal details (journey "window-decal") */
+  decal: z.object({ type: decalTypeSchema.optional(), side: decalSideSchema.optional(), plain: z.boolean().optional() }).optional(),
   environment: z.enum(["indoor", "outdoor"]).optional(),
   finishing: z
     .object({
@@ -218,7 +223,14 @@ export const uiBlockSchema = z.discriminatedUnion("type", [
     presets: z.array(z.object({ label: str(60), widthCm: cm, heightCm: cm })).max(8).optional(),
     hint: str(300).optional(),
   }),
-  z.object({ type: z.literal("quantity"), id: str(60), title: str(200), value: z.number().int().positive().optional(), presets: z.array(z.number().int().positive()).max(8).optional() }),
+  z.object({
+    type: z.literal("quantity"),
+    id: str(60),
+    title: str(200),
+    value: z.number().int().positive().optional(),
+    presets: z.array(z.number().int().positive()).max(8).optional(),
+    unit: z.object({ one: str(40), many: str(40) }).optional(),
+  }),
   z.object({ type: z.literal("text-content"), id: str(60), title: str(200), text: str(300).optional(), allowArrow: z.boolean().optional(), arrow: arrowSchema.optional(), placeholder: str(120).optional() }),
   z.object({ type: z.literal("color-picker"), id: str(60), title: str(200), palette: z.array(z.object({ name: str(40), value: hex })).max(16), foreground: hex.optional(), background: hex.optional() }),
   z.object({ type: z.literal("upload-request"), id: str(60), title: str(200), kinds: z.array(attachmentKindSchema).min(1).max(7), hint: str(300).optional(), optional: z.boolean().optional() }),

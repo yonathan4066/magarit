@@ -16,12 +16,14 @@ export const STYLE_PRODUCT: Partial<Record<SignStyle, number>> = {
   "neon-flex": 26, // שלט ניאון LED גמיש
   banner: 64,
   "parking-sign": 108,
+  "window-decal": 197, // מיתוג חלונות ראווה (ויניל חיתוך / One-Way Vision)
 };
 
 export const JOURNEY_PRODUCT: Record<Exclude<Journey, "general">, number> = {
   "store-sign": 169, // שלט ראשי לחנות רחוב
   banner: 64, // שמשונית מודפסת (עם תפירה וטבעות)
   parking: 108, // שלט חניון סטנדרטי (usage-guide-derived)
+  "window-decal": 197, // שלט פרופיל עסקי לחלון ראווה — ויניל חיתוך / One-Way Vision, לפי מ״ר
 };
 export const PRIVATE_PARKING_PRODUCT = 194;
 export const BANNER_MESH_PRODUCT = 66;
@@ -93,6 +95,7 @@ export function productFor(journey: Journey, opts: { style?: SignStyle; privateP
     if (opts.materialKey === "banner-blockout" || opts.doubleSided) return getProduct(BANNER_BLOCKOUT_PRODUCT);
     return getProduct(JOURNEY_PRODUCT.banner);
   }
+  if (journey === "window-decal") return getProduct(JOURNEY_PRODUCT["window-decal"]);
   if (journey === "store-sign") {
     const id = opts.style ? STYLE_PRODUCT[opts.style] : undefined;
     return getProduct(id ?? JOURNEY_PRODUCT["store-sign"]);

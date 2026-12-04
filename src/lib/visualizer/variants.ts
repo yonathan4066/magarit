@@ -1,6 +1,7 @@
-import type { LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
+import type { DecalType, LightingMode, ProjectSpec, SignStyle } from "@/lib/agent/types";
 import { normalizeColor } from "./color";
 import {
+  DECAL_FILM_LABEL,
   MATERIAL_LABELS,
   STYLE_DEFAULTS,
   inferStyle,
@@ -22,7 +23,7 @@ interface Recipe {
 
 /** Companion "upgrade / alternative" recipes per style — deterministic, manufacturable combos only. */
 function alternatives(
-  style: SignStyle,
+  style: Exclude<SignStyle, "window-decal">,
   fg: string,
   bg: string,
 ): [Recipe, Recipe] {
@@ -236,6 +237,7 @@ const sameRecipe = (a: Recipe, b: Recipe) =>
  */
 export function generateVariants(p: ProjectSpec): DesignVariant[] {
   const style = inferStyle(p);
+  if (style === "window-decal") return decalVariants(p);
   const d = STYLE_DEFAULTS[style];
   const fg = normalizeColor(p.colors?.foreground) ?? d.fg;
   const bg = normalizeColor(p.colors?.background) ?? d.bg;
@@ -277,6 +279,41 @@ export function generateVariants(p: ProjectSpec): DesignVariant[] {
         i === 0 && p.material ? p.material : MATERIAL_LABELS[r.material],
       lighting: resolveLighting(r.style, r.lighting),
       variant: i,
+    },
+  }));
+}
+
+/** window films: the film as described, and the two films that answer the same need differently */
+const DECAL_ALTERNATIVES: Record<DecalType, [DecalType, DecalType]> = {
+  "cut-vinyl": ["frosted", "full-print"],
+  "full-print": ["perforated", "cut-vinyl"],
+  frosted: ["cut-vinyl", "perforated"],
+  perforated: ["full-print", "frosted"],
+};
+const DECAL_VARIANT_COPY: Record<DecalType, { label: string; description: string }> = {
+  "cut-vinyl": { label: "חיתוך ויניל", description: "רק האותיות על הזכוכית — החלון נשאר שקוף" },
+  "full-print": { label: "הדפסה מלאה", description: "גרפיקה צבעונית שמכסה את כל הזגוגית — לא רואים דרכה" },
+  frosted: { label: "ויניל חלבי", description: "מסתיר את הפנים ומכניס אור; הכיתוב נשאר שקוף" },
+  perforated: { label: "ויניל מחורר", description: "גרפיקה מלאה מבחוץ, ומבפנים רואים החוצה" },
+};
+
+function decalVariants(p: ProjectSpec): DesignVariant[] {
+  const type: DecalType = p.decal?.type ?? "cut-vinyl";
+  const fg = normalizeColor(p.colors?.foreground) ?? "#ffffff";
+  const bg = normalizeColor(p.colors?.background) ?? "#ffffff";
+  const accent = normalizeColor(p.colors?.accent);
+  return [type, ...DECAL_ALTERNATIVES[type]].map((t, i) => ({
+    id: `v${i}`,
+    label: i === 0 ? "כפי שתיארתם" : DECAL_VARIANT_COPY[t].label,
+    description: i === 0 ? "המפרט הנוכחי מהשיחה" : DECAL_VARIANT_COPY[t].description,
+    patch: {
+      style: "window-decal" as const,
+      colors: { foreground: fg, background: bg, ...(accent ? { accent } : {}) },
+      material: DECAL_FILM_LABEL[t],
+      lighting: "none" as const,
+      variant: i,
+      // the side the customer chose stays; a frosted alternative is a clean field unless it carries their text
+      decal: { ...(p.decal ?? {}), type: t, ...(t === p.decal?.type ? {} : { plain: false }) },
     },
   }));
 }

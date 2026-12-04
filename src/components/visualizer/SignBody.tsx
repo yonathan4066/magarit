@@ -3,6 +3,7 @@ import { isLight, luminance, mix, shade, tint } from "@/lib/visualizer/color";
 import { isLetterStyle, layoutSign, type Box } from "@/lib/visualizer/scene";
 import { fitText } from "@/lib/visualizer/text";
 import type { SignRender } from "@/lib/visualizer/types";
+import { DecalGlazing } from "./DecalGlass";
 
 /**
  * Pure SVG renderer of ONE sign in real centimetres, centred at (0,0).
@@ -68,6 +69,8 @@ export function SignBody({
   quality = "full",
   spill = true,
 }: SignBodyProps) {
+  // a window film is drawn on its glazing (panes, interior, reflections) — not as a sign body
+  if (sign.style === "window-decal") return <DecalGlazing sign={sign} night={night} id={id} quality={quality} />;
   const L = layoutSign(sign);
   const { widthCm: w, heightCm: h } = sign;
   const lit = night && sign.lighting !== "none";

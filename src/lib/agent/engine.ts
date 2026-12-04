@@ -22,11 +22,30 @@ import { getProduct, routeLabels, type Product } from "@/lib/catalog";
 import { business, nationalProjects } from "@/lib/site";
 import { getPricingProvider, pricingInputsMissing, type PricingProvider, type PricingResult } from "@/lib/pricing";
 import { isolateNumberRuns } from "./bidi";
-import { COMPARE_CLOSE, comparisonFor, styleComparison, type Comparison } from "./compare";
+import { COMPARE_CLOSE, DECAL_OVERVIEW, comparisonFor, decalComparison, styleComparison, type Comparison } from "./compare";
 import { extract, fmtDims, normalize, questionText, type Extraction } from "./nlu";
 import { BANNER_BLOCKOUT_PRODUCT, BANNER_MESH_PRODUCT, CHAIN_PRODUCTS, PRIVATE_PARKING_PRODUCT, STYLE_PRODUCT, productFor, searchCatalog } from "./retrieval";
 import { coerceColors, specPatchSchema, stripUnsafeChars, type SpecPatch } from "./schema";
-import { BLOCK_TO_SLOT, CITY_LINE, COMPARE_CHIP, SLOT_DEFS, askFor, cityBlock, dimRange, hasPrintFile, slotsFor, styleForProduct, type Ask, type SlotDef, type SlotKey } from "./slots";
+import {
+  BLOCK_TO_SLOT,
+  CITY_LINE,
+  COMPARE_CHIP,
+  DECAL_COMPARE_CHIP,
+  DECAL_MATERIAL,
+  DECAL_TYPE_LABEL,
+  DECAL_VINYL_COLORS,
+  SLOT_DEFS,
+  askFor,
+  cityBlock,
+  decalPrinted,
+  dimRange,
+  hasPrintFile,
+  slotsFor,
+  styleForProduct,
+  type Ask,
+  type SlotDef,
+  type SlotKey,
+} from "./slots";
 import type { Attachment, AttachmentKind, ChatMessage, ChatRequest, ChatResponse, Journey, ProjectSpec, SignStyle, UIBlock, UserAction } from "./types";
 
 /* ───────────────────────────── public API ───────────────────────────── */
@@ -169,11 +188,14 @@ const STYLE_LABEL: Record<SignStyle, string> = {
   "glass-spacers": "שלט זכוכית עם ספייסרים",
   "neon-flex": "ניאון LED",
   "parking-sign": "שלט חניון",
+  "window-decal": "מדבקות לחלון ראווה",
 };
 const ARROW_LABEL: Record<string, string> = { left: "חץ שמאלה", right: "חץ ימינה", up: "חץ ישר", down: "חץ למטה", "up-left": "חץ אלכסוני שמאלה", "up-right": "חץ אלכסוני ימינה", none: "בלי חץ" };
-const JOURNEY_LABEL: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית", parking: "שילוט לחניון", general: "שילוט" };
+const JOURNEY_LABEL: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית", parking: "שילוט לחניון", "window-decal": "מדבקות לחלון ראווה", general: "שילוט" };
 /** short subject that opens the first turn when nothing concrete was understood yet */
-const FIRST_HEAD: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית מודפסת", parking: "שילוט לחניון", general: "" };
+const FIRST_HEAD: Record<Journey, string> = { "store-sign": "שלט לחנות", banner: "שמשונית מודפסת", parking: "שילוט לחניון", "window-decal": "מדבקות לחלון ראווה", general: "" };
+/** a decal project's display name — the catalog row (197) is named for window branding in general, not for the film */
+const DECAL_PRODUCT_NAME = "מדבקות לחלון ראווה";
 
 /** One sentence: AI disclosure + human review (C12/A5). */
 export const TRANSPARENCY = "אני עוזר AI של מאגרית מימד — כל מפרט נבדק ע״י מומחה מאגרית לפני ייצור.";
@@ -204,7 +226,7 @@ export function mergePatch(p: ProjectSpec, patch: Partial<ProjectSpec>): Project
     if (v === undefined) continue;
     if (k === "notes" && typeof v === "string") {
       out.notes = p.notes ? (p.notes.includes(v) ? p.notes : `${p.notes} · ${v}`) : v;
-    } else if (v && typeof v === "object" && !Array.isArray(v) && ["finishing", "installation", "design", "colors"].includes(k)) {
+    } else if (v && typeof v === "object" && !Array.isArray(v) && ["finishing", "installation", "design", "colors", "decal"].includes(k)) {
       out[k] = { ...((p as unknown as Record<string, object>)[k] ?? {}), ...stripUndef(v as object) };
     } else out[k] = v;
   }
@@ -325,7 +347,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       }
     } else {
       if (action.blockId === "handoff") explicitHandoff = true;
-      if ((action.blockId === "style" || action.blockId === "journey" || action.blockId === "goal") && action.optionId === "unknown") showComparison = true;
+      if ((action.blockId === "style" || action.blockId === "journey" || action.blockId === "goal" || action.blockId === "decalType") && action.optionId === "unknown") showComparison = true;
       if (action.blockId === "summary") wantsQuoteForm = true;
     }
     if (patch.productId) {
@@ -435,8 +457,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   // logo only ⇄ sign text: the later decision wins (review round 2, M3)
   if (p.design?.logoOnly && !before.design?.logoOnly) p.text = undefined;
   else if (p.design?.logoOnly && p.text && p.text !== before.text) p.design = { ...p.design, logoOnly: false };
-  // an optional photo request the customer answered around (gave other details instead) is not repeated
-  if (lastAsked.includes("photo") && !received.length && action?.blockId !== "photo" && specChanged(before, p)) ctx.deferred.add("photo");
+  // an optional upload request (photo, logo / brand assets) the customer answered around — gave other details
+  // instead — is not repeated
+  for (const k of ["photo", "designAssets"])
+    if (lastAsked.includes(k) && !received.length && action?.blockId !== k && specChanged(before, p)) ctx.deferred.add(k);
   ctx.p = p;
 
   if (ex.intents.handoff || explicitHandoff || opts.llmHandoff) explicitHandoff = true;
@@ -544,13 +568,22 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     ctx.lines.push(cmp.answer);
   }
   if (p.journey === "store-sign" && !p.style && (lastAsked.includes("goal") || ex.intents.unknownNeed)) showComparison = true;
+  if (p.journey === "window-decal" && !p.decal?.type && ex.intents.unknownNeed) showComparison = true;
   if (showComparison && !cmp && p.journey === "store-sign") {
     ctx.pre.push(storefrontComparison());
     ctx.lines.push("שלוש אפשרויות נפוצות לחזית בטבלה — בחרו כיוון, ואפשר להחליף בהמשך.");
   }
+  if (showComparison && !cmp && p.journey === "window-decal") {
+    ctx.pre.push(decalComparison());
+    ctx.shown.add("compare:decalType");
+    ctx.lines.push(DECAL_OVERVIEW);
+  }
 
   /* ── 8. visualization ── */
-  const canViz = !!p.style && !!(p.text || p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file"));
+  const canViz =
+    p.journey === "window-decal"
+      ? !!p.decal?.type && !!(p.text || p.decal.plain || p.decal.type === "frosted" || p.design?.hasPrintReadyFile !== undefined || p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file"))
+      : !!p.style && !!(p.text || p.attachments.some((a) => a.kind === "logo" || a.kind === "design-file"));
   let vizShown = false;
   if (canViz && (!ctx.shown.has("viz") || ex.intents.visualization)) {
     ctx.shown.add("viz");
@@ -560,7 +593,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
       type: "visualization",
       id: "viz",
       title: "הדמיה ראשונית",
-      caption: `המחשה בלבד — ${onPhoto ? "על התמונה שהעליתם" : "על רקע להמחשה"}, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור.`,
+      caption:
+        p.journey === "window-decal"
+          ? `המחשה בלבד — ${onPhoto ? "על התמונה שהעליתם" : "על חלון להמחשה"}, לפי מידות הזגוגית שנמסרו. אפשר להחליף ביום / לילה ולראות איך המדבקה נראית כשמבפנים מואר.`
+          : `המחשה בלבד — ${onPhoto ? "על התמונה שהעליתם" : "על רקע להמחשה"}, לפי המידות שנמסרו. הגרסה לאישור נשלחת לפני ייצור.`,
     });
   }
 
@@ -568,7 +604,10 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const defs = slotsFor(p, product, segment);
   if (ex.intents.finish) for (const d of defs) if (!d.filled(p)) ctx.deferred.add(d.key);
   let pending = defs.filter((d) => !d.filled(p) && !ctx.deferred.has(d.key));
-  if (showComparison) pending = [...pending.filter((d) => d.key === "style"), ...pending.filter((d) => d.key !== "style")];
+  if (showComparison) {
+    const lead = p.journey === "window-decal" ? "decalType" : "style";
+    pending = [...pending.filter((d) => d.key === lead), ...pending.filter((d) => d.key !== lead)];
+  }
   // the compared slot is asked right under the answer — even when already chosen (the choice can still change)
   const cmpDef = cmp ? defs.find((d) => d.key === cmp.slot) : undefined;
   if (cmpDef) pending = [cmpDef, ...pending.filter((d) => d !== cmpDef)];
@@ -630,8 +669,8 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
 
   // variants belong to the visualization moment, next to a regular question — never next to a recommendation
   // …and once the sign face is decided (text, logo only or a print file) — never on top of the text question itself
-  const faceDecided = !!p.text || !!p.design?.logoOnly || hasPrintFile(p);
-  if (primary === "asks" && !firstTurn && p.journey === "store-sign" && faceDecided && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
+  const faceDecided = !!p.text || !!p.design?.logoOnly || hasPrintFile(p) || (p.journey === "window-decal" && (!!p.decal?.plain || p.design?.needsDesign === true));
+  if (primary === "asks" && !firstTurn && (p.journey === "store-sign" || p.journey === "window-decal") && faceDecided && ctx.shown.has("viz") && !ctx.shown.has("variants")) {
     ctx.shown.add("variants");
     ctx.pre.push({ type: "variants", id: "variants", title: "חלופות להשוואה", count: 3 });
   }
@@ -682,7 +721,7 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
     const missingHead = missing.length > 3 ? "סיכום ביניים — חסר עוד" : "כמעט סיימנו — חסר עוד";
     const summaryLine = missing.length
       ? `${missingHead}: ${missing.join(", ")}. אפשר להשלים כאן, או שהצוות ישלים איתכם.`
-      : `סיימנו לאפיין — הנה סיכום הפרויקט${product ? `: ${shortName(product)}` : ""}.`;
+      : `סיימנו לאפיין — הנה סיכום הפרויקט${p.journey === "window-decal" ? `: ${DECAL_PRODUCT_NAME}` : product ? `: ${shortName(product)}` : ""}.`;
     core = missing.length ? `${missingHead}: ${missing.join(", ")}.` : "סיימנו לאפיין — הנה סיכום הפרויקט.";
 
     // one related block next to summary + quote form: an open recommendation (re-offered ABOVE the summary, so it is
@@ -810,7 +849,9 @@ export function planTurn(req: ChatRequest, opts: PlanOpts): Plan {
   const message = isolateMessage({ id: `a_${nanoid(10)}`, role: "assistant", text: textParts.filter(Boolean).join("\n"), ui: blocks, createdAt: now });
   // quick replies never repeat a button that is on screen in this turn; an answered comparison question is not offered again
   const onScreen = new Set(blocks.flatMap((b) => ("options" in b ? b.options.map((o) => o.label) : [])));
-  const suggestions = uniq(ctx.suggestions).filter((s) => !onScreen.has(s) && !(s === COMPARE_CHIP && ctx.shown.has("compare:style")));
+  const suggestions = uniq(ctx.suggestions).filter(
+    (s) => !onScreen.has(s) && !(s === COMPARE_CHIP && ctx.shown.has("compare:style")) && !(s === DECAL_COMPARE_CHIP && ctx.shown.has("compare:decalType")),
+  );
   return {
     response: { messages: [message], project: p, suggestions: suggestions.slice(0, 4), engine: { mode: "local-rules", latencyMs: 0 } },
     understood: p,
@@ -967,20 +1008,33 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.text) patch.text = ex.text;
   if (ex.arrow) patch.arrow = ex.arrow;
 
-  if (ex.material) {
+  const decal = p.journey === "window-decal";
+  if (decal) {
+    // a window film: its type sets the material; it is never lit and has no sign "style" or indoor/outdoor choice
+    const d: NonNullable<ProjectSpec["decal"]> = {};
+    if (ex.decalType) d.type = ex.decalType;
+    if (ex.decalSide) d.side = ex.decalSide;
+    if (ex.decalPlain) d.plain = true;
+    if (ex.text) d.plain = false;
+    if (Object.keys(d).length) patch.decal = d;
+    patch.style = "window-decal";
+    // the vinyl colour of cut lettering ("אותיות לבנות", "בזהב") — printed films take their colours from the file
+    const type = ex.decalType ?? p.decal?.type;
+    if (ex.vinylColor && type !== "full-print" && type !== "perforated" && type !== "frosted") patch.colors = { foreground: ex.vinylColor, background: ex.vinylColor };
+  } else if (ex.material) {
     if (p.journey === "parking" && ex.materialKey === "alucobond") patch.material = "אלוקובונד 3 מ״מ";
     else if (ex.materialKey === "banner-mesh") patch.material = "רשת מאש";
     else patch.material = ex.material;
   }
-  if (p.journey !== "parking" && p.journey !== "banner") {
-    if (ex.style) patch.style = ex.style;
+  if (p.journey !== "parking" && p.journey !== "banner" && !decal) {
+    if (ex.style && ex.style !== "window-decal") patch.style = ex.style;
     if (ex.lighting) patch.lighting = ex.lighting;
   }
-  if (ex.colorTemperatureK) {
+  if (ex.colorTemperatureK && !decal) {
     patch.colorTemperatureK = ex.colorTemperatureK;
     if (!p.lighting && !patch.lighting && p.journey === "store-sign") patch.lighting = "front";
   }
-  if (ex.environment) patch.environment = ex.environment;
+  if (ex.environment && !decal) patch.environment = ex.environment;
   if (ex.usageNote && p.journey === "banner") patch.notes = ex.usageNote;
 
   const inst: NonNullable<ProjectSpec["installation"]> = {};
@@ -1003,7 +1057,7 @@ function applyExtraction(ctx: Ctx, ex: Extraction, lastAsked: string[], text: st
   if (ex.hasBrandBook !== undefined) design.hasBrandBook = ex.hasBrandBook;
   if (ex.websiteUrl) design.websiteUrl = ex.websiteUrl;
   // "רק הלוגו" / "בלי טקסט": the sign face is the logo alone (M3) — never from a comparison question
-  if (ex.logoOnly && !ex.intents.compare && !ex.text) design.logoOnly = true;
+  if (ex.logoOnly && !ex.intents.compare && !ex.text && !(decal && ex.decalPlain)) design.logoOnly = true;
   if (yesNo && asked.has("designFile") && design.hasPrintReadyFile === undefined) {
     design.hasPrintReadyFile = !!ex.intents.yes;
     if (ex.intents.no) design.needsDesign = true;
@@ -1063,7 +1117,7 @@ function isLitP(p: ProjectSpec) {
 /** spec facts changed this turn (used to notice that an optional request was answered around) */
 function specChanged(a: ProjectSpec, b: ProjectSpec): boolean {
   const pick = (p: ProjectSpec) =>
-    JSON.stringify([p.style, p.text, p.widthCm, p.heightCm, p.quantity, p.material, p.lighting, p.colorTemperatureK, p.arrow, p.environment, p.installation, p.design, p.finishing, p.businessType, p.journey]);
+    JSON.stringify([p.style, p.text, p.widthCm, p.heightCm, p.quantity, p.material, p.lighting, p.colorTemperatureK, p.arrow, p.environment, p.installation, p.design, p.finishing, p.businessType, p.journey, p.decal, p.colors]);
   return pick(a) !== pick(b);
 }
 
@@ -1121,7 +1175,7 @@ function methodPhrase(m: string): string {
 function applyProduct(ctx: Ctx, product: Product) {
   const p = ctx.p;
   p.productId = product.id;
-  p.productName = productLabel(product.nameHe);
+  p.productName = p.journey === "window-decal" ? DECAL_PRODUCT_NAME : productLabel(product.nameHe);
   p.categoryId = product.categoryId;
   p.orderRoute = product.orderRoute;
   if (!p.style) p.style = styleForProduct(product.id);
@@ -1141,6 +1195,16 @@ function resolveProduct(ctx: Ctx, ex: Extraction, before: ProjectSpec): Product 
     const priv = ex.privateParking || current?.id === PRIVATE_PARKING_PRODUCT;
     pr = productFor("parking", { privateParking: priv });
     p.style = "parking-sign";
+  } else if (p.journey === "window-decal") {
+    pr = productFor("window-decal");
+    p.style = "window-decal";
+    p.lighting = "none";
+    delete p.colorTemperatureK;
+    delete p.environment;
+    // the film type writes the material line; a printed film takes its colours from the file, a frosted one has none
+    if (p.decal?.type) p.material = DECAL_MATERIAL[p.decal.type];
+    if (p.decal?.type && p.decal.type !== "cut-vinyl" && p.colors && !p.colors.accent) delete p.colors;
+    if (p.text && p.decal?.plain) p.decal = { ...p.decal, plain: false };
   } else if (p.journey === "banner") {
     const keep = current && current.categoryId === 5 ? current : undefined;
     pr = ex.materialKey === "banner-mesh" ? getProduct(BANNER_MESH_PRODUCT) : ex.materialKey === "banner-blockout" || ex.doubleSided ? getProduct(BANNER_BLOCKOUT_PRODUCT) : (keep ?? productFor("banner"));
@@ -1169,7 +1233,10 @@ function humanReasons(p: ProjectSpec, product: Product | undefined, ex: Extracti
   const r: string[] = [];
   if (segment === "chain") r.push("פרויקט רב-סניפי מחייב סקר שטח ותכנון מרוכז");
   if (product?.orderRoute === "measure") r.push(MEASURE_REASON);
-  if ((p.installation?.heightM ?? 0) > 2.5) r.push("התקנה בגובה מעל 2.5 מ׳ — מתקין מוסמך לעבודה בגובה");
+  // a window film applied from inside needs no work at height (the catalog's own tip for upper floors)
+  const insideFilm = p.journey === "window-decal" && p.decal?.side === "inside";
+  if ((p.installation?.heightM ?? 0) > 2.5 && !insideFilm)
+    r.push(p.journey === "window-decal" ? "הדבקה מבחוץ בקומה גבוהה — עבודה בגובה" : "התקנה בגובה מעל 2.5 מ׳ — מתקין מוסמך לעבודה בגובה");
   if (isLitP(p) && p.installation?.needed && p.installation?.electricityPoint === false) r.push("שלט מואר ללא נקודת חשמל קיימת");
   if (/(קונסטרוקציה|על\s*הגג|גג\s*המבנה|מנוף|טוטם|עמוד\s*(?:ענק|גבוה))/.test(ex.text ?? "") || (p.notes ?? "").includes("מידה חריגה")) r.push("נדרשת בדיקה הנדסית / קונסטרוקטיבית");
   return uniq(r);
@@ -1270,6 +1337,19 @@ const REC_DEFS: RecDef[] = [
     }),
   },
   {
+    id: "rec-decal-inside",
+    valid: (p) => p.journey === "window-decal" && p.decal?.side === "outside" && (p.installation?.heightM ?? 0) > 2.5,
+    trigger: (p) => p.journey === "window-decal" && p.decal?.side === "outside" && p.decal.type !== "perforated" && (p.installation?.heightM ?? 0) > 2.5,
+    build: (p) => ({
+      id: "rec-decal-inside",
+      title: "המלצה: הדבקה מצד פנים",
+      body: `בקומה גבוהה, הדבקה מצד פנים של החלון — ${decalPrinted(p) ? "בהדפסה בהיפוך ראי" : "בחיתוך בהיפוך ראי"} — חוסכת במת הרמה או סנפלינג, והכיתוב עדיין נקרא נכון מהרחוב.`,
+      accept: { label: "עוברים להדבקה מבפנים", patch: { decal: { side: "inside" } } },
+      decline: { label: "נשארים עם הדבקה מבחוץ" },
+      acceptedFact: "הדבקה מצד פנים, בהיפוך ראי",
+    }),
+  },
+  {
     id: "rec-kappa-pvc",
     valid: (p) => /קאפה/.test(p.material ?? "") && p.environment === "outdoor",
     trigger: (p) => /קאפה/.test(p.material ?? "") && p.environment === "outdoor",
@@ -1285,7 +1365,7 @@ const REC_DEFS: RecDef[] = [
 ];
 
 /** products whose catalog upsell is handled by a professional recommendation above */
-const UPSELL_HANDLED = [108, 64, 2, 17, 47];
+const UPSELL_HANDLED = [108, 64, 2, 17, 47, 197];
 /** product the customer moves to by accepting a recommendation — its "switch back" upsell would contradict the advice */
 const REC_TARGET: Record<string, number> = { "rec-lightbox-flex": 3, "rec-banner-mesh": 66, "rec-halo-darkwall": 18, "rec-glass-perspex": 48 };
 const SWITCH_RE = /(מעבר\s*ל|במקום|הפנה\s*ל|הצע\s+(?:ארגז|שלט|אותיות|חלופ)|מוצר\s*\d+)/;
@@ -1375,6 +1455,7 @@ function journeyChoices(): UIBlock {
       { id: "store-sign", label: "שלט לחנות / לעסק", description: "חזית, אותיות, ארגז אור", visual: "channel-letters", patch: { journey: "store-sign" } },
       { id: "banner", label: "שמשונית", description: "יריעה מודפסת עם טבעות — לגדר, חזית או אירוע", visual: "banner", patch: { journey: "banner" } },
       { id: "parking", label: "שילוט לחניון", description: "כניסה, יציאה, חצים, חניה לדיירים", visual: "parking-sign", patch: { journey: "parking" } },
+      { id: "window-decal", label: "מדבקות לחלון ראווה", description: "חיתוך ויניל, הדפסה, חלבי או מחורר", visual: "window-decal", patch: { journey: "window-decal" } },
       { id: "unknown", label: "לא בטוחים מה מתאים", description: "נמליץ לפי המטרה", visual: "unknown" },
     ],
   };
@@ -1390,6 +1471,7 @@ function goalChoices(): UIBlock {
       { id: "storefront", label: "שיראו את העסק מרחוק", description: "שלט חזית — ארגז אור, אותיות או לוח", visual: "channel-letters", patch: { journey: "store-sign" } },
       { id: "temporary", label: "פרסום זמני / מבצע / אירוע", description: "שמשונית מודפסת — מהיר ומשתלם", visual: "banner", patch: { journey: "banner" } },
       { id: "wayfinding", label: "הכוונה בחניון או במבנה", description: "כניסה, יציאה, חצים", visual: "parking-sign", patch: { journey: "parking" } },
+      { id: "window", label: "מיתוג החלון / הוויטרינה", description: "מדבקות לזכוכית — שם העסק, מבצע או פרטיות", visual: "window-decal", patch: { journey: "window-decal" } },
       { id: "office", label: "שלט כניסה למשרד / קליניקה", description: "זכוכית או פרספקס עם ספייסרים", visual: "glass-spacers", patch: { journey: "general", productId: 47, style: "glass-spacers", environment: "indoor" } },
       { id: "chain", label: "שילוט לרשת סניפים", description: "הסבת מיתוג, סקר שטח, פריסה ארצית", visual: "unknown", patch: { journey: "general", productId: 151 } },
     ],
@@ -1562,22 +1644,34 @@ function journeyIntro(p: ProjectSpec, product: Product | undefined, shown: Set<s
   if (p.journey === "parking") return `${productLabel(product.nameHe)} — ${route}.`;
   if (p.journey === "banner") return `${productLabel(product.nameHe).replace(" (עם תפירה וטבעות)", "")} — יריעה מודפסת עם הלחמת שוליים וטבעות. מסלול: ${route}.`;
   if (p.journey === "store-sign" && product.id === 169) return "שלט ראשי לחנות — נבנה אותו יחד: סוג, מידות, תאורה והתקנה, ונציג הדמיה על החזית שלכם.";
+  if (p.journey === "window-decal") return `${DECAL_PRODUCT_NAME} — נגדיר יחד את סוג המדבקה, מידות הזגוגיות וצד ההדבקה, ונציג הדמיה על הזכוכית. מסלול: ${route}.`;
   return `${productLabel(product.nameHe)} — מסלול: ${route}.`;
 }
 
 function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undefined {
   const f: string[] = [...ctx.facts];
-  const noun = p.journey === "banner" ? ["שמשונית אחת", "שמשוניות"] : p.journey === "parking" || p.journey === "store-sign" ? ["שלט אחד", "שלטים"] : ["יחידה אחת", "יחידות"];
+  const decal = p.journey === "window-decal";
+  const noun =
+    p.journey === "banner" ? ["שמשונית אחת", "שמשוניות"] : decal ? ["זגוגית אחת", "זגוגיות"] : p.journey === "parking" || p.journey === "store-sign" ? ["שלט אחד", "שלטים"] : ["יחידה אחת", "יחידות"];
+  if (decal && p.decal?.type && p.decal.type !== before.decal?.type) f.push(DECAL_TYPE_LABEL[p.decal.type]);
   if (p.quantity && p.quantity !== before.quantity) f.push(p.quantity === 1 ? noun[0] : `${p.quantity} ${noun[1]}`);
   if (p.widthCm && p.heightCm && (p.widthCm !== before.widthCm || p.heightCm !== before.heightCm)) f.push(fmtDims(p.widthCm, p.heightCm));
   if (p.text && p.text !== before.text) f.push(`כיתוב "${p.text}"${p.arrow && p.arrow !== "none" ? ` עם ${ARROW_LABEL[p.arrow]}` : ""}`);
   else if (p.design?.logoOnly && !before.design?.logoOnly) f.push("רק הלוגו, בלי טקסט");
   else if (p.arrow && p.arrow !== before.arrow) f.push(ARROW_LABEL[p.arrow]);
-  if (p.material && p.material !== before.material && !f.some((x) => x.includes(p.material!))) f.push(p.material);
+  if (p.material && p.material !== before.material && !decal && !f.some((x) => x.includes(p.material!))) f.push(p.material);
+  if (decal && p.decal?.plain && !before.decal?.plain) f.push("חלבי חלק, בלי כיתוב");
+  if (decal && p.decal?.side && p.decal.side !== before.decal?.side) f.push(p.decal.side === "inside" ? "הדבקה מבפנים" : "הדבקה מבחוץ");
+  if (decal && p.colors?.foreground && p.colors.foreground !== before.colors?.foreground) {
+    const c = DECAL_VINYL_COLORS.find((x) => x.value.toLowerCase() === p.colors!.foreground.toLowerCase());
+    if (c) f.push(`ויניל ב${c.name}`);
+  }
   if (p.style && p.style !== before.style && p.journey === "store-sign") f.push(STYLE_LABEL[p.style]);
   if (p.colorTemperatureK && p.colorTemperatureK !== before.colorTemperatureK) f.push(`${p.colorTemperatureK}K`);
-  if (p.installation?.needed !== undefined && p.installation.needed !== before.installation?.needed) f.push(p.installation.needed ? "כולל התקנה" : "בלי התקנה");
-  if (p.installation?.heightM !== undefined && p.installation.heightM !== before.installation?.heightM) f.push(`גובה התקנה ~${p.installation.heightM} מ׳`);
+  if (p.installation?.needed !== undefined && p.installation.needed !== before.installation?.needed)
+    f.push(decal ? (p.installation.needed ? "כולל הדבקה" : "בלי הדבקה — משלוח / איסוף") : p.installation.needed ? "כולל התקנה" : "בלי התקנה");
+  if (p.installation?.heightM !== undefined && p.installation.heightM !== before.installation?.heightM)
+    f.push(decal ? (p.installation.heightM > 2.5 ? "קומה ראשונה ומעלה" : "קומת קרקע") : `גובה התקנה ~${p.installation.heightM} מ׳`);
   if (p.installation?.electricityPoint !== undefined && p.installation.electricityPoint !== before.installation?.electricityPoint) f.push(p.installation.electricityPoint ? "יש נקודת חשמל" : "אין נקודת חשמל");
   if (p.installation?.city && p.installation.city !== before.installation?.city) f.push(`התקנה ב${p.installation.city.replace(/^ב(?=ב)/, "")}`);
   if (p.businessType && p.businessType !== before.businessType) f.push(p.businessType);
@@ -1593,7 +1687,9 @@ function ackFacts(before: ProjectSpec, p: ProjectSpec, ctx: Ctx): string | undef
     (before.widthCm && p.widthCm !== before.widthCm) ||
     (before.text && p.text !== before.text) ||
     (before.quantity && p.quantity !== before.quantity) ||
-    (before.style && p.style !== before.style);
+    (before.style && p.style !== before.style) ||
+    (before.decal?.type && p.decal?.type !== before.decal.type) ||
+    (before.decal?.side && p.decal?.side !== before.decal.side);
   return `${ctx.corrected || changedExisting ? "עדכנתי" : "רשמתי"}: ${uniq(f).join(" · ")}.`;
 }
 
@@ -1631,7 +1727,11 @@ export function computeMissing(p: ProjectSpec, product: Product | undefined, def
     const key = PRICING_SLOT[item];
     if (key === null) continue;
     if (key === undefined) add(item);
-    else if (!SLOT_DEFS[key].filled(p)) add(SLOT_DEFS[key].label);
+    else {
+      // the journey's own wording when it has one (a decal's quantity is "מספר זגוגיות")
+      const def = defs.find((d) => d.key === key) ?? SLOT_DEFS[key];
+      if (!def.filled(p)) add(def.label);
+    }
   }
   // a banner's installation / delivery choice is open until decided (assumed — and stated — at the summary)
   if (p.journey === "banner" && p.installation?.needed === undefined) add(SLOT_DEFS.install.label);

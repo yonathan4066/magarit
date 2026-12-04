@@ -281,6 +281,61 @@ test.describe("Journeys", () => {
     await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("role") ?? document.activeElement?.tagName)).toBe("status");
     await shot(page, "store-4-quote-sent");
   });
+
+  test("window decal: cut vinyl → per-pane size → text → colour/side/install → glass visualization with dimensions (day/night) → summary → quote", async ({ page }) => {
+    test.setTimeout(120_000);
+    /** answer whichever live choices block offers this option */
+    const pick = async (label: string | RegExp) => {
+      const block = page
+        .locator('section[data-block-type="choices"][data-answered="false"]')
+        .filter({ has: page.getByRole("button", { name: label }) })
+        .last();
+      await expect(block).toBeVisible();
+      const confirm = block.getByRole("button", { name: /אישור הבחירה/ });
+      await block.getByRole("button", { name: label }).first().click();
+      if (await confirm.count()) await turn(page, () => confirm.click());
+      else await expect(page.getByTestId("assistant-thinking")).toHaveCount(0, { timeout: 25_000 });
+    };
+
+    await openStudio(page);
+    await say(page, "אני צריך מדבקות לחלון הראווה של החנות");
+    await expect(live(page, "choices", "decalType")).toBeVisible();
+    await shot(page, "decal-1-types");
+    await choose(page, "decalType", "חיתוך ויניל");
+    await say(page, "300 על 200");
+    await say(page, "זגוגית אחת");
+    await say(page, "קפה לנדוור");
+    await pick("לבן");
+    await pick("מבפנים");
+    await pick(/הדבקה ע״י מאגרית/);
+    await pick("קומת קרקע");
+
+    const summary = page.locator('section[data-block-type="summary"]').last();
+    await expect(summary).toBeVisible();
+    await expect(summary).toContainText("סוג המדבקה");
+    await expect(summary).toContainText("חיתוך ויניל");
+    await expect(summary).toContainText("300");
+    // a decal never asks about lighting
+    await expect(summary).not.toContainText("תאורה");
+
+    if (isMobile()) await page.getByTestId("tab-visual").click();
+    const viz = page.locator("section[data-visualizer]").last();
+    await viz.scrollIntoViewIfNeeded();
+    await expect(viz.getByText("300 ס״מ").first()).toBeVisible();
+    await expect(viz.getByText("200 ס״מ").first()).toBeVisible();
+    await expect(viz).toContainText("קפה לנדוור");
+    await shot(page, "decal-2-day");
+    await viz.getByRole("button", { name: "לילה", exact: true }).click();
+    await shot(page, "decal-3-night");
+    if (isMobile()) await page.getByTestId("tab-chat").click();
+
+    const confirmation = await requestQuote(page, {
+      name: "בדיקת E2E מדבקות",
+      phone: "050-7654322",
+      email: "e2e-decal@example.com",
+    });
+    expect(confirmation).toMatch(/מצב הדגמה/);
+  });
 });
 
 test.describe("Consent", () => {
