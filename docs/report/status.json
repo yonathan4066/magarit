@@ -1,8 +1,8 @@
 {
  "meta": {
   "date": "2026-12-04",
-  "generatedAt": "2026-12-04 00:49 UTC",
-  "summary": "107 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 2 חסומות (נתוני עסק / גישה לתיקיית ה-Mac) · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
+  "generatedAt": "2026-12-04 07:14 UTC",
+  "summary": "107 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 2 חסומות (נתוני עסק / גישה לתיקיית ה-Mac) · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. פריסת תצוגה (noindex) לבקשת המשתמש: https://magarit-demo.netlify.app — מצב הדגמה, נתונים זמניים, ללא שליחת מיילים.",
   "localUrl": "http://localhost:3000",
   "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
   "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
