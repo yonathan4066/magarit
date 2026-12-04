@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { business } from "@/lib/site";
+import { GlassNameplate } from "./GlassNameplate";
 
-/** About teaser — the person behind the company, presented as an engraved nameplate (no invented bio). */
+/** About teaser — the person behind the company, presented as an etched glass nameplate (no invented bio). */
 export function People() {
   return (
     <section aria-labelledby="people-title" className="bg-paper text-ink">
@@ -20,32 +21,10 @@ export function People() {
           </Link>
         </div>
 
-        {/* nameplate: brushed aluminium on standoffs */}
-        <figure className="order-1 lg:order-2" aria-label={`${business.leader.name}, ${business.leader.role}`}>
-          <div className="relative mx-auto aspect-[1.75/1] w-full max-w-[34rem] rounded-[3px] bg-[linear-gradient(135deg,#e4e5e7_0%,#c3c6cb_42%,#eceef0_58%,#b6b9be_100%)] shadow-[0_1px_0_#fff_inset,0_-1px_0_rgb(0_0_0/.15)_inset,-18px_26px_40px_-18px_rgb(10_10_11/.45)]">
-            <div aria-hidden className="absolute inset-0 rounded-[3px] bg-[repeating-linear-gradient(90deg,rgb(255_255_255/.12)_0_1px,transparent_1px_3px)]" />
-            {[
-              "top-[9%] start-[5.5%]",
-              "top-[9%] end-[5.5%]",
-              "bottom-[9%] start-[5.5%]",
-              "bottom-[9%] end-[5.5%]",
-            ].map((pos) => (
-              <span
-                key={pos}
-                aria-hidden
-                className={`absolute ${pos} size-[5.5%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#fafafa,#9a9ea4_60%,#6b6f75)] shadow-[0_2px_3px_rgb(0_0_0/.35)]`}
-              />
-            ))}
-            <div className="absolute inset-0 grid place-content-center text-center">
-              <p className="font-serif text-[clamp(2rem,1.2rem+3vw,3.4rem)] leading-none font-[600] tracking-[-0.01em] text-[#2b2d31] [text-shadow:0_1px_0_rgb(255_255_255/.7),0_-1px_0_rgb(0_0_0/.25)]">
-                {business.leader.name}
-              </p>
-              <p className="mt-3 text-sm tracking-[0.06em] text-[#4a4d53] [text-shadow:0_1px_0_rgb(255_255_255/.6)]">
-                {business.leader.role}, {business.shortName}
-              </p>
-            </div>
-          </div>
-          <figcaption className="mt-4 text-center text-xs text-[#6b6e75]">המחשה: לוחית אלומיניום מוברש על ספייסרים</figcaption>
+        {/* nameplate: sandblasted glass on stainless stand-offs, rendered live (lazy WebGL over a CSS still) */}
+        <figure className="order-1 mx-auto w-full max-w-[38rem] lg:order-2" aria-label={`${business.leader.name}, ${business.leader.role}`}>
+          <GlassNameplate name={business.leader.name} role={`${business.leader.role}, ${business.shortName}`} />
+          <figcaption className="mt-4 text-center text-xs text-[#6b6e75]">המחשה: שלט זכוכית בחריטת חול על ספייסרים מנירוסטה</figcaption>
         </figure>
       </div>
     </section>

@@ -1,0 +1,180 @@
+/* ═══ Glass nameplate ══════════════════════════════════════════════════
+   .stage reserves the 3:2 photo frame before anything loads (no CLS).
+   .still  is the server-rendered CSS still of the same plate — the
+           pre-load state and the no-WebGL fallback — holding the real text.
+   .canvas is added by the lazy WebGL renderer and fades in over it.
+   Geometry is in plate millimetres (--mm), mirroring the shader's scene:
+   600 × 300 mm glass, Ø25 caps 38 mm in from the edges. */
+
+.stage {
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: #6f6a64;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.stage[data-live] .canvas {
+  opacity: 1;
+}
+
+/* ── CSS still (same pose as the renderer's static frame: key light upper-left) ── */
+.still {
+  --pf: 0.74; /* plate width / frame width — same framing as the renderer */
+  --mm: calc(var(--pf) * 100cqw / 600);
+  --sx: calc(16 * var(--mm)); /* shadow offset at the glass (z ≈ 30 mm) */
+  --sy: calc(11.5 * var(--mm));
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.9s ease 0.15s;
+  /* micro-cement wall: key pool upper-left falling off to the far corner, fine grain */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
+    radial-gradient(95% 120% at 18% 12%, #9d9892 0%, #8c8781 22%, #625f5b 52%, #3d3b39 78%, #2b2a29 100%);
+  background-size: 240px 240px, cover, auto;
+  background-blend-mode: soft-light, soft-light, normal;
+}
+.stage[data-live] .still {
+  opacity: 0;
+}
+
+@container (max-width: 519px) {
+  .still {
+    --pf: 0.8;
+  }
+}
+
+/* the glass: faint green body, polished edge, bevel band, scrim sheen + strip-softbox reflection */
+.plate {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(600 * var(--mm));
+  height: calc(300 * var(--mm));
+  translate: -50% -50%;
+  border-radius: calc(18 * var(--mm));
+  background:
+    linear-gradient(214deg, rgb(225 235 245 / 0.13) 0%, rgb(225 235 245 / 0.07) 34%, transparent 52%),
+    rgb(120 160 140 / 0.07);
+  box-shadow:
+    inset 0 0 0 max(1px, calc(0.7 * var(--mm))) rgb(225 250 238 / 0.32),
+    inset 0 0 0 calc(2.6 * var(--mm)) rgb(80 150 120 / 0.16),
+    inset 0 0 0 calc(14 * var(--mm)) rgb(255 255 255 / 0.035),
+    inset 0 0 0 calc(14.6 * var(--mm)) rgb(0 0 0 / 0.05);
+}
+.plate::before {
+  /* shadow on the wall 25 mm behind: pale fill, dark rim, bright caustic line inside it */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  translate: var(--sx) var(--sy);
+  background: rgb(10 25 18 / 0.1);
+  box-shadow:
+    0 0 0 calc(2 * var(--mm)) rgb(0 0 0 / 0.16),
+    inset 0 0 0 calc(3 * var(--mm)) rgb(0 0 0 / 0.14),
+    inset 0 0 calc(1.5 * var(--mm)) calc(5.5 * var(--mm)) rgb(255 250 235 / 0.08);
+  filter: blur(calc(1.4 * var(--mm)));
+}
+.plate::after {
+  /* the strip softbox, reflected in the front face */
+  content: "";
+  position: absolute;
+  left: 11%;
+  top: 3%;
+  width: 15%;
+  height: 53%;
+  border-radius: 0 0 calc(30 * var(--mm)) calc(30 * var(--mm));
+  background: radial-gradient(70% 60% at 50% 30%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.11));
+  filter: blur(calc(0.8 * var(--mm)));
+}
+
+/* brushed stainless caps: domed, spun finish, each with its own shadow */
+.cap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(25 * var(--mm));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: calc(-50% + var(--cx) * var(--mm)) calc(-50% + var(--cy) * var(--mm));
+  background:
+    radial-gradient(circle at 38% 34%, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0) 42%),
+    conic-gradient(from 200deg, #6f7378, #d9dcdf 10%, #8d9196 24%, #5d6166 42%, #a7abaf 60%, #e6e8ea 72%, #7c8085 88%, #6f7378);
+  box-shadow:
+    inset 0 0 0 calc(0.6 * var(--mm)) rgb(255 255 255 / 0.5),
+    inset calc(-1 * var(--mm)) calc(-1.4 * var(--mm)) calc(1.6 * var(--mm)) rgb(0 0 0 / 0.35),
+    calc(0.5 * var(--sx)) calc(0.5 * var(--sy)) calc(3 * var(--mm)) rgb(0 0 0 / 0.3),
+    var(--sx) var(--sy) calc(4 * var(--mm)) rgb(0 0 0 / 0.26),
+    calc(1.5 * var(--sx)) calc(1.5 * var(--sy)) calc(5 * var(--mm)) rgb(0 0 0 / 0.2);
+}
+.cap[data-at="tr"] {
+  --cx: 262;
+  --cy: -112;
+}
+.cap[data-at="tl"] {
+  --cx: -262;
+  --cy: -112;
+}
+.cap[data-at="br"] {
+  --cx: 262;
+  --cy: 112;
+}
+.cap[data-at="bl"] {
+  --cx: -262;
+  --cy: 112;
+}
+
+/* sandblasted lettering: frosted, light-catching, with a soft offset shadow on the wall */
+.text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding-top: calc(6 * var(--mm));
+  text-align: center;
+  color: rgb(238 241 238 / 0.88);
+  text-shadow:
+    calc(-0.25 * var(--mm)) calc(-0.25 * var(--mm)) 0 rgb(255 255 255 / 0.35),
+    calc(1.15 * var(--sx)) calc(1.15 * var(--sy)) calc(7 * var(--mm)) rgb(15 14 12 / 0.34);
+}
+.name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: calc(76 * var(--mm));
+  font-weight: 600;
+  line-height: 1;
+}
+.rule {
+  display: block;
+  width: calc(56 * var(--mm));
+  height: max(1px, calc(0.9 * var(--mm)));
+  margin-block: calc(13 * var(--mm)) calc(8 * var(--mm));
+  background: currentColor;
+  box-shadow: calc(1.2 * var(--sx)) calc(1.2 * var(--sy)) calc(3 * var(--mm)) rgb(15 14 12 / 0.25);
+}
+.role {
+  margin: 0;
+  font-size: calc(20.5 * var(--mm));
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
