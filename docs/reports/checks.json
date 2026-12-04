@@ -9,10 +9,10 @@
  },
  "Unit tests (Vitest)": {
   "ok": true,
-  "detail": "exit 0 · 446/446 tests in 105 suites · failed 0 · 5s"
+  "detail": "exit 0 · 452/452 tests in 107 suites · failed 0 · 3s"
  },
  "Production build (next build)": {
   "ok": true,
-  "detail": "exit 0 · 50 top-level route entries · no warnings · 22s · ƒ  (Dynamic)  server-rendered on demand"
+  "detail": "exit 0 · 50 top-level route entries · no warnings · 9s · ƒ  (Dynamic)  server-rendered on demand"
  }
 }

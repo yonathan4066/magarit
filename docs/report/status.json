@@ -1,11 +1,11 @@
 {
  "meta": {
-  "date": "2026-12-03",
-  "generatedAt": "2026-12-03 23:53 UTC",
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04 00:41 UTC",
   "summary": "106 דרישות: 79 עברו · 7 חלקיות · 7 מוכנות לחיבור (מדומות) · 1 חסומות בנתוני עסק · 12 מסמכי תכנון · 0 נכשלו. אתר + פלטפורמת Magarit Studio רצים מקומית; כל השירותים החיצוניים מוכנים לחיבור ומסומנים MOCK. לא בוצעה פריסה ציבורית.",
   "localUrl": "http://localhost:3000",
   "runInstructions": "npm install\nnpm run dev            # http://localhost:3000  (admin: /admin · סיסמת פיתוח: magarit-admin)\n\n# ייצור מקומי\nnpm run build && npm start\n\n# בדיקות\nnpm run lint && npm run typecheck && npm test\nnpx playwright test     # בונה/מריץ שרת על :3100 עם DATA_DIR=.data-e2e\nnode scripts/lighthouse.mjs http://localhost:3100 /",
-  "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100",
+  "lighthouseNote": "Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
   "counts": {
    "PASS": 79,
    "PARTIAL": 7,
@@ -21,7 +21,7 @@
    "group": "A. עסק, מותג ואמון",
    "title": "אתר תדמיתי שמייצר אמון רב בחברה",
    "status": "PASS",
-   "evidence": "דף בית קולנועי ״לילה ויום״: Hero עם אותיות LED נדלקות, 30+, לקוחות, פרויקטים ארציים, תהליך, אנשים. Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "evidence": "דף בית קולנועי ״לילה ויום״: Hero עם אותיות LED נדלקות, 30+, לקוחות, פרויקטים ארציים, תהליך, אנשים. Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
    "source": "S1 רקע 1"
   },
   {
@@ -101,7 +101,7 @@
    "group": "B. עיצוב, Art Direction ו-Motion",
    "title": "אפקט WOW מיידי; שפה מקורית המשלבת Apple (קולנועי) + Ora (AI-First) בלי להעתיק",
    "status": "PASS",
-   "evidence": "כיוון מקורי ״Night & Daylight״ + קווי מידה; ביקורת Creative Director עצמאית — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md",
+   "evidence": "כיוון מקורי ״Night & Daylight״ + קווי מידה; ביקורת Creative Director עצמאית — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md",
    "source": "S1 §2–3"
   },
   {
@@ -165,7 +165,7 @@
    "group": "B. עיצוב, Art Direction ו-Motion",
    "title": "Motion System עקבי: scroll-driven, reveals, תאורה אינטראקטיבית, לפני/אחרי; ללא פגיעה בגלילה, בנגישות ובמהירות",
    "status": "PASS",
-   "evidence": "Scroll-driven ב-CSS בלבד (animation-timeline), הצתה, לפני/אחרי, תאורה אינטראקטיבית; כבוי ב-prefers-reduced-motion. Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "evidence": "Scroll-driven ב-CSS בלבד (animation-timeline), הצתה, לפני/אחרי, תאורה אינטראקטיבית; כבוי ב-prefers-reduced-motion. Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
    "source": "S1 §17"
   },
   {
@@ -245,7 +245,7 @@
    "group": "C. צ׳אט, Generative UI ו-AI Sign Studio",
    "title": "התנהגות מומחה: מבין צורך, ממליץ, שואל רק רלוונטי, לא מציף, זוכר, לא חוזר, מאפשר שינוי החלטות, מציע חלופות, מעבר לנציג אנושי בכל שלב",
    "status": "PASS",
-   "evidence": "≤2 שאלות לתור, ללא חזרה, תיקונים באמצע, המלצות מקצועיות, החלפת מסע — Vitest: 446/446 בדיקות יחידה (21 קבצים)",
+   "evidence": "≤2 שאלות לתור, ללא חזרה, תיקונים באמצע, המלצות מקצועיות, החלפת מסע — Vitest: 452/452 בדיקות יחידה (21 קבצים)",
    "source": "S1 §11, NG§11"
   },
   {
@@ -581,7 +581,7 @@
    "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
    "title": "LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1; Lighthouse בית ≥90 ביצועים, ≥95 נגישות/SEO/BP",
    "status": "PASS",
-   "evidence": "Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100",
+   "evidence": "Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100",
    "source": "S1 §22, S7.8"
   },
   {
@@ -613,7 +613,7 @@
    "group": "G. ביצועים, נגישות, אבטחה ופרטיות",
    "title": "Secure file uploads, rate limiting, abuse prevention, הפרדת מידע בין לקוחות, audit log, retention",
    "status": "PASS",
-   "evidence": "העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; גוף JSON בזרימה עם תקרה (413 מיידי); Rate limit לכל API + תקרה גלובלית ונעילת כניסת מנהל; מייל ללקוח בטקסט קבוע עם מכסות; ליד מקושר לפרויקט רק עם טוקן; סינון CR/LF ו-bidi; Audit log עם IP מגובב — ממצאי S1–S7 מסבב 1 תוקנו ונבדקו מחדש · סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md",
+   "evidence": "העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; גוף JSON בזרימה עם תקרה (413 מיידי); Rate limit לכל API + תקרה גלובלית ונעילת כניסת מנהל; מייל ללקוח בטקסט קבוע עם מכסות; ליד מקושר לפרויקט רק עם טוקן; סינון CR/LF ו-bidi; Audit log עם IP מגובב — ממצאי S1–S7 מסבב 1 תוקנו ונבדקו מחדש · סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md",
    "source": "NG§31"
   },
   {
@@ -797,7 +797,7 @@
    "group": "I. אסטרטגיה ומסמכי תכנון",
    "title": "Multi-agent review (Creative, UX, CRO, A11y, Perf, Security, SEO…)",
    "status": "PASS",
-   "evidence": "ביקורות רב-תחומיות עצמאיות: סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md",
+   "evidence": "ביקורות רב-תחומיות עצמאיות: סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md",
    "source": "S1 §24, NG§39"
   },
   {
@@ -821,7 +821,7 @@
    "group": "J. QA ותנאי ה-GOAL",
    "title": "Production build, Lint, Type-check, בדיקות קבלה עוברים",
    "status": "PASS",
-   "evidence": "ESLint: PASS · TypeScript (tsc --noEmit, strict): PASS · Unit tests (Vitest): PASS · Production build (next build): PASS · Vitest: 446/446 בדיקות יחידה (21 קבצים)",
+   "evidence": "ESLint: PASS · TypeScript (tsc --noEmit, strict): PASS · Unit tests (Vitest): PASS · Production build (next build): PASS · Vitest: 452/452 בדיקות יחידה (21 קבצים)",
    "source": "S7.5"
   },
   {
@@ -845,7 +845,7 @@
    "group": "J. QA ותנאי ה-GOAL",
    "title": "שני סבבי ביקורת ויזואלית עצמאיים + תיקונים",
    "status": "PASS",
-   "evidence": "שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md",
+   "evidence": "שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md",
    "source": "S7.9"
   },
   {

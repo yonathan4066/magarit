@@ -263,6 +263,10 @@ test.describe("Journeys", () => {
     await expect(page.locator('section[data-block-type="summary"]').last()).toBeVisible();
     // Complex projects (measurement on site) → human expert handoff is offered (C14)
     await expect(page.locator('[data-block-type="handoff"]').last()).toBeVisible();
+    // one "what's missing" story: when the chat says it is done, the spec card lists nothing as missing
+    if (!isMobile() && (await assistantMsgs(page).last().getByText(/סיימנו לאפיין/).count())) {
+      await expect(page.getByText("מה עוד חסר")).toHaveCount(0);
+    }
     await shot(page, "store-3-summary");
 
     const confirmation = await requestQuote(page, {
@@ -273,6 +277,8 @@ test.describe("Journeys", () => {
     });
     expect(confirmation).toMatch(/מצב הדגמה/);
     expect(confirmation).not.toMatch(/נשלחה לצוות/);
+    // the submit button is gone — focus must land on the confirmation, not fall to <body>
+    await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("role") ?? document.activeElement?.tagName)).toBe("status");
     await shot(page, "store-4-quote-sent");
   });
 });

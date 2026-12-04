@@ -119,6 +119,13 @@ export function ConsentBanner() {
       composer.focus({ preventScroll: true });
       return;
     }
+    // phone: the composer box itself (the strip sat right above it) — focusable, but no on-screen keyboard (closure A6)
+    const box = composer?.closest("form");
+    if (box instanceof HTMLElement) {
+      if (!box.hasAttribute("tabindex")) box.setAttribute("tabindex", "-1");
+      box.focus({ preventScroll: true });
+      return;
+    }
     const main = document.getElementById("main") ?? document.querySelector("main");
     if (main instanceof HTMLElement && getComputedStyle(main).display !== "contents") {
       if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");

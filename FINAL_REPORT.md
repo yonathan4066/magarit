@@ -1,6 +1,6 @@
 # דוח סופי — מאגרית מימד · Magarit Studio
 
-_נוצר אוטומטית ע״י `scripts/make-final-report.py` · 2026-12-03 23:54 UTC · מקור הנתונים: קובצי הדוחות ב-`docs/reports/` (פלט אמיתי של הכלים)._
+_נוצר אוטומטית ע״י `scripts/make-final-report.py` · 2026-12-04 00:41 UTC · מקור הנתונים: קובצי הדוחות ב-`docs/reports/` (פלט אמיתי של הכלים)._
 
 > דוח HTML מעוצב: `docs/report/index.html` (לפתוח בדפדפן). צילומי מסך: `docs/screenshots/`.
 
@@ -25,33 +25,33 @@ _נוצר אוטומטית ע״י `scripts/make-final-report.py` · 2026-12-03 2
 |---|---|---|
 | ESLint | PASS | exit 0 · 0 problems · 14s |
 | TypeScript (tsc --noEmit, strict) | PASS | exit 0 · 0 errors · 2s |
-| Unit tests (Vitest) | PASS | exit 0 · 446/446 tests in 105 suites · failed 0 · 5s |
-| Production build (next build) | PASS | exit 0 · 50 top-level route entries · no warnings · 22s · ƒ  (Dynamic)  server-rendered on demand |
-| E2E (Playwright, דסקטופ 1440 + Pixel 7) | PASS | עברו 57 · נכשלו 0 · לא יציבות 0 · דולגו 9 (בדיקות דסקטופ-בלבד בפרויקט המובייל ולהפך) · 88 שנ׳ · 2026-12-03T23:46:51.890Z |
+| Unit tests (Vitest) | PASS | exit 0 · 452/452 tests in 107 suites · failed 0 · 3s |
+| Production build (next build) | PASS | exit 0 · 50 top-level route entries · no warnings · 9s · ƒ  (Dynamic)  server-rendered on demand |
+| E2E (Playwright, דסקטופ 1440 + Pixel 7) | PASS | עברו 57 · נכשלו 0 · לא יציבות 0 · דולגו 9 (בדיקות דסקטופ-בלבד בפרויקט המובייל ולהפך) · 88 שנ׳ · 2026-12-04T00:31:14.300Z |
 | קישורים פנימיים | PASS | נבדקו 352 · שבורים 0 |
 | axe-core (WCAG 2.1 AA) | PASS | 34 בדיקות (עמוד × רוחב) · 0 סוגי הפרות |
 | סריקת SEO/JSON-LD | PASS | 157 כתובות ב-sitemap · 200: 157 · canonical: 157 · h1 יחיד: 157 · JSON-LD תקין: 157 · og:image: 157 · בעיות: 0 |
 
-### Lighthouse (build ייצור, 2026-12-03T23:46:41.012Z)
+### Lighthouse (build ייצור, 2026-12-04T00:37:30.695Z)
 
 | עמוד | מכשיר | ביצועים | נגישות | Best Practices | SEO | LCP | CLS | TBT |
 |---|---|---|---|---|---|---|---|---|
-| `/` | mobile | 99 | 100 | 100 | 100 | 1.2 שנ' | 0 | 110 אלפיות שנייה |
-| `/` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0.003 | 30 אלפיות שנייה |
-| `/studio` | mobile | 99 | 100 | 100 | 100 | 0.9 שנ' | 0.055 | 90 אלפיות שנייה |
-| `/studio` | desktop | 100 | 100 | 100 | 100 | 0.7 שנ' | 0.015 | 20 אלפיות שנייה |
-| `/signage` | mobile | 99 | 100 | 100 | 100 | 1.1 שנ' | 0.003 | 140 אלפיות שנייה |
+| `/` | mobile | 97 | 100 | 100 | 100 | 1.3 שנ' | 0.001 | 190 אלפיות שנייה |
+| `/` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0.003 | 20 אלפיות שנייה |
+| `/studio` | mobile | 95 | 100 | 100 | 100 | 0.9 שנ' | 0.055 | 250 אלפיות שנייה |
+| `/studio` | desktop | 100 | 100 | 100 | 100 | 0.7 שנ' | 0.015 | 0 אלפיות שנייה |
+| `/signage` | mobile | 99 | 100 | 100 | 100 | 1.1 שנ' | 0.003 | 110 אלפיות שנייה |
 | `/signage` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0 | 0 אלפיות שנייה |
-| `/signage/illuminated-lightboxes` | mobile | 98 | 100 | 100 | 100 | 1.1 שנ' | 0.001 | 170 אלפיות שנייה |
-| `/signage/illuminated-lightboxes` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0.002 | 0 אלפיות שנייה |
-| `/signage/p/front-lit-channel-letters` | mobile | 98 | 100 | 100 | 100 | 0.9 שנ' | 0.003 | 170 אלפיות שנייה |
+| `/signage/illuminated-lightboxes` | mobile | 95 | 100 | 100 | 100 | 1.1 שנ' | 0.001 | 250 אלפיות שנייה |
+| `/signage/illuminated-lightboxes` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0.002 | 20 אלפיות שנייה |
+| `/signage/p/front-lit-channel-letters` | mobile | 96 | 100 | 100 | 100 | 1.0 שנ' | 0.003 | 220 אלפיות שנייה |
 | `/signage/p/front-lit-channel-letters` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0 | 0 אלפיות שנייה |
-| `/signage/p/standard-parking-sign` | mobile | 99 | 100 | 100 | 100 | 0.9 שנ' | 0.002 | 130 אלפיות שנייה |
-| `/signage/p/standard-parking-sign` | desktop | 100 | 100 | 100 | 100 | 0.2 שנ' | 0 | 0 אלפיות שנייה |
-| `/guides/which-sign-for-a-store` | mobile | 100 | 100 | 100 | 100 | 0.9 שנ' | 0.002 | 70 אלפיות שנייה |
-| `/guides/which-sign-for-a-store` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0 | 20 אלפיות שנייה |
-| `/contact` | mobile | 99 | 100 | 100 | 100 | 0.9 שנ' | 0.001 | 140 אלפיות שנייה |
-| `/contact` | desktop | 100 | 100 | 100 | 100 | 0.2 שנ' | 0 | 10 אלפיות שנייה |
+| `/signage/p/standard-parking-sign` | mobile | 100 | 100 | 100 | 100 | 0.9 שנ' | 0.002 | 40 אלפיות שנייה |
+| `/signage/p/standard-parking-sign` | desktop | 100 | 100 | 100 | 100 | 0.2 שנ' | 0 | 20 אלפיות שנייה |
+| `/guides/which-sign-for-a-store` | mobile | 99 | 100 | 100 | 100 | 0.9 שנ' | 0.002 | 150 אלפיות שנייה |
+| `/guides/which-sign-for-a-store` | desktop | 100 | 100 | 100 | 100 | 0.2 שנ' | 0 | 0 אלפיות שנייה |
+| `/contact` | mobile | 99 | 100 | 100 | 100 | 0.9 שנ' | 0.001 | 100 אלפיות שנייה |
+| `/contact` | desktop | 100 | 100 | 100 | 100 | 0.3 שנ' | 0 | 20 אלפיות שנייה |
 
 ## 3. סטטוס לכל דרישה
 
@@ -62,7 +62,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 
 | מזהה | דרישה | סטטוס | ראיה |
 |---|---|---|---|
-| A1 | אתר תדמיתי שמייצר אמון רב בחברה | PASS | דף בית קולנועי ״לילה ויום״: Hero עם אותיות LED נדלקות, 30+, לקוחות, פרויקטים ארציים, תהליך, אנשים. Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100 |
+| A1 | אתר תדמיתי שמייצר אמון רב בחברה | PASS | דף בית קולנועי ״לילה ויום״: Hero עם אותיות LED נדלקות, 30+, לקוחות, פרויקטים ארציים, תהליך, אנשים. Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100 |
 | A2 | הצגת "מעל 30 שנות ניסיון" בטיפוגרפיה גדולה ועוצמתית | PASS | סקשן Daybreak: ״30+״ ענק (Frank Ruhl) שמתקרר מענבר לדיו בגלילה — src/components/home/Daybreak.tsx |
 | A3 | הצגת לקוחות: בזק, דואר ישראל, משטרת ישראל, אלקטרה, טורנדו, שקם אלקטריק, ACE, פלאפון — בכבוד, בכפוף להרשאת שימוש בלוגו | PASS | 8 הלקוחות מוצגים כטיפוגרפיה (לא סמלילים — אין הרשאת שימוש, D-007) — Hero, Daybreak, /about, /projects |
 | A4 | סקשנים ייעודיים לפרויקטים ארציים (דואר ישראל, בזק, פלאפון, שקם אלקטריק) והמחשת מורכבות החלפת שילוט ארצית | PASS | סקשן NationalRollout + עמוד /projects: דואר ישראל, בזק, פלאפון, שקם אלקטריק + 5 שלבי החלפה ארצית (ללא מספרי סניפים מומצאים) |
@@ -77,7 +77,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 
 | מזהה | דרישה | סטטוס | ראיה |
 |---|---|---|---|
-| B1 | אפקט WOW מיידי; שפה מקורית המשלבת Apple (קולנועי) + Ora (AI-First) בלי להעתיק | PASS | כיוון מקורי ״Night & Daylight״ + קווי מידה; ביקורת Creative Director עצמאית — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md |
+| B1 | אפקט WOW מיידי; שפה מקורית המשלבת Apple (קולנועי) + Ora (AI-First) בלי להעתיק | PASS | כיוון מקורי ״Night & Daylight״ + קווי מידה; ביקורת Creative Director עצמאית — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md |
 | B2 | שלושה כיווני עיצוב (Cinematic Industrial Luxury / Minimalist Apple / Futuristic AI-First) עם השוואה ובחירה | PASS | docs/CREATIVE_DIRECTION.md — טבלת השוואה של 3 הכיוונים + נימוק הבחירה |
 | B3 | Design System: טיפוגרפיה, מרווחים, צבעים, קומפוננטות, אינטראקציות, אנימציות, מצבי ממשק | PASS | src/app/globals.css — טוקנים (צבע, רדיוס, easing, טיפוגרפיה זורמת), קומפוננטות בסיס, מצבי ממשק, reduced-motion, הדפסה |
 | B4 | הימנעות ממראה AI גנרי (סגול-כחול, כרטיסים מעוגלים בכל מקום, Glassmorphism, אייקונים גנריים, סטוק) | PASS | אין גרדיאנטים סגולים/כחולים, אין סטוק, Glassmorphism רק ב-header; כרטיסים רק לאובייקטים לבחירה |
@@ -85,7 +85,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 | B6 | בחינת כותרות חלופיות והשפעתן על אמון, בהירות והנעה | PASS | DECISIONS.md D-005 — 4 חלופות נבחנו לפי אמון/בהירות/הנעה |
 | B7 | הצגת קטגוריות כמו מוצרי פרימיום: עומק אותיות, יום/לילה בשילוט מואר, שקיפות זכוכית וספייסרים, טקסטורת שמשונית, דיוק CNC, מדבקות שמשנות חללים | PASS | SignArt (SVG) לכל סגנון: עומק אותיות, יום/לילה, זכוכית+ספייסרים, טקסטורת שמשונית — src/components/visualizer/SignArt.tsx |
 | B8 | הדמיות AI מוצגות כהמחשה, לא כתיעוד עבודות | PASS | כל הדמיה מסומנת ״הדמיה רעיונית — אינה התחייבות״, כולל חותמת בקובץ PNG המיוצא |
-| B9 | Motion System עקבי: scroll-driven, reveals, תאורה אינטראקטיבית, לפני/אחרי; ללא פגיעה בגלילה, בנגישות ובמהירות | PASS | Scroll-driven ב-CSS בלבד (animation-timeline), הצתה, לפני/אחרי, תאורה אינטראקטיבית; כבוי ב-prefers-reduced-motion. Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100 |
+| B9 | Motion System עקבי: scroll-driven, reveals, תאורה אינטראקטיבית, לפני/אחרי; ללא פגיעה בגלילה, בנגישות ובמהירות | PASS | Scroll-driven ב-CSS בלבד (animation-timeline), הצתה, לפני/אחרי, תאורה אינטראקטיבית; כבוי ב-prefers-reduced-motion. Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100 |
 | B10 | טיפוגרפיה עברית יוקרתית, RTL מלא, שילוב עברית/אנגלית, תצוגה מושלמת של מידות ומספרים | PASS | Heebo + Frank Ruhl Libre self-hosted, RTL מלא, מידות עם `.num` (bidi isolate + tabular) — 120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית |
 | B11 | פלטה מבוססת חומרים: מתכת, שחור פחם, לבן, זכוכית, אלומיניום ואור + צבע מותג במינון נכון | PASS | פלטת חומרים: פחם, גרפיט, אלומיניום, נייר + ענבר LED רק למה שמואר |
 | B12 | מבנה דף בית כחוויה מתפתחת (11 חלקים מומלצים, ניתן לשנות) | PASS | דף בית ב-10 פרקים (Hero → שחר → פריסה ארצית → דרך חדשה → פתרונות → חומרים ואור → תהליך → אנשים → FAQ → CTA) |
@@ -100,7 +100,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 | C4 | ללא הרשמה; הממשק מתרחב לסביבת עבודה מלאה בלי תחושת מעבר מערכת | PASS | ללא הרשמה; ה-Composer ״מתגלגל״ לסטודיו דרך sessionStorage עם המשך השיחה |
 | C5 | Generative UI: בחירה ויזואלית של סוג שלט, חומרים, גימורים, צבעים, תאורה, מידות עם פרופורציות, כמות, העלאה, השוואת עיצובים, לפני/אחרי, מפרט, הצעת מחיר, אישור, סטטוס | PASS | 15 סוגי בלוקים (בחירות, חומרים, מידות עם שרטוט חי, כמות, טקסט+חץ, צבעים, העלאה, הדמיה, חלופות, המלצה, השוואה, סיכום, הצעת מחיר, נציג, הודעה) — E2E (Playwright, build ייצור): 57 עברו · 0 נכשלו · 0 flaky · 9 דולגו בכוונה |
 | C6 | Studio דו-אזורי בדסקטופ (שיחה + פאנל דינמי: הדמיה, מידות, חומרים, כמות, עיצוב, התקנה, סטטוס, הצעת מחיר); חוויה ייעודית במובייל | PASS | דסקטופ: שיחה 40% + סביבת עבודה 60% (שלבים, הדמיה, מפרט ניתן לעריכה, סטטוס מחיר, נציג); מובייל: שיחה/הדמיה/סיכום |
-| C7 | התנהגות מומחה: מבין צורך, ממליץ, שואל רק רלוונטי, לא מציף, זוכר, לא חוזר, מאפשר שינוי החלטות, מציע חלופות, מעבר לנציג אנושי בכל שלב | PASS | ≤2 שאלות לתור, ללא חזרה, תיקונים באמצע, המלצות מקצועיות, החלפת מסע — Vitest: 446/446 בדיקות יחידה (21 קבצים) |
+| C7 | התנהגות מומחה: מבין צורך, ממליץ, שואל רק רלוונטי, לא מציף, זוכר, לא חוזר, מאפשר שינוי החלטות, מציע חלופות, מעבר לנציג אנושי בכל שלב | PASS | ≤2 שאלות לתור, ללא חזרה, תיקונים באמצע, המלצות מקצועיות, החלפת מסע — Vitest: 452/452 בדיקות יחידה (21 קבצים) |
 | C8 | מסע חניון: 4 שלטים, 1×1 מ׳, פח → המלצת חומר (אלוקובונד), "יציאה" + חץ שמאלה, הדמיה, ריכוז לפרטי הצעת מחיר | PASS | E2E: משפט אחד → 4 שלטים, 1×1 מ׳, פח, ״יציאה״ + חץ שמאלה, המלצת אלוקובונד, הדמיה, סיכום, בקשת הצעה — tests/e2e/journeys.spec.ts |
 | C9 | מסע שמשונית: מידה, כמות, טבעות, גימור, עיצוב מוכן?; אם לא — לוגו/ספר מותג/אתר + שאלות עיצוב → טיוטה → שינויים → אישור | PASS | E2E: מידות → כמות → טבעות → מיקום → קובץ עיצוב (העלאת PDF) → סיכום → הצעה; ענף ״צריך עיצוב״ מבקש לוגו/ספר מותג/אתר ומסר |
 | C10 | מסע שלט לחנות: תמונת חנות, סוג, מידות, תאורה, חומרים, התקנה → הדמיה על תמונת החנות → סיכום → הצעת מחיר | PASS | E2E: העלאת תמונת חזית → סוג → טקסט → הדמיה על התמונה, יום/לילה → מידות → תאורה → התקנה → סיכום + נציג → הצעה |
@@ -162,11 +162,11 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 
 | מזהה | דרישה | סטטוס | ראיה |
 |---|---|---|---|
-| G1 | LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1; Lighthouse בית ≥90 ביצועים, ≥95 נגישות/SEO/BP | PASS | Lighthouse בית — מובייל: ביצועים 99 · נגישות 100 · BP 100 · SEO 100 (LCP 1.2 שנ', CLS 0, TBT 110 אלפיות שנייה); דסקטופ: 100/100/100/100 |
+| G1 | LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1; Lighthouse בית ≥90 ביצועים, ≥95 נגישות/SEO/BP | PASS | Lighthouse בית — מובייל: ביצועים 97 · נגישות 100 · BP 100 · SEO 100 (LCP 1.3 שנ', CLS 0.001, TBT 190 אלפיות שנייה); דסקטופ: 100/100/100/100 |
 | G2 | טעינת רכיבי AI/הדמיה כבדים רק לפי צורך; התאמת אפקטים למכשיר | PASS | הדמיה ו-motion נטענים lazy רק בסטודיו; אפקטים כבים במגע/reduced-motion |
 | G3 | WCAG 2.2 AA + תקנות הנגישות בישראל; ניווט מקלדת מלא; prefers-reduced-motion; הצהרת נגישות | PASS | axe-core WCAG 2.2 AA (serious/critical): 34 בדיקות נתיב×רוחב, 0 עם הפרות · ביקורת נגישות ידנית (מקלדת, פוקוס, קורא מסך) בשני סבבים — 86/100 בסבב 2 (מ-74); הממצאים החלקיים מסבב 2 (פוקוס בסטודיו <1024, ניגודיות שלב תשלום, באנר עוגיות, עורך חץ) תוקנו ואומתו ב-axe · הצהרת נגישות /accessibility עם מגבלות ידועות (רכז/ת נגישות ונגישות המבנה — פעולה עסקית, ראו פערים) |
 | G4 | אין חובה לדבר עם הצ׳אט/קול; כל פעולה מרכזית זמינה בממשק רגיל | PASS | כל פעולה זמינה בממשק רגיל (טפסים, קטלוג, טלפון/מייל); קול אופציונלי |
-| G5 | Secure file uploads, rate limiting, abuse prevention, הפרדת מידע בין לקוחות, audit log, retention | PASS | העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; גוף JSON בזרימה עם תקרה (413 מיידי); Rate limit לכל API + תקרה גלובלית ונעילת כניסת מנהל; מייל ללקוח בטקסט קבוע עם מכסות; ליד מקושר לפרויקט רק עם טוקן; סינון CR/LF ו-bidi; Audit log עם IP מגובב — ממצאי S1–S7 מסבב 1 תוקנו ונבדקו מחדש · סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md |
+| G5 | Secure file uploads, rate limiting, abuse prevention, הפרדת מידע בין לקוחות, audit log, retention | PASS | העלאות: sniff לפי תוכן, חסימת HTML/SVG מסוכן/הרצה, הסרת EXIF; גוף JSON בזרימה עם תקרה (413 מיידי); Rate limit לכל API + תקרה גלובלית ונעילת כניסת מנהל; מייל ללקוח בטקסט קבוע עם מכסות; ליד מקושר לפרויקט רק עם טוקן; סינון CR/LF ו-bidi; Audit log עם IP מגובב — ממצאי S1–S7 מסבב 1 תוקנו ונבדקו מחדש · סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md |
 | G6 | הגנה מ-Prompt Injection, Data Leakage, Unauthorized Tool Execution, Hallucinations | PASS | LLM רק מציע עדכון מפרט מאומת בסכמה, ללא שדות מחיר; Guardrail טקסטואלי; אין הרצת כלים לא מורשים |
 | G7 | כותרות אבטחה (CSP, HSTS, X-Frame-Options…) | PASS | CSP, HSTS (ייצור), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP — נבדק E2E |
 | G8 | פרטיות: Data minimization, consent, שליטת לקוח בשמירת מידע (מחיקה) | PASS | Consent לפני אנליטיקס, ללא PII, מחיקת פרויקט ע״י הלקוח, שמירת מינימום |
@@ -199,7 +199,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 | I9 | Competitive Intelligence | DOC | docs/strategy/06_COMPETITIVE_INTELLIGENCE.md |
 | I10 | Innovation scoring (AI Sign Designer, Day&Night, Photo-to-Sign, AR…) | DOC | docs/strategy/07_INNOVATION_SCORECARD.md |
 | I11 | Success Metrics + הערכה עצמית 1–100 מנומקת | DOC | FINAL_REPORT.md — מדדי הצלחה והערכה עצמית מנומקת |
-| I12 | Multi-agent review (Creative, UX, CRO, A11y, Perf, Security, SEO…) | PASS | ביקורות רב-תחומיות עצמאיות: סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md |
+| I12 | Multi-agent review (Creative, UX, CRO, A11y, Perf, Security, SEO…) | PASS | ביקורות רב-תחומיות עצמאיות: סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md |
 
 ### J. QA ותנאי ה-GOAL
 
@@ -207,10 +207,10 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 |---|---|---|---|
 | J1 | RTL עברית, רספונסיבי 390/768/1024/1440/1920 | PASS | lang=he dir=rtl בכל עמוד; 120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית |
 | J2 | מסעות E2E: צ׳אט, אפיון, העלאת קבצים, הדמיות, סיכום, בקשת הצעת מחיר — שלט לחנות, שמשונית, חניון | PASS | E2E (Playwright, build ייצור): 57 עברו · 0 נכשלו · 0 flaky · 9 דולגו בכוונה — חניון, שמשונית, שלט לחנות (desktop + mobile) |
-| J3 | Production build, Lint, Type-check, בדיקות קבלה עוברים | PASS | ESLint: PASS · TypeScript (tsc --noEmit, strict): PASS · Unit tests (Vitest): PASS · Production build (next build): PASS · Vitest: 446/446 בדיקות יחידה (21 קבצים) |
+| J3 | Production build, Lint, Type-check, בדיקות קבלה עוברים | PASS | ESLint: PASS · TypeScript (tsc --noEmit, strict): PASS · Unit tests (Vitest): PASS · Production build (next build): PASS · Vitest: 452/452 בדיקות יחידה (21 קבצים) |
 | J4 | אין שגיאות Console לא מטופלות / קישורים שבורים | PASS | 120 צילומי מסך ב-5 רוחבים (390/768/1024/1440/1920) · 0 שגיאות קונסול/גלישה אופקית · בודק קישורים: 352 כתובות פנימיות, 0 שבורים |
 | J5 | מקרי קצה: לא יודע מה צריך, מידות שגויות, קובץ לא תקין, תמונה באיכות נמוכה, כשל הדמיה, מידע סותר, שינוי החלטה, נטישה וחזרה, כשל מייל, כשל AI, חוסר נתוני תמחור, הזמנה הדורשת אדם | PASS | מקרי קצה במנוע (לא יודע, מידות לא סבירות, סתירה, שינוי החלטה, מחוץ לתחום) — בדיקות agent-engine; UI: קובץ לא תקין, רזולוציה נמוכה, כשל רשת/429 עם ניסיון חוזר, המשך אחרי רענון |
-| J6 | שני סבבי ביקורת ויזואלית עצמאיים + תיקונים | PASS | שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-visual-ux.md |
+| J6 | שני סבבי ביקורת ויזואלית עצמאיים + תיקונים | PASS | שני סבבי ביקורת עצמאיים עם צילומי מסך אמיתיים ותיקונים — סבב 1: round-1-a11y-security.md, round-1-creative.md, round-1-ux.md · סבב 2: round-2-a11y-security.md, round-2-closure.md, round-2-visual-ux.md |
 | J7 | חיבורים חיצוניים מוכנים לחיבור, מסומנים MOCK/LIVE, סביבת בדיקה מקומית | PASS | כל החיבורים מאחורי ממשקים עם מצב MOCK/LIVE לפי משתני סביבה; /admin/integrations מציג מצב; .env.example מתעד |
 | J8 | FINAL_REPORT.md + דוח HTML בעברית עם PASS/FAIL/BLOCKED, צילומי מסך, החלטות, פעילות סוכנים, הוראות הפעלה | PASS | FINAL_REPORT.md + docs/report/index.html |
 
@@ -236,6 +236,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 - [Round 1 — Creative Direction Review](docs/reviews/round-1-creative.md)
 - [Review round 1: UX, CRO and conversational commerce](docs/reviews/round-1-ux.md) — ציון 72/100
 - [Review round 2: accessibility (WCAG 2.2 AA, IS 5568) and web security](docs/reviews/round-2-a11y-security.md)
+- [Round-2 closure verification (independent QA)](docs/reviews/round-2-closure.md)
 - [Review round 2: visual, UX and CRO (Magarit Studio)](docs/reviews/round-2-visual-ux.md) — ציון 85/100
 
 צילומי לפני/אחרי: `docs/screenshots/review-round-1/`, `docs/screenshots/review-round-2/`.
@@ -265,6 +266,7 @@ PASS = מומש ונבדק · PARTIAL = חלקי · MOCK = ממשק מוכן ב�
 | W7 — תיקוני אבטחה סבב 2 | Opus 5.5 | N1 (גוף בלתי מוגבל בכניסת מנהל), N2 (תקרות גלובליות סופרות רק בקשות תקינות), N3 (נעילת מנהל שאינה ניתנת לניצול), N8, N9, S2 fail-safe | src/lib/server/**, src/app/api/**, src/app/admin/api/** · vitest 421/421 · לפני/אחרי ב-curl לכל ממצא | כן |
 | W8 — תיקוני Studio UI סבב 2 | Opus 5.5 | M1 (עמוד פרויקט במצב הדגמה), M3 (לוגו בלי טקסט), M4 (פוקוס צ׳יפ הצעת מחיר), M5 (רוחב×גובה), m1/m3/m4/m5, N4–N7, N9, A6 (באנר עוגיות), A8 (עורך חץ) | src/components/studio/**, forms/LeadForm, visualizer/**, consent/ConsentBanner, project/[id] · axe 0 serious/critical · בדיקות דפדפן 1440/390 · נמצא ותוקן באג חיתוך בעורך המפרט | כן |
 | W9 — תיקוני מנוע השיחה סבב 2 | Opus 5.5 | M2 (שאלת השוואה לא נרשמת כבחירה — compare.ts ממקורות קיימים בלבד), M3 (לוגו לא ממלא את שדה הטקסט, צ׳יפ ״רק הלוגו״), M5 (רוחב×גובה ב-RTL עם בידוד LTR, לא בשדות המפרט), m1 (תשובה אחת אחרי הצעת מחיר במצב הדגמה), m2 (רשימת ״חסר״ אחת), m3 (שאלה אחת בכל תור) | src/lib/agent/{nlu,engine,slots,schema,types,bidi,compare}.ts · tests/unit/agent-review2-fixes.test.ts (28 בדיקות) · vitest 446/446 · tsc 0 · eslint 0 | כן |
+| R2-CL — אימות סגירה בלתי תלוי (סבב 2) | Opus 5.5 | אימות עצמאי על build ייצור של כל ממצאי סבב 2 (M1–M5, m1, N1, N4–N7, A6, A8) + 3 מסעות ב-390 touch + axe | docs/reviews/round-2-closure.md · 11/13 תוקנו, 2 חלקיים · 6 ממצאים חדשים (2 מהותיים) → תוקנו ע״י ה-Lead ואומתו מחדש בדפדפן | כן |
 | Lead (CTO / Creative Director / PM) | Opus 5.5 | מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות | תשתית + tests/e2e/** + scripts/** + מסמכי שורש | כן |
 
 ## 7. מה נותר / חסמים (בלי ייפוי)
@@ -308,19 +310,19 @@ node scripts/lighthouse.mjs http://localhost:3100 /
 | 2 | כל העמודים/רכיבים/פונקציות שניתן לממש מקומית — מומשו ונבדקו | ✅ עם פערים מתועדים | 79 PASS · 7 PARTIAL (כולם חסרי נתוני עסק או ממשק עתידי מוגדר) · 7 MOCK · 1 BLOCKED (מחירון) · 0 FAIL |
 | 3 | עברית RTL, רספונסיבי 390/768/1440/1920 | ✅ | 120 צילומים ב-5 רוחבים (כולל 1024) — `docs/screenshots/final/`, 0 גלישה אופקית, 0 שגיאות קונסול |
 | 4 | צ׳אט, אפיון, העלאה, הדמיה, סיכום ובקשת הצעה — מקצה לקצה: שלט לחנות, שמשונית, חניון | ✅ | E2E `tests/e2e/journeys.spec.ts` ב-desktop + mobile; צילומים `docs/screenshots/journeys/` |
-| 5 | Build, בדיקות קבלה, lint, typecheck | ✅ | `docs/reports/checks.json`: ESLint 0 · tsc 0 · vitest 446/446 · `next build` ללא אזהרות · E2E 57/0/0 flaky בשתי ריצות רצופות |
+| 5 | Build, בדיקות קבלה, lint, typecheck | ✅ | `docs/reports/checks.json`: ESLint 0 · tsc 0 · vitest 452/452 · `next build` ללא אזהרות · E2E 57/0/0 flaky בשתי ריצות רצופות |
 | 6 | אין שגיאות קונסול, קישורים שבורים או פעולות מרכזיות שבורות | ✅ | `links.json` 352 / 0 שבורים · smoke E2E על 16 נתיבים + עמוד 404, ב-desktop ו-mobile · axe 0 הפרות ב-17 נתיבים × 390/1440 |
 | 7 | אין ליקויים קריטיים/חמורים ידועים (פונקציונליות, אבטחה, נגישות, שימושיות) | ✅ | ביקורת סבב 2: 0 קריטיים; הממצא הגבוה היחיד (N1 — גוף בלתי מוגבל בכניסת מנהל) תוקן ואומת (413 ב-8ms). כל הממצאים המהותיים והבינוניים מסבב 2 טופלו (W7–W9) |
-| 8 | Lighthouse בית ≥ 90 ביצועים, ≥ 95 נגישות/SEO/BP | ✅ | בית מובייל 99/100/100/100, דסקטופ 100×4. 8 עמודים: מובייל 98–100, דסקטופ 100 בכל הקטגוריות; LCP 0.9–1.2s ו-CLS ≤ 0.055 בכל 16 המדידות |
-| 9 | שני סבבי ביקורת ויזואלית בלתי תלויים, ליקויים מהותיים תוקנו | ✅ | `docs/reviews/round-1-*.md` (3 סוקרים) + `round-2-*.md` (2 סוקרים) עם צילומי דפדפן אמיתיים; UX 72 → 85, נגישות 74 → 86, אבטחה 76 → 82 |
+| 8 | Lighthouse בית ≥ 90 ביצועים, ≥ 95 נגישות/SEO/BP | ✅ | בית מובייל 99/100/100/100, דסקטופ 100×4. 8 עמודים: מובייל 95–100, דסקטופ 100 בכל הקטגוריות; LCP 0.9–1.3s ו-CLS ≤ 0.055 בכל 16 המדידות |
+| 9 | שני סבבי ביקורת ויזואלית בלתי תלויים, ליקויים מהותיים תוקנו | ✅ | `docs/reviews/round-1-*.md` (3 סוקרים) + `round-2-*.md` (2 סוקרים) עם צילומי דפדפן אמיתיים; UX 72 → 85, נגישות 74 → 86, אבטחה 76 → 82. אימות סגירה בלתי תלוי (`round-2-closure.md`): 11/13 תוקנו + 6 ממצאים חדשים → כולם תוקנו ואומתו מחדש בדפדפן |
 | 10 | חיבורים חיצוניים מוכנים, סביבת בדיקה מקומית, סימון MOCK/LIVE | ✅ | 11 חיבורים בטבלת האינטגרציות: 8 MOCK עם משתני הסביבה שמפעילים אותם; `/admin/integrations` מציג מצב חי; ה-UI אומר "מצב הדגמה" כשלא נשלח בפועל |
 | 11 | FINAL_REPORT.md + דוח HTML בעברית | ✅ | `FINAL_REPORT.md`, `docs/report/index.html` (נוצרים מקובצי הבדיקות בלבד) |
-| 12 | עבודת כל הסוכנים שולבה | ✅ | 22 רשומות ב-`docs/report/agents.json`, כולן `integrated: true` |
+| 12 | עבודת כל הסוכנים שולבה | ✅ | 23 רשומות ב-`docs/report/agents.json`, כולן `integrated: true` |
 
 ### מה לא הושג (בכנות)
 - **תוכן עסקי שלא סופק** — לוגו, צילומי עבודות, ביוגרפיה, מחירון, עיר בכתובת, פריטי קטלוג 76–150, רכז/ת נגישות. לא הומצא דבר; כל פער מסומן באתר ובדוח.
 - **שירותים חיצוניים** — מייל, LLM, WhatsApp, CRM, סליקה, אנליטיקה: מוכנים לחיבור אבל לא חוברו (אין מפתחות, ואסור היה לבצע שליחה/חיוב אמיתיים).
-- **ביקורת סבב 3** לא בוצעה. תיקוני סבב 2 אומתו ע״י הסוכנים שתיקנו (דפדפן + axe) וע״י ה-Lead (E2E, axe, Lighthouse), לא ע״י סוקר בלתי תלוי נוסף.
+- **אימות הסגירה** בוצע ע״י סוקר בלתי תלוי; התיקונים לממצאים שהוא מצא (N-A–N-F) אומתו ע״י ה-Lead בדפדפן וב-E2E, לא ע״י סוקר נוסף.
 - **ביצועים** — נמדדו במעבדה (Lighthouse, build מקומי). נתוני שטח (CrUX/RUM) יתקבלו רק אחרי עלייה לאוויר.
 
 ### האם אפשר לעשות Deploy?

@@ -75,3 +75,27 @@
 - Scripts in `scripts/tmp-closure/` were deleted.
 - Nothing under `src/`, `tests/`, `scripts/` or config was edited.
 - An exploratory screenshot (`explore-parking-1.png`) that another process had committed in `d11d746` was deleted from the working tree. It is not evidence.
+
+---
+
+## Lead follow-up — fixes and re-verification (build after `65aee24`)
+
+Every open item above was fixed and re-checked in a real browser on a fresh production build (`next start`, :3100),
+plus assertions added to the E2E store journey so they stay covered.
+
+| ID | Fix | Re-check |
+|---|---|---|
+| N4 (partial) | The form submit returns focus to the composer when the send button (which disables itself) had it | Tab → "שליחה" → Enter: focus on `textarea#studio-input` at 1440 and 720 |
+| A6 (partial) | On touch, the consent decision focuses the composer box (the `main` in /studio is `display: contents`); no on-screen keyboard | 390 touch /studio, "דחייה" and "אישור הכול": focus on the composer `form` |
+| N-A (major) | Comparison table: fixed layout with wrapping cells, no hidden horizontal scroll region | 390: table 358px in a 358px column, 0 overflowing cells; axe serious/critical 0 |
+| N-B (major) | Skipping the logo upload defers only the upload (and clears "רק הלוגו"); the sign text is still asked, alone | After "אין לי כרגע" on the logo, the next turn is `text-content#text` only: "בלי לוגו כרגע — … מה ייכתב על השלט?" · 3 unit tests (fail before, pass after) |
+| N-C (minor) | A summary or quote form that is re-issued later renders as a pointer to the current one (no second live form) | Code path covered by the store journey (recommendation open at the summary) |
+| N-D (minor) | The delivery card takes focus after a submit made now (not on restore) | E2E store journey asserts focus is on the `status` card (desktop + mobile) |
+| N-E (minor) | No letter-height caption when there is no text (logo-only letters) | Caption is hidden when the rounded letter height is below 1 cm |
+| N-F (minor) | The spec card's "מה עוד חסר" lists a row only when the engine's `project.missing` lists it | E2E store journey asserts 0 "מה עוד חסר" when the chat says "סיימנו לאפיין" |
+
+Re-run on the final build: ESLint 0 · tsc 0 · vitest 452/452 · E2E 57 passed / 0 failed / 0 flaky · axe 0 violations in
+34 page×width checks · Lighthouse mobile 95–100, desktop 100 · links 0/352 broken · SEO 157/157.
+
+**Round-2 material findings fixed: 13/13; closure issues fixed: 6/6.**
+

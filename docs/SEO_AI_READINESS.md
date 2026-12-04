@@ -171,8 +171,8 @@
 | 4 | אין סקריפטי צד שלישי בעמודי התוכן | ✅ |
 | 5 | אלמנט ה-LCP הוא טקסט, לא תמונה | ✅ |
 | 6 | אין מאזיני אירועים כבדים (INP) | ✅ |
-| 7 | Lighthouse Performance ≥ 90 במובייל ב-8 עמודי מפתח (98–100) | ✅ |
-| 8 | CLS ≤ 0.1 (כל 16 המדידות ≤ 0.055) · LCP ≤ 2.5s (כל 16 המדידות ≤ 1.2s) | ✅ |
+| 7 | Lighthouse Performance ≥ 90 במובייל ב-8 עמודי מפתח (95–100) | ✅ |
+| 8 | CLS ≤ 0.1 (כל 16 המדידות ≤ 0.055) · LCP ≤ 2.5s (כל 16 המדידות ≤ 1.3s) | ✅ |
 
 ### 3.10 Agent Experience — **75**
 | # | קריטריון | |
@@ -233,7 +233,7 @@
 | נקודות קצה | `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/manifest.webmanifest`, `/opengraph-image` — כולן 200 עם סוג תוכן נכון | `seo-validation.json` |
 | סורקי AI ב-robots | 9 בשמם (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot, Google-Extended, Applebot-Extended, CCBot) | `seo-validation.json` |
 | קישורים פנימיים | 352 נבדקו · 0 שבורים | `links.json` |
-| Lighthouse מובייל (8 עמודים) | ביצועים 98–100 · נגישות 100 · Best Practices 100 · SEO 100 · LCP 0.9–1.2s · CLS ≤ 0.055 | `lighthouse/summary.json` |
+| Lighthouse מובייל (8 עמודים) | ביצועים 95–100 (TBT מדומה משתנה בין ריצות על המכונה המשותפת; בשלוש ריצות אחרונות 94–100) · נגישות 100 · Best Practices 100 · SEO 100 · LCP 0.9–1.3s · CLS ≤ 0.055 | `lighthouse/summary.json` |
 | Lighthouse דסקטופ (8 עמודים) | 100 בכל ארבע הקטגוריות | `lighthouse/summary.json` |
 
 **נמצא ותוקן בסבב האימות — LCP בעמוד שלט החניון (מובייל):** אלמנט ה-LCP היה פסקת באנר העוגיות, שרונדר רק בצד הלקוח, כי כותרת העמוד קצרה
