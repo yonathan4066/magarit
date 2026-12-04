@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
+// SITE_NOINDEX=1 — preview/demo deploys (e.g. *.netlify.app): every response carries X-Robots-Tag noindex so a
+// shared preview link never competes in search with the real domain. Read at build time.
+const noindexSite = process.env.SITE_NOINDEX === "1";
 
 /**
  * Content-Security-Policy.
@@ -48,6 +51,7 @@ const nextConfig: NextConfig = {
     return [
       // Uploaded files set their own sandboxed CSP in the route handler (api/uploads/[id]).
       { source: "/((?!api/uploads/).*)", headers: securityHeaders },
+      ...(noindexSite ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       {
         source: "/api/uploads/:path*",
         headers: [

@@ -26,7 +26,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  robots:
+    process.env.SITE_NOINDEX === "1"
+      ? { index: false, follow: false } // preview deploy — see next.config.ts
+      : { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   category: "business",
 };
 
