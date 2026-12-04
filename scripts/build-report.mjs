@@ -95,7 +95,7 @@ a{color:var(--amber-deep)}.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
 .dim{display:flex;align-items:center;gap:.6rem;color:var(--steel);font-size:.78rem;letter-spacing:.06em;margin-top:28px}.dim::before,.dim::after{content:"";flex:1;height:1px;background:currentColor;opacity:.45}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:rgba(255,255,255,.08);margin-top:36px;border:1px solid rgba(255,255,255,.08)}
 .kpi{background:var(--ink);padding:20px 18px}.kpi b{display:block;font-family:Frank,serif;font-size:2.4rem;font-weight:700;line-height:1;color:var(--chalk)}.kpi span{color:var(--steel);font-size:.85rem}
-.kpi b.ok{color:#7be0a9}.kpi b.warn{color:var(--amber-soft)}.kpi b.bad{color:#ff9b8f}
+.kpi b.sm{font-size:1.45rem;white-space:nowrap;letter-spacing:-.01em}.kpi b.ok{color:#7be0a9}.kpi b.warn{color:var(--amber-soft)}.kpi b.bad{color:#ff9b8f}
 nav.toc{position:sticky;top:0;z-index:5;background:rgba(244,242,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.toc ul{display:flex;gap:22px;list-style:none;margin:0;padding:12px 0;overflow-x:auto;white-space:nowrap}nav.toc a{color:var(--ink);text-decoration:none;font-size:.92rem;opacity:.75}nav.toc a:hover{opacity:1}
 section{padding:56px 0;border-bottom:1px solid var(--line)}section h2{font-size:clamp(1.7rem,1.2rem+1.6vw,2.6rem);letter-spacing:-.02em;margin:0 0 .4em;line-height:1.1}
@@ -132,7 +132,7 @@ footer{padding:40px 0;color:var(--steel);font-size:.85rem}
     <div class="kpi"><b class="${e2eStats && !e2eStats.failed ? "ok" : "bad"}">${e2eStats ? `${e2eStats.passed}/${e2eStats.passed + e2eStats.failed}` : "—"}</b><span>בדיקות E2E שעברו</span></div>
     <div class="kpi"><b class="${unitStats && !unitStats.failed ? "ok" : "bad"}">${unitStats ? `${unitStats.passed}/${unitStats.total}` : "—"}</b><span>בדיקות יחידה שעברו</span></div>
     <div class="kpi"><b class="${homeMobile && homeMobile.performance >= 90 ? "ok" : "warn"}">${homeMobile ? homeMobile.performance : "—"}</b><span>Lighthouse ביצועים (בית, מובייל)</span></div>
-    <div class="kpi"><b class="${homeMobile && homeMobile.accessibility >= 95 ? "ok" : "warn"}">${homeMobile ? `${homeMobile.accessibility}·${homeMobile.seo}·${homeMobile["best-practices"]}` : "—"}</b><span>נגישות · SEO · BP</span></div>
+    <div class="kpi"><b class="sm ${homeMobile && Math.min(homeMobile.accessibility, homeMobile.seo, homeMobile["best-practices"]) >= 95 ? "ok" : "warn"}">${homeMobile ? `<bdi dir="ltr">${homeMobile.accessibility} / ${homeMobile.seo} / ${homeMobile["best-practices"]}</bdi>` : "—"}</b><span>בית מובייל: <bdi dir="ltr">Accessibility / SEO / Best Practices</bdi></span></div>
     <div class="kpi"><b class="${lhMin !== null && lhMin >= 90 ? "ok" : "warn"}"><bdi dir="ltr">${lhMin ?? "—"}–${lhMobilePerf.length ? Math.max(...lhMobilePerf) : "—"}</bdi></b><span>Lighthouse ביצועים מובייל — ${lhMobilePerf.length} עמודים</span></div>
     <div class="kpi"><b class="${axeBad === 0 ? "ok" : "bad"}">${axeBad ?? "—"}</b><span>הפרות axe (WCAG 2.2 AA) ב-${axeChecks} בדיקות עמוד×רוחב</span></div>
     <div class="kpi"><b class="${links && !(links.broken?.length ?? links.broken) ? "ok" : "bad"}">${links ? (links.broken?.length ?? links.broken) : "—"}</b><span>קישורים שבורים מתוך ${links?.checked ?? "—"}</span></div>
