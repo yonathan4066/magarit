@@ -1,0 +1,42 @@
+import { ClientWall } from "@/components/clients/ClientWall";
+import { DimLine } from "@/components/content/DimLine";
+import { clients } from "@/lib/site";
+import s from "./Daybreak.module.css";
+
+/**
+ * Night → day transition, the 30+ statement and the client wall (real logos that fill with colour — D-039).
+ * The roster is the page's single client statement; the national projects are told in the next section.
+ */
+export function Daybreak() {
+  return (
+    <section aria-labelledby="trust-title" className="bg-paper text-ink">
+      <div aria-hidden className={s.dawnBand} />
+      <div className={s.track}>
+        {/* the still-dark stretch of the track, so the adaptive header stays night until the stage turns to paper */}
+        <div aria-hidden data-theme="night" className={s.nightZone} />
+        <div className={s.stage}>
+          <div className="px-5">
+            <h2 id="trust-title">
+              <span className={`${s.number} num`}>30+</span>
+              <span className={s.caption}>
+                שלושה עשורים של&nbsp;ייצור, התקנה ואחריות.
+              </span>
+            </h2>
+            <p className={`${s.sub} mx-auto mt-4 max-w-[34rem] text-[1.0625rem] leading-relaxed`}>
+              מהשלט הבודד לחנות ועד החלפת שילוט בפריסה ארצית, בהובלת גדי הלפרין.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1440px] px-5 pt-16 pb-24 md:px-8 md:pt-24 md:pb-32">
+        <h3 className="text-h3 font-[800] tracking-[-0.02em]">בין לקוחותינו</h3>
+        <p className="mt-4 max-w-[30rem] leading-relaxed text-iron">
+          חברות וגופים ציבוריים שעובדים איתנו. עם ארבעה מהם ביצענו החלפת מיתוג ושילוט בפריסה ארצית.
+        </p>
+        <DimLine className="mt-10 mb-6 md:mt-12">{clients.length} לקוחות</DimLine>
+        <ClientWall />
+      </div>
+    </section>
+  );
+}

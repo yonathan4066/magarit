@@ -1,0 +1,142 @@
+/* ═══ National rollout — a field of façades switching to the new brand (projects page header) ═══
+   Time-based, runs once (< 4s, WCAG 2.2.2) and rests on the finished state.
+   Without motion (reduced-motion / no animation support) the finished state is the static default. */
+.field {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 0.7vw, 10px);
+}
+.tile {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 14%, transparent);
+  background: var(--color-chalk);
+}
+/* windows & door */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 46% 12% 0;
+  background:
+    linear-gradient(90deg, transparent 0 58%, color-mix(in oklab, var(--color-ink) 10%, transparent) 58% 82%, transparent 82%),
+    linear-gradient(color-mix(in oklab, var(--color-ink) 6%, transparent), color-mix(in oklab, var(--color-ink) 6%, transparent));
+  background-size: 100% 100%, 50% 62%;
+  background-repeat: no-repeat;
+}
+
+/* façade variety: door on the other side, a wide shopfront, a narrow unit */
+.tile:nth-child(3n + 2)::after {
+  background:
+    linear-gradient(90deg, transparent 0 18%, color-mix(in oklab, var(--color-ink) 10%, transparent) 18% 42%, transparent 42%),
+    linear-gradient(color-mix(in oklab, var(--color-ink) 6%, transparent), color-mix(in oklab, var(--color-ink) 6%, transparent));
+  background-size: 100% 100%, 46% 62%;
+  background-position: 0 0, 100% 0;
+  background-repeat: no-repeat;
+}
+.tile:nth-child(5n + 4)::after {
+  background:
+    linear-gradient(90deg, transparent 0 40%, color-mix(in oklab, var(--color-ink) 10%, transparent) 40% 60%, transparent 60%),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-ink) 6%, transparent) 0 34%, transparent 34% 66%, color-mix(in oklab, var(--color-ink) 6%, transparent) 66%);
+  background-size: 100% 100%, 100% 62%;
+  background-repeat: no-repeat;
+}
+.tile:nth-child(4n + 3) .old,
+.tile:nth-child(4n + 3) .sign {
+  inset-inline: 22%;
+}
+
+/* the sign band: old (dashed outline) and new (ink fascia, wordmark, lit dot) share one slot */
+.old,
+.sign {
+  position: absolute;
+  inset: 13% 10% auto;
+  height: 22%;
+  border-radius: 1px;
+}
+.old {
+  outline: 1px dashed var(--color-steel);
+  outline-offset: -1px;
+  opacity: 0;
+}
+.sign {
+  background: var(--color-ink);
+}
+.sign::after {
+  content: "";
+  position: absolute;
+  inset-block: 38%;
+  inset-inline: 14% 40%;
+  background: var(--color-chalk);
+  opacity: 0.85;
+}
+.sign::before {
+  content: "";
+  position: absolute;
+  inset-block: 26%;
+  inset-inline-end: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-amber);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .old {
+    animation: oldOut 260ms ease-out both;
+    animation-delay: calc(450ms + var(--d) * 30ms);
+  }
+  .sign {
+    animation: signIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(450ms + var(--d) * 30ms);
+  }
+  .sign::before {
+    animation: ignite 900ms ease-out both;
+    animation-delay: calc(520ms + var(--d) * 30ms);
+  }
+}
+@keyframes oldOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes signIn {
+  from {
+    opacity: 0;
+    transform: translateY(-35%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ignite {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  32% {
+    opacity: 0.25;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.legendOld,
+.legendNew {
+  display: inline-block;
+  width: 18px;
+  height: 6px;
+  border-radius: 1px;
+}
+.legendOld {
+  border: 1px dashed var(--color-steel);
+}
+.legendNew {
+  background: var(--color-ink);
+}

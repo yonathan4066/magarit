@@ -1,0 +1,146 @@
+/* ═══ Materials, light & manufacturing — night ═════════════════════════ */
+.section {
+  background:
+    radial-gradient(60% 50% at 20% 30%, rgb(255 181 71 / 0.05), transparent 70%),
+    var(--color-ink);
+  color: var(--color-chalk);
+}
+
+/* exploded channel letter
+   The resting state is EXPLODED: that is the markup's geometry, what reduced-motion users and
+   browsers without scroll timelines get, and where the animation ends and stays.
+   With scroll timelines the layers start stacked on the back plate (assembled) and pull apart along
+   the depth axis as the drawing scrolls into view, finishing before it reaches mid-screen.
+   The numbered callouts only fade in over the last tenth, once they are ≥ 24px clear of each other
+   at every width (≥ 28px at rest on a 390px phone). */
+.layer {
+  transform-box: view-box;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drawing {
+      view-timeline-name: --explode;
+    }
+    .layer,
+    .guides,
+    .tag {
+      animation-timeline: --explode;
+      animation-range: entry 25% cover 45%;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .layer {
+      animation-name: explode;
+    }
+    .guides {
+      animation-name: guides;
+    }
+    .tag {
+      animation-name: tagIn;
+    }
+  }
+}
+/* assembled (every layer slid back onto the back plate) → exploded (its own depth) */
+@keyframes explode {
+  from {
+    translate: calc(var(--k) * 34px) calc(var(--k) * -20px);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes guides {
+  from,
+  60% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tagIn {
+  from,
+  90% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.face {
+  filter: drop-shadow(0 0 6px rgb(255 181 71 / 0.55)) drop-shadow(0 0 22px rgb(255 181 71 / 0.25));
+}
+
+/* colour temperature comparator (CSS only) */
+.temps {
+  --face: #ffe4b5;
+  --glow: rgb(255 181 71 / 0.5);
+  --wash: rgb(255 181 71 / 0.16);
+}
+.temps:has(input[value="4000"]:checked) {
+  --face: #fff4e4;
+  --glow: rgb(255 236 205 / 0.45);
+  --wash: rgb(255 240 220 / 0.12);
+}
+.temps:has(input[value="6500"]:checked) {
+  --face: #eef6ff;
+  --glow: rgb(200 226 255 / 0.5);
+  --wash: rgb(210 230 255 / 0.13);
+}
+.sample {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    radial-gradient(55% 60% at 50% 50%, var(--wash), transparent 75%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px),
+    #0d0d0f;
+  transition: background 0.5s var(--ease-out-expo);
+}
+.sampleText {
+  font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--face);
+  text-shadow:
+    0 0 1px #fff,
+    0 0 0.1em var(--glow),
+    0 0 0.4em var(--glow);
+  transition:
+    color 0.5s var(--ease-out-expo),
+    text-shadow 0.5s var(--ease-out-expo);
+}
+.option {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  min-height: 44px;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
+}
+.option:hover {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.option:has(input:checked) {
+  border-color: var(--color-amber);
+  background: rgb(255 181 71 / 0.06);
+}
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}

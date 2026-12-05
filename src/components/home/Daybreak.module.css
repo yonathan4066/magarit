@@ -1,0 +1,148 @@
+/* ═══ Daybreak — night turns to day while "30+" switches off ══════════
+   Progressive enhancement: with scroll-driven animations the stage is
+   sticky and fades ink → paper while the lit number cools to printed ink.
+   Without support (or with reduced motion) it is a static daylight panel
+   preceded by a short dawn gradient. */
+
+.dawnBand {
+  height: clamp(5rem, 14vh, 9rem);
+  background: linear-gradient(180deg, var(--color-ink), #2b2a28 40%, #9b978f 75%, var(--color-paper));
+}
+.stage {
+  display: grid;
+  place-items: center;
+  padding-block: clamp(3rem, 10vh, 7rem);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+}
+.number {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(8.5rem, 4rem + 22vw, 24rem);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+}
+.caption {
+  display: block;
+  margin-top: clamp(1.25rem, 3vh, 2.25rem);
+  font-size: var(--text-h3);
+  line-height: 1.25;
+  font-weight: 350;
+  letter-spacing: -0.01em;
+}
+.sub {
+  color: var(--color-iron);
+}
+.nightZone {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .dawnBand {
+      display: none;
+    }
+    .track {
+      position: relative;
+      height: 160svh;
+      view-timeline-name: --dawn;
+      background: var(--color-ink);
+    }
+    /* Marks the part of the track during which the stage is still dark, for the adaptive header
+       (it observes [data-theme="night"]). The header's bottom edge leaves this zone at --q of the
+       contain range: the timeline's scrollport is inset by scroll-padding-top (header + 16px), so
+       progress q puts the track's top at (header + 16px) - q * (track - 100svh + header + 16px). */
+    .nightZone {
+      --q: 0.56;
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: calc(var(--q) * (60svh + var(--header-h) + 16px) - 16px);
+      pointer-events: none;
+    }
+    .stage {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100svh - var(--header-h));
+      padding-block: 0;
+      animation: daylight linear both;
+      animation-timeline: --dawn;
+      animation-range: contain 0% contain 100%;
+    }
+    .number {
+      animation: cool linear both;
+      animation-timeline: --dawn;
+      animation-range: contain 0% contain 100%;
+    }
+    .caption,
+    .sub {
+      animation: captionDay linear both;
+      animation-timeline: --dawn;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+@keyframes daylight {
+  0%,
+  22% {
+    background-color: var(--color-ink);
+  }
+  48% {
+    background-color: #24231f;
+  }
+  64% {
+    background-color: #cfcac1;
+  }
+  80%,
+  100% {
+    background-color: var(--color-paper);
+  }
+}
+@keyframes cool {
+  0%,
+  30% {
+    color: #ffe2ad;
+    text-shadow:
+      0 0 2px #fff3dc,
+      0 0 0.06em rgb(255 181 71 / 0.7),
+      0 0 0.25em rgb(255 181 71 / 0.35);
+  }
+  52% {
+    color: #ffe2ad;
+    text-shadow:
+      0 0 1px #fff3dc,
+      0 0 0.03em rgb(255 181 71 / 0.35),
+      0 0 0.12em rgb(255 181 71 / 0.12);
+  }
+  62% {
+    color: #8a8780;
+    text-shadow: none;
+  }
+  78%,
+  100% {
+    color: var(--color-ink);
+    text-shadow: none;
+  }
+}
+/* The caption dips to half strength while the ground passes mid-grey and swaps from light to dark
+   ink at the crossing (56%, the same point the header turns to day), so it never disappears. */
+@keyframes captionDay {
+  0%,
+  46% {
+    color: var(--color-mist);
+  }
+  55.8% {
+    color: rgb(217 215 210 / 0.5);
+  }
+  56% {
+    color: rgb(10 10 11 / 0.5);
+  }
+  70%,
+  100% {
+    color: var(--color-iron);
+  }
+}

@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════
+   MAGARIT MEIMAD — DESIGN SYSTEM  ·  "Night & Daylight"
+   אור. חומר. מימד.
+   ראו docs/CREATIVE_DIRECTION.md לנימוקים.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Fonts (self-hosted, variable, Hebrew-first) ───────────────────── */
+@font-face {
+  font-family: "Heebo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/heebo-hebrew-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/heebo-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(/fonts/frank-ruhl-libre-hebrew-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(/fonts/frank-ruhl-libre-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metric-matched fallback to minimise CLS while fonts swap */
+@font-face {
+  font-family: "Heebo Fallback";
+  src: local("Arial");
+  size-adjust: 101%;
+  ascent-override: 98%;
+  descent-override: 40%;
+  line-gap-override: 0%;
+}
+
+/* ── Tokens ────────────────────────────────────────────────────────── */
+@theme {
+  /* Typography */
+  --font-sans: "Heebo", "Heebo Fallback", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-serif: "Frank Ruhl Libre", "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Night palette — charcoal, graphite, brushed aluminium */
+  --color-ink: #0a0a0b;
+  --color-night: #111113;
+  --color-graphite: #1b1b1e;
+  --color-carbon: #26262a;
+  --color-iron: #3a3a40;
+  --color-steel: #8b8e95;
+  --color-aluminium: #b9bcc2;
+  --color-mist: #d9d7d2;
+
+  /* Daylight palette — paper, chalk */
+  --color-paper: #f4f2ee;
+  --color-chalk: #fbfaf8;
+  --color-line: #e3e0da;
+
+  /* Light — the brand accent. LED 3000K amber. Use sparingly: only what is "lit". */
+  --color-amber: #ffb547;
+  --color-amber-soft: #ffd59a;
+  --color-amber-deep: #8a4b00; /* AA on paper (≈6.1:1) */
+  --color-amber-ink: #a35a00; /* AA on white for large text / icons */
+  /* 6500K cool white — only for lighting comparisons */
+  --color-cool: #dcecff;
+
+  /* Status */
+  --color-ok: #1f7a4d;
+  --color-warn: #8a5a00;
+  --color-danger: #b42318;
+
+  /* Radii — precise, nearly square. Rounded corners are the exception. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Fluid type scale (clamp: 390px → 1920px) */
+  --text-display: clamp(3rem, 1.6rem + 6.2vw, 8.5rem);
+  --text-display--line-height: 0.95;
+  --text-h1: clamp(2.4rem, 1.5rem + 3.9vw, 5.25rem);
+  --text-h1--line-height: 1;
+  --text-h2: clamp(1.9rem, 1.35rem + 2.3vw, 3.75rem);
+  --text-h2--line-height: 1.05;
+  --text-h3: clamp(1.35rem, 1.15rem + 0.8vw, 2rem);
+  --text-h3--line-height: 1.15;
+  --text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.45rem);
+  --text-lead--line-height: 1.55;
+
+  --animate-ignite: ignite 1.6s var(--ease-out-expo) both;
+  --animate-rise: rise 0.9s var(--ease-out-expo) both;
+  --animate-breathe: breathe 5s ease-in-out infinite;
+}
+
+/* ── Base ──────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-h: 64px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Secondary text: the light "day" canvas needs a darker steel for WCAG AA (5.4:1 on paper);
+     night surfaces restore the original steel (5.9:1 on ink). */
+  body {
+    --color-steel: #5f6269;
+  }
+  [data-theme="night"],
+  .dark {
+    --color-steel: #8b8e95;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-feature-settings: "kern", "liga";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* No widowed last words in display headings; no orphaned last word in body copy. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber-deep);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .dark :focus-visible,
+  [data-theme="night"] :focus-visible {
+    outline-color: var(--color-amber);
+  }
+  /* Numbers & dimensions: tabular, LTR-isolated inside RTL text */
+  .num {
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: isolate;
+    direction: ltr;
+    display: inline-block;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ── Signature motif: dimension lines ("מימד") ─────────────────────
+   A technical-drawing callout: |←—— 120 ס״מ ——→|  used to annotate
+   sizes, sections and specs. Usage: <span class="dim-line"><span>120 ס״מ</span></span> */
+@layer components {
+  .dim-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: currentColor;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .dim-line::before,
+  .dim-line::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .dim-tick {
+    border-inline: 1px solid currentColor;
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hairline {
+    border-color: color-mix(in oklab, currentColor 14%, transparent);
+  }
+  /* Lit text: LED glow. Only for things that are literally "lit". */
+  .lit {
+    color: var(--color-amber-soft);
+    text-shadow:
+      0 0 1px #fff7e6,
+      0 0 12px color-mix(in oklab, var(--color-amber) 70%, transparent),
+      0 0 42px color-mix(in oklab, var(--color-amber) 35%, transparent);
+  }
+  .halo {
+    filter: drop-shadow(0 0 18px color-mix(in oklab, var(--color-amber) 55%, transparent));
+  }
+  /* Brushed aluminium surface */
+  .brushed {
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+      linear-gradient(180deg, #2a2a2f, #18181b);
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ── Keyframes ─────────────────────────────────────────────────────── */
+@keyframes ignite {
+  0% {
+    opacity: 0.08;
+    filter: brightness(0.4);
+  }
+  8% {
+    opacity: 0.9;
+  }
+  11% {
+    opacity: 0.25;
+  }
+  16% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.55;
+  }
+  28%,
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* Scroll-driven reveals (progressive enhancement, zero JS) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header[data-site-header],
+  footer[data-site-footer],
+  [data-no-print] {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* consent: hide the server-rendered banner before first paint when a decision is already stored (see layout.tsx) */
+html[data-consent] [data-consent-ssr] {
+  display: none;
+}

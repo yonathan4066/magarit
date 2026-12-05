@@ -1,0 +1,58 @@
+/* ═══ Dimensioned channel letter — a shop drawing in the guides header ═══
+   Hairlines draw in once on load; labels follow. Static (fully drawn) without motion. */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 470 / 300;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.label {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+/* data-side: which side of its anchor point the label sits on (physical, independent of RTL).
+   Lines align toward the anchor, where the leader or dimension line arrives. */
+.label[data-side="left"] {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+.label[data-side="right"] {
+  transform: translate(0, -50%);
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .draw {
+    animation: draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(350ms + var(--i, 0) * 140ms);
+  }
+  .label {
+    animation: labelIn 600ms ease-out both;
+    animation-delay: calc(800ms + var(--i, 0) * 140ms);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes labelIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

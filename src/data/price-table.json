@@ -1,0 +1,10 @@
+{
+  "$schema-doc": "Magarit price table template. EMPTY by design (DECISIONS.md D-009): no price is shown anywhere until Magarit staff fill real, approved values here. Schema: see src/lib/pricing/index.ts › PriceTable.",
+  "version": 1,
+  "currency": "ILS",
+  "vatIncluded": false,
+  "updatedAt": null,
+  "approvedBy": null,
+  "conditions": [],
+  "entries": {}
+}

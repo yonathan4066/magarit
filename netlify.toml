@@ -1,0 +1,15 @@
+# Netlify — preview/demo deploy of the site (Next.js runtime is detected and installed by Netlify).
+# Runtime settings are environment variables set on the Netlify project, not here (see docs/PLATFORM.md):
+#   NEXT_PUBLIC_SITE_URL, DATA_DIR=/tmp/magarit-data (functions can only write to /tmp — data is NOT persistent),
+#   ADMIN_PASSWORD, RATE_LIMIT_SECRET, CLIENT_IP_HEADER=x-nf-client-connection-ip, SITE_NOINDEX=1 (preview only).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Next.js runtime (SSR, route handlers, image CDN). Declared explicitly: uploads made through the API were
+# otherwise published as static files with no functions. Not pinned — Netlify installs the current release.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

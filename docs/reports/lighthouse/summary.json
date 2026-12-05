@@ -1,0 +1,322 @@
+{
+  "base": "http://localhost:3100",
+  "ranAt": "2026-12-04T15:14:43.335Z",
+  "results": [
+    {
+      "url": "/",
+      "formFactor": "mobile",
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "1.3 שנ'",
+      "CLS": "0.001",
+      "TBT": "120 אלפיות שנייה",
+      "FCP": "1.3 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "interactive",
+        "mainthread-work-breakdown",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0.003",
+      "TBT": "10 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/studio",
+      "formFactor": "mobile",
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 99,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.055",
+      "TBT": "90 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/studio",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.7 שנ'",
+      "CLS": "0.015",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.2 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage",
+      "formFactor": "mobile",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "1.1 שנ'",
+      "CLS": "0.003",
+      "TBT": "60 אלפיות שנייה",
+      "FCP": "1.1 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "bf-cache",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "bf-cache",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/illuminated-lightboxes",
+      "formFactor": "mobile",
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "1.1 שנ'",
+      "CLS": "0.001",
+      "TBT": "190 אלפיות שנייה",
+      "FCP": "1.1 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/illuminated-lightboxes",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0.002",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/front-lit-channel-letters",
+      "formFactor": "mobile",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.003",
+      "TBT": "60 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/front-lit-channel-letters",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/standard-parking-sign",
+      "formFactor": "mobile",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.002",
+      "TBT": "80 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/signage/p/standard-parking-sign",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.2 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.2 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/guides/which-sign-for-a-store",
+      "formFactor": "mobile",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.002",
+      "TBT": "90 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/guides/which-sign-for-a-store",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.2 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.2 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/contact",
+      "formFactor": "mobile",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.9 שנ'",
+      "CLS": "0.001",
+      "TBT": "80 אלפיות שנייה",
+      "FCP": "0.9 שנ'",
+      "failing": [
+        "max-potential-fid",
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    },
+    {
+      "url": "/contact",
+      "formFactor": "desktop",
+      "performance": 100,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100,
+      "LCP": "0.3 שנ'",
+      "CLS": "0",
+      "TBT": "0 אלפיות שנייה",
+      "FCP": "0.3 שנ'",
+      "failing": [
+        "unused-javascript",
+        "legacy-javascript-insight",
+        "network-dependency-tree-insight",
+        "render-blocking-insight"
+      ]
+    }
+  ]
+}

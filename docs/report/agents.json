@@ -1,0 +1,163 @@
+[
+ {
+  "name": "G — אסטרטגיה, מחקר ועמודים משפטיים",
+  "model": "Sonnet 5.5 · effort medium",
+  "scope": "מסמכי אסטרטגיה (9), מודיעין תחרותי, Measurement Plan, עמודי נגישות/פרטיות/תנאים/שקיפות AI",
+  "output": "docs/strategy/01–09, src/app/(site)/{accessibility,privacy,terms,ai-transparency}, src/components/legal · 27 פעולות · ~9 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "C — מנוע הדמיה",
+  "model": "Opus 5.5 · effort high",
+  "scope": "SignArt, SignVisualizer (קנה מידה אמיתי, תמונת לקוח, יום/לילה, לפני/אחרי, 3 חלופות, ייצוא PNG), עמוד /visualizer",
+  "output": "src/components/visualizer/**, src/lib/visualizer/**, src/app/(site)/visualizer · 23 בדיקות יחידה · 99 פעולות · ~24 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "D — דף הבית ומותג",
+  "model": "Opus 5.5 · effort high",
+  "scope": "Hero קולנועי, Daybreak, לקוחות, פריסה ארצית, IdeaToSpec, גלריה, חומרים ואור, תהליך, אנשים, FAQ, CTA, Header/Footer/תפריט נייד",
+  "output": "src/app/page.tsx, src/components/home/**, src/components/site/** · axe 0 · 92 פעולות · ~24 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "A — מנוע שיחה AI",
+  "model": "Opus 5.5 · effort high",
+  "scope": "מנוע היברידי: NLU עברית דטרמיניסטי + שליפה מהקטלוג + מתאם Claude (רק עם מפתח), Guardrails, Handoff לאדם, תמחור requires-review",
+  "output": "src/lib/agent/**, src/lib/pricing/**, src/app/api/chat · 109 בדיקות יחידה · 86 פעולות · ~27 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "B — Magarit Studio UI",
+  "model": "Opus 5.5 · effort high",
+  "scope": "HeroComposer, סטודיו דו-אזורי (דסקטופ) / טאבים (מובייל), Generative UI לכל סוגי הבלוקים, קול, העלאות, סיכום פרויקט /project/[id], אישור עיצוב",
+  "output": "src/components/studio/**, src/components/composer/**, src/app/studio, src/app/project · 130 פעולות · ~27 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "F — פלטפורמה, אבטחה ו-Admin",
+  "model": "Opus 5.5 · effort high",
+  "scope": "העלאות מאובטחות (sniff, EXIF strip), פרויקטים + טוקן שיתוף, אישור עיצוב (SHA-256), לידים (אמת: sent/mocked/failed), אנליטיקס + Consent, brand-scan (SSRF guard), תשלום MOCK, Admin מלא, צור קשר",
+  "output": "src/lib/server/**, src/lib/integrations/**, src/lib/analytics/**, src/components/{forms,consent}/**, src/app/api/**, src/app/admin/** · 100 בדיקות יחידה · 93 פעולות · ~25 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "E — תוכן, קטלוג ו-SEO/AEO/GEO/LLMO",
+  "model": "Sonnet 5.5 · effort high",
+  "scope": "מרכז פתרונות שילוט + 12 קטגוריות + 126 עמודי מוצר, 7 מדריכים, FAQ (18), פרויקטים, החברה, sitemap/robots/llms.txt/OG, JSON-LD (Organization, Product, Service, Article, FAQPage, Breadcrumb…), דוח מוכנות SEO/AI",
+  "output": "src/app/(site)/{signage,guides,faq,projects,about}/**, src/components/content/**, src/lib/seo/**, docs/SEO_AI_READINESS.md · 157 URL ב-sitemap · 87 פעולות · ~28 דק׳",
+  "integrated": true
+ },
+ {
+  "name": "R1-CD — ביקורת קריאייטיב (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "ביקורת ויזואלית עצמאית על צילומי מסך ב-5 רוחבים: מותג, טיפוגרפיה, RTL, תנועה, WOW",
+  "output": "docs/reviews/round-1-creative.md · ציון 74/100 · 2 קריטיים, 10 מהותיים, 3 קלים",
+  "integrated": true
+ },
+ {
+  "name": "R1-UX — ביקורת UX/CRO ומסעות (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "5 מסעות מקצה לקצה בדסקטופ, מובייל touch ו-iPhone 13: צ׳אט, הדמיה, סיכום, הצעת מחיר, קטלוג, טפסים",
+  "output": "docs/reviews/round-1-ux.md + docs/screenshots/review-round-1/ux/ · ציון 72/100 · 1 קריטי (מובייל: צ׳יפים בשתי הקשות), 10 מהותיים",
+  "integrated": true
+ },
+ {
+  "name": "R1-A11Y/SEC — ביקורת נגישות ואבטחה (סבב 1)",
+  "model": "Opus 5.5",
+  "scope": "WCAG 2.2 AA / ת״י 5568 (מקלדת, פוקוס, קוראי מסך) ובדיקות חדירה מקומיות (DoS, rate-limit, XSS, CSS injection, SSRF, תבניות מייל)",
+  "output": "docs/reviews/round-1-a11y-security.md · נגישות 74/100, אבטחה 76/100 · 1 גבוה (S1), 0 קריטיים",
+  "integrated": true
+ },
+ {
+  "name": "W2 — תיקוני דף הבית ומיתוג",
+  "model": "Opus 5.5",
+  "scope": "כותרת שמתחלפת לפי המקטע (Island זעיר), אות מפורקת, לקוחות פעם אחת, יחידות מידה ב-RTL, text-wrap, גלריה, Daybreak, נגישות ה-Hero, CTA בכותרת במובייל",
+  "output": "src/components/home/**, src/components/site/** (HeaderTone.tsx חדש) · axe 0 · tsc/eslint/vitest 236 ✓ · 88 צילומי לפני/אחרי",
+  "integrated": true
+ },
+ {
+  "name": "W5 — תיקוני עמודים פנימיים",
+  "model": "Opus 5.5",
+  "scope": "אובייקט מעוצב לכל עמוד (שלט אלומיניום, רשת פריסה ארצית, שרטוט אות במידות), פרויקטים בלי משפטי-פנים, עמוד צור קשר במערכת העיצוב, כותרות-על בעברית",
+  "output": "src/components/content/pages/** (חדש), PageHeader, about/projects/contact/guides/faq/visualizer · axe 0 ב-6 עמודים × 2 רוחבים · צילומים ב-390/768/1440",
+  "integrated": true
+ },
+ {
+  "name": "W1 — תיקוני קטלוג ואיורי שלטים",
+  "model": "Opus 5.5",
+  "scope": "SignArt: 33 צורות שלט, 7 קירות, מילה גנרית לכל מוצר (בלי מותג מומצא), שורות קומפקטיות במובייל, כרטיסים שווי-גובה, פריטים נוספים בקטגוריה, CTA במובייל",
+  "output": "SignArt.tsx, sign-style.ts, ProductArt/Card/Tags, signage/** · גובה עמוד קטגוריה במובייל 10,876→6,167px · 66 צילומי לפני/אחרי",
+  "integrated": true
+ },
+ {
+  "name": "W6 — תיקוני אבטחה",
+  "model": "Opus 5.5",
+  "scope": "S1–S7 מסבב הביקורת + הקשחה: תקרת גוף בזרימה, מקור IP לפי תצורה ותקרות גלובליות, מייל ללקוח בטקסט קבוע עם מכסות, קישור ליד לפרויקט רק עם טוקן, מזהים בטוחים, סינון CR/LF ו-bidi",
+  "output": "src/lib/server/**, src/app/api/** · 4 קובצי בדיקות אבטחה חדשים · כל ממצא שוחזר לפני ואחרי ב-curl · docs/PLATFORM.md › Deployment security",
+  "integrated": true
+ },
+ {
+  "name": "W4 — תיקוני מנוע השיחה",
+  "model": "Opus 5.5",
+  "scope": "המלצה מקצועית נשארת פתוחה עד מענה, סיווג קבצים שהועלו (לוגו/חזית/קובץ להדפסה), עקביות חומר, אישור הצעה כן (הדגמה מול נשלח), עיר ההתקנה, תור ראשון ≤2 משפטים, נציג פעם אחת, S4/S7 בסכמה",
+  "output": "src/lib/agent/** · 52 בדיקות יחידה חדשות (agent-review-fixes) · vitest 373/373",
+  "integrated": true
+ },
+ {
+  "name": "W3 — תיקוני Studio UI + נגישות הסטודיו",
+  "model": "Opus 5.5",
+  "scope": "צ׳יפים בהקשה אחת במובייל (זיהוי מקלדת אמיתי), חלופות אמיתיות, במה AI-first בדסקטופ, מפרט רלוונטי בלבד, תצוגה מקדימה במובייל, לוגו/קובץ/תמונת חזית בהדמיה, CTA הצעת מחיר מקומי, עיר, כנות במצב הדגמה, באנר עוגיות כרצועה, A1–A13",
+  "output": "src/components/studio/**, visualizer, forms, consent, project page · axe 0 ב-/studio · vitest 373 ✓",
+  "integrated": true
+ },
+ {
+  "name": "R2-VUX — ביקורת ויזואלית/UX (סבב 2)",
+  "model": "Opus 5.5",
+  "scope": "אימות כל ממצאי סבב 1 על build ייצור + מעבר רענן: 3 מסעות × דסקטופ/מובייל touch, כל העמודים ב-390/768/1440/1920",
+  "output": "docs/reviews/round-2-visual-ux.md · 85/100 (מ-72) · 0 קריטיים · 5 מהותיים · 5 קלים · 253 צילומים",
+  "integrated": true
+ },
+ {
+  "name": "R2-AS — בדיקה חוזרת נגישות ואבטחה (סבב 2)",
+  "model": "Opus 5.5",
+  "scope": "בדיקה חוזרת של S1–S7 ו-A1–A14 על build ייצור (כולל מדידת זיכרון, נעילת מנהל, מכסות מייל) + רגרסיה ממוקדת",
+  "output": "docs/reviews/round-2-a11y-security.md · נגישות 86/100 (מ-74) · אבטחה 82/100 (מ-76) · 1 גבוה (N1), 5 בינוניים, 7 נמוכים",
+  "integrated": true
+ },
+ {
+  "name": "W7 — תיקוני אבטחה סבב 2",
+  "model": "Opus 5.5",
+  "scope": "N1 (גוף בלתי מוגבל בכניסת מנהל), N2 (תקרות גלובליות סופרות רק בקשות תקינות), N3 (נעילת מנהל שאינה ניתנת לניצול), N8, N9, S2 fail-safe",
+  "output": "src/lib/server/**, src/app/api/**, src/app/admin/api/** · vitest 421/421 · לפני/אחרי ב-curl לכל ממצא",
+  "integrated": true
+ },
+ {
+  "name": "W8 — תיקוני Studio UI סבב 2",
+  "model": "Opus 5.5",
+  "scope": "M1 (עמוד פרויקט במצב הדגמה), M3 (לוגו בלי טקסט), M4 (פוקוס צ׳יפ הצעת מחיר), M5 (רוחב×גובה), m1/m3/m4/m5, N4–N7, N9, A6 (באנר עוגיות), A8 (עורך חץ)",
+  "output": "src/components/studio/**, forms/LeadForm, visualizer/**, consent/ConsentBanner, project/[id] · axe 0 serious/critical · בדיקות דפדפן 1440/390 · נמצא ותוקן באג חיתוך בעורך המפרט",
+  "integrated": true
+ },
+ {
+  "name": "W9 — תיקוני מנוע השיחה סבב 2",
+  "model": "Opus 5.5",
+  "scope": "M2 (שאלת השוואה לא נרשמת כבחירה — compare.ts ממקורות קיימים בלבד), M3 (לוגו לא ממלא את שדה הטקסט, צ׳יפ ״רק הלוגו״), M5 (רוחב×גובה ב-RTL עם בידוד LTR, לא בשדות המפרט), m1 (תשובה אחת אחרי הצעת מחיר במצב הדגמה), m2 (רשימת ״חסר״ אחת), m3 (שאלה אחת בכל תור)",
+  "output": "src/lib/agent/{nlu,engine,slots,schema,types,bidi,compare}.ts · tests/unit/agent-review2-fixes.test.ts (28 בדיקות) · vitest 446/446 · tsc 0 · eslint 0",
+  "integrated": true
+ },
+ {
+  "name": "R2-CL — אימות סגירה בלתי תלוי (סבב 2)",
+  "model": "Opus 5.5",
+  "scope": "אימות עצמאי על build ייצור של כל ממצאי סבב 2 (M1–M5, m1, N1, N4–N7, A6, A8) + 3 מסעות ב-390 touch + axe",
+  "output": "docs/reviews/round-2-closure.md · 11/13 תוקנו, 2 חלקיים · 6 ממצאים חדשים (2 מהותיים) → תוקנו ע״י ה-Lead ואומתו מחדש בדפדפן",
+  "integrated": true
+ },
+ {
+  "name": "Lead (CTO / Creative Director / PM)",
+  "model": "Opus 5.5",
+  "scope": "מפת דרישות, DoD, החלטות, כיוון קריאייטיב, תשתית ו-Design System, חוזי API, קטלוג JSON, אינטגרציה, בדיקות E2E, Lighthouse, axe, תיקוני אינטגרציה (ניגודיות, Consent/LCP, Rate-limit, dl), דוחות",
+  "output": "תשתית + tests/e2e/** + scripts/** + מסמכי שורש",
+  "integrated": true
+ }
+]
