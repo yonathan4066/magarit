@@ -1,4 +1,6 @@
 import { ClientWall } from "@/components/clients/ClientWall";
+import { DimLine } from "@/components/content/DimLine";
+import { clients } from "@/lib/site";
 import s from "./Daybreak.module.css";
 
 /**
@@ -27,13 +29,12 @@ export function Daybreak() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pt-16 pb-24 md:px-8 md:pt-24 md:pb-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16">
-        <div>
-          <h3 className="text-h3 font-[800] tracking-[-0.02em]">בין לקוחותינו</h3>
-          <p className="mt-4 max-w-[26rem] leading-relaxed text-iron">
-            חברות וגופים ציבוריים שעובדים איתנו. עם ארבעה מהם ביצענו החלפת מיתוג ושילוט בפריסה ארצית.
-          </p>
-        </div>
+      <div className="mx-auto max-w-[1440px] px-5 pt-16 pb-24 md:px-8 md:pt-24 md:pb-32">
+        <h3 className="text-h3 font-[800] tracking-[-0.02em]">בין לקוחותינו</h3>
+        <p className="mt-4 max-w-[30rem] leading-relaxed text-iron">
+          חברות וגופים ציבוריים שעובדים איתנו. עם ארבעה מהם ביצענו החלפת מיתוג ושילוט בפריסה ארצית.
+        </p>
+        <DimLine className="mt-10 mb-6 md:mt-12">{clients.length} לקוחות</DimLine>
         <ClientWall />
       </div>
     </section>

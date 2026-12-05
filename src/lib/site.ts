@@ -32,32 +32,54 @@ export const business = {
   },
 } as const;
 
-/** לקוחות החברה — source: brief §4. הלוגואים מוצגים לפי הנחיית בעל העסק (D-039) — ראו clientLogos. */
+/**
+ * לקוחות החברה — source: brief §4 + תוספת בעל העסק (סבב משוב, D-042). הסדר מאזן את הקיר החזותי:
+ * ארבע הרשתות של הפרויקטים הארציים ראשונות. הלוגואים מוצגים לפי הנחיית בעל העסק (D-039) — ראו clientLogos.
+ */
 export const clients = [
-  "בזק",
   "דואר ישראל",
+  "בזק",
+  "בנק הפועלים",
   "משטרת ישראל",
-  "אלקטרה",
+  "אמדוקס",
   "פלאפון",
   "שקם אלקטריק",
-  "טורנדו",
+  "Outbrain",
+  "מעריב",
+  "אלקטרה",
+  "אוויס",
+  "קניוני עופר",
+  "רולדין",
+  "ברימאג",
+  "אבי סופר",
   "ACE",
+  "טורנדו",
 ] as const;
 
 /**
- * לוגואים של לקוחות (D-039). קבצי SVG מתוך מאגר הקבצים של ויקיפדיה, ב-public/clients/; סימני מסחר של בעליהם,
- * מוצגים לזיהוי הלקוח בלבד. ratio = רוחב/גובה מתוך ה-viewBox (לאיזון גודל אופטי); brand = צבע עיקרי בלוגו (להילה).
+ * לוגואים של לקוחות (D-039, D-042), ב-public/clients/; סימני מסחר של בעליהם, מוצגים לזיהוי הלקוח בלבד.
+ * מקור: מאגר הקבצים של ויקיפדיה; אבי סופר וקניוני עופר — מהאתרים הרשמיים (soferavi.co.il, myofer.co.il).
+ * ratio = רוחב/גובה מתוך ה-viewBox (לאיזון גודל אופטי); brand = צבע עיקרי בלוגו (למילוי ולהילה).
  * טורנדו — לא נמצא לוגו שאפשר לשייך בוודאות לחברה הנכונה, ולכן מוצג כשם בלבד.
  */
 export const clientLogos: Record<(typeof clients)[number], { src: string; ratio: number; brand: string } | null> = {
-  "בזק": { src: "/clients/bezeq.svg", ratio: 0.592, brand: "#1f274c" },
   "דואר ישראל": { src: "/clients/israel-post.svg", ratio: 2.492, brand: "#ca151d" },
+  "בזק": { src: "/clients/bezeq.svg", ratio: 0.592, brand: "#1f274c" },
+  "בנק הפועלים": { src: "/clients/hapoalim.svg", ratio: 5.5, brand: "#ed1c24" },
   "משטרת ישראל": { src: "/clients/israel-police.svg", ratio: 1.076, brand: "#425a87" },
-  "אלקטרה": { src: "/clients/electra.svg", ratio: 3.649, brand: "#0062b6" },
+  "אמדוקס": { src: "/clients/amdocs.svg", ratio: 4.294, brand: "#f98932" },
   "פלאפון": { src: "/clients/pelephone.svg", ratio: 1.182, brand: "#001fff" },
   "שקם אלקטריק": { src: "/clients/shekem-electric.svg", ratio: 5.713, brand: "#004a8f" },
-  "טורנדו": null,
+  "Outbrain": { src: "/clients/outbrain.png", ratio: 5.333, brand: "#ee6513" },
+  "מעריב": { src: "/clients/maariv.svg", ratio: 3.317, brand: "#ed1c24" },
+  "אלקטרה": { src: "/clients/electra.svg", ratio: 3.649, brand: "#0062b6" },
+  "אוויס": { src: "/clients/avis.svg", ratio: 3.137, brand: "#d4002a" },
+  "קניוני עופר": { src: "/clients/ofer-malls.svg", ratio: 4.853, brand: "#312e34" },
+  "רולדין": { src: "/clients/roladin.png", ratio: 5.766, brand: "#1d1d1b" },
+  "ברימאג": { src: "/clients/brimag.svg", ratio: 4.234, brand: "#e11921" },
+  "אבי סופר": { src: "/clients/avi-super.svg", ratio: 3.828, brand: "#e23e21" },
   "ACE": { src: "/clients/ace.svg", ratio: 2.333, brand: "#ed1c24" },
+  "טורנדו": null,
 };
 
 /** פרויקטי מיתוג/החלפת שילוט בפריסה ארצית — source: brief §4 (ללא מספרים שלא סופקו) */

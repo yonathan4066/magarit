@@ -1,6 +1,6 @@
 import { catName, countLabel } from "@/components/content/catalog-helpers";
 import { categories, categoryHref, products } from "@/lib/catalog";
-import { SITE_URL, business, clients, notServices } from "@/lib/site";
+import { SITE_URL, business, clients, nationalProjects, notServices } from "@/lib/site";
 import { guideHref, guides } from "@/data/guides";
 import { staticRoutes } from "@/lib/seo/routes";
 import { plainText } from "@/components/content/rich";
@@ -35,7 +35,8 @@ export function GET() {
     ...guides.map((g) => `- [${g.title}](${abs(guideHref(g))}): ${plainText(g.description)}`),
     "",
     "## לקוחות ופרויקטים",
-    `- [פרויקטים ארציים](${abs("/projects")}): ${clients.join(", ")}`,
+    `- [פרויקטים ארציים](${abs("/projects")}): ${nationalProjects.map((p) => p.client).join(", ")}`,
+    `- לקוחות: ${clients.join(", ")}`,
     "",
     "## Optional",
     `- [llms-full.txt](${abs("/llms-full.txt")}): עובדות על החברה ותקציר של כל ${products.length} הפריטים בקטלוג`,

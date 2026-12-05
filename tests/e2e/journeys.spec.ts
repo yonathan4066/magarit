@@ -79,7 +79,9 @@ async function saveSummary(page: Page) {
   const save = summary.getByRole("button", { name: /שמירה ופתיחת סיכום/ });
   // the project may already be saved (the quote form persists it) — then the button has become the link
   await expect(link.or(save)).toBeVisible({ timeout: 15_000 });
-  if (!(await link.isVisible())) await save.click();
+  // the autosave can turn the button into the link between the check and the click — don't wait on a button that
+  // no longer exists; the assertion below still requires the link to appear
+  if (!(await link.isVisible())) await save.click({ timeout: 5_000 }).catch(() => undefined);
   await expect(link).toBeVisible({ timeout: 15_000 });
   return (await link.getAttribute("href")) ?? "";
 }

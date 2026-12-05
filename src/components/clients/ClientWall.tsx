@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from "react";
 import { clientLogos, clients } from "@/lib/site";
 import s from "./ClientWall.module.css";
@@ -12,8 +13,10 @@ import s from "./ClientWall.module.css";
  * registration marks open and a dimension line draws under the name. A spotlight follows the pointer across
  * the sheet and reveals the drafting grid. Pure CSS animation; JS only tracks the pointer and the viewport.
  *
- * Optical sizing: logos range from 0.6:1 (Bezeq) to 5.7:1 (Shekem Electric). Sizing them to an equal area
+ * Optical sizing: logos range from 0.6:1 (Bezeq) to 5.8:1 (Roladin). Sizing them to an equal area
  * (w·h ≈ AREA) instead of an equal height keeps their visual weight even.
+ *
+ * 17 clients + one closing tile ("the next project") = 18, which fills 2, 3 and 6 columns without a ragged row.
  */
 const AREA = 7000; // px², at --k = 1
 const MAX_W = 200;
@@ -48,13 +51,15 @@ export function ClientWall({ className = "" }: { className?: string }) {
     const wall = wallRef.current;
     if (!wall || !window.matchMedia("(hover: none)").matches) return;
     const tiles = Array.from(wall.querySelectorAll<HTMLElement>("[data-tile]"));
+    const list = wall.querySelector("ul");
+    const cols = list ? Math.max(1, getComputedStyle(list).gridTemplateColumns.split(" ").length) : 2;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
           const i = Number(el.dataset.index ?? 0);
-          window.setTimeout(() => el.setAttribute("data-lit", ""), (i % 4) * 140);
+          window.setTimeout(() => el.setAttribute("data-lit", ""), (i % cols) * 140);
           io.unobserve(el);
         }
       },
@@ -111,6 +116,21 @@ export function ClientWall({ className = "" }: { className?: string }) {
             </li>
           );
         })}
+        <li data-tile="" data-index={clients.length} className={`${s.tile} ${s.next}`} style={{ "--brand": "var(--color-amber-deep)" } as Vars}>
+          <span aria-hidden className={s.marks}>
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span aria-hidden className={s.glow} />
+          <Link href="/studio" className={s.nextLink}>
+            <span aria-hidden className={s.slot}>
+              <span className={s.plus} />
+            </span>
+            <span className={s.label}>הפרויקט הבא — שלכם</span>
+          </Link>
+        </li>
       </ul>
     </div>
   );

@@ -14,9 +14,20 @@
     --k: 0.92;
   }
 }
+/* six columns from lg: tiles narrow again, so the logos step down and grow back with the viewport */
+@media (min-width: 1024px) {
+  .wall {
+    --k: 0.74;
+  }
+}
 @media (min-width: 1280px) {
   .wall {
-    --k: 1;
+    --k: 0.84;
+  }
+}
+@media (min-width: 1536px) {
+  .wall {
+    --k: 0.92;
   }
 }
 
@@ -49,9 +60,14 @@
   padding: 0;
   list-style: none;
 }
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (min-width: 1024px) {
   .list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -67,18 +83,38 @@
 }
 @media (min-width: 768px) {
   .tile {
-    min-height: 14.5rem;
-    padding: 2.75rem 1.75rem 2.1rem;
+    min-height: 13.5rem;
+    padding: 2.5rem 1.5rem 2rem;
   }
 }
+@media (min-width: 1024px) {
+  .tile {
+    min-height: 12.5rem;
+    padding: 2.4rem 1.1rem 1.8rem;
+  }
+}
+@media (min-width: 1280px) {
+  .tile {
+    min-height: 13.5rem;
+  }
+}
+/* hairlines between columns: 2 → 3 → 6 */
 .tile:nth-child(odd) {
   border-inline-end: 1px solid var(--hair);
 }
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .tile:nth-child(odd) {
     border-inline-end: 0;
   }
-  .tile:not(:nth-child(4n)) {
+  .tile:not(:nth-child(3n)) {
+    border-inline-end: 1px solid var(--hair);
+  }
+}
+@media (min-width: 1024px) {
+  .tile:not(:nth-child(3n)) {
+    border-inline-end: 0;
+  }
+  .tile:not(:nth-child(6n)) {
     border-inline-end: 1px solid var(--hair);
   }
 }
@@ -214,6 +250,52 @@
   transition: transform 0.8s var(--ease-out-expo);
 }
 
+/* ── closing tile: an empty logo slot drawn like a reserved area on the sheet ── */
+.slot {
+  position: relative;
+  display: block;
+  width: calc(150px * var(--k));
+  max-width: 78%;
+  aspect-ratio: 3 / 1.15;
+  border: 1px dashed color-mix(in oklab, var(--color-ink) 30%, transparent);
+  transition:
+    border-color 0.5s,
+    transform 0.9s var(--ease-out-expo);
+}
+.plus,
+.plus::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 18px;
+  height: 1px;
+  background: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  transform: translate(-50%, -50%);
+  transition:
+    background 0.5s,
+    width 0.7s var(--ease-out-expo);
+}
+.plus::after {
+  content: "";
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+/* the link fills the whole tile and lays out like one */
+.nextLink {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.nextLink:focus-visible {
+  outline-offset: -6px;
+}
+.next:focus-within .label::after {
+  transform: scaleX(1);
+}
+
 /* ── lit state: hover on pointer devices, in-view on touch ── */
 @media (hover: hover) {
   .tile:hover .color {
@@ -260,6 +342,15 @@
   .tile:hover .marks i:nth-child(even) {
     inset-inline-end: 10px;
   }
+  .tile:hover .slot {
+    border-color: var(--brand);
+    transform: translateY(-3px);
+  }
+  .tile:hover .plus,
+  .tile:hover .plus::after {
+    width: 26px;
+    background: var(--brand);
+  }
 }
 .tile[data-lit] .color {
   clip-path: inset(0 0 0 0);
@@ -282,6 +373,13 @@
 }
 .tile[data-lit] .marks i {
   border-color: var(--brand);
+}
+.tile[data-lit] .slot {
+  border-color: var(--brand);
+}
+.tile[data-lit] .plus,
+.tile[data-lit] .plus::after {
+  background: var(--brand);
 }
 
 @keyframes scan {
@@ -309,6 +407,8 @@
   .wordmark,
   .label::after,
   .marks i,
+  .slot,
+  .plus,
   .grid {
     transition-duration: 0.01ms !important;
   }
